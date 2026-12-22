@@ -1,25 +1,25 @@
 # STATUS · C-Launcher
 
-Last updated: 2026-12-22 · Loop 001 · Version 0.1.0
+Last updated: 2026-12-22 · Loop 001a · Version 0.2.0
 
-**Built and checked. Not accepted by the owner yet, not deployed, not tried by a real user.**
+**Online at https://sonixz.github.io/c-launcher/. Loop 001 is accepted; Loop 001a waits for the owner. No real user has tried it yet.**
 
 ## Works
 
-- `dist/c-launcher.html` opens from disk, offline, and builds a command and its JSON.
+- The public page, identical to `dist/c-launcher.html`, which also works offline from disk.
+- A better mode for each of five reasons to skip permissions, and a [guide](docs/guide.md).
 - Permission mode, model and Remote Control; flags, settings file or inline JSON; bash, zsh and PowerShell.
-- Checks pass locally and in [GitHub Actions](https://github.com/sonixz/c-launcher/actions/runs/51107723731).
-- Seven generated commands were run with Claude Code 2.1.355, which reported the expected mode and model.
+- CI checks every push and publishes `main` when all checks pass.
 
 ## Not checked
 
 - A real person using it: [usability test](docs/usability-test.md).
 - Firefox, Safari, a real phone.
 - A PowerShell command with Claude Code on Windows, and a real session with Remote Control on.
+- That a failing check really stops a publication: the workflow says so, nobody provoked it.
 
 ## Not there
 
-- Most Claude Code options. The page lists what it covers. See [BACKLOG.md](BACKLOG.md).
-- GitHub Pages: planned, not set up.
+- Deny rules, sandbox settings and most Claude Code options. The page says what it covers. See [BACKLOG.md](BACKLOG.md).
 
-Details: [report](loops/001-report.json) · [devlog](devlog/loop-001.html)
+Details: [report](loops/001a-report.json) · [devlog](devlog/loop-001a.html)

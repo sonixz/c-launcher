@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop 001a — Online on GitHub Pages, with a sharper message · C-Launcher</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#202421;--muted:#5c645c;--accent:#3a6253;--card:#fff;--line:#dfe3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#151816;--fg:#e8ebe7;--muted:#a3aba3;--accent:#8fc2a8;--card:#1d211e;--line:#2d332e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.03em}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}a{color:var(--accent)}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+figure{margin:18px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.nav{font-size:14px;color:var(--muted)}.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;color:inherit;text-decoration:none}
+.entry:hover{border-color:var(--accent)}.entry small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Devlog</a> · C-Launcher</p>
+<h1>Loop 001a — Online on GitHub Pages, with a sharper message</h1>
+<p class="lead">2026-12-22 · C-Launcher is one link away, and it opens with the right question.</p>
+
+<h2>Why</h2>
+<blockquote lang="fr">T'sais, je trouve ça quand même lourd que le user doive cloner le repo, rouler l'HTML sur local, puis tout ça.</blockquote>
+<blockquote lang="fr">Tu sais, on vient structurer un peu le lancement des Claude. Tu sais, on vient ajouter un peu de la structure, puis des garde-fous, tu sais.</blockquote>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>It is online:</strong> <a href="https://sonixz.github.io/c-launcher/">sonixz.github.io/c-launcher</a>. Every push to <code>main</code> publishes the page once the checks pass.</li>
+  <li><strong>It asks the question:</strong> “Still starting Claude with <code>--dangerously-skip-permissions</code>?”</li>
+  <li><strong>It answers it.</strong> Five common reasons to skip permissions, each with a better mode, the guardrail you keep, and a button to use it. Bypass is still there, for a container or a VM.</li>
+  <li><strong>The sources moved up:</strong> a docs link sits next to each mode, and next to the model and Remote Control.</li>
+  <li><strong>A real guide:</strong> what the flag turns off, what to use instead, how to add a second layer. A test keeps its commands and the page's the same.</li>
+  <li><strong>The page says what its host sees.</strong> GitHub sees visits. Your choices never leave the page.</li>
+</ul>
+
+<figure>
+  <img src="img/loop-001a-desktop.png" width="1280" height="800" alt="Desktop, dark. The headline Still starting Claude with --dangerously-skip-permissions, the flag crossed out. Auto is selected and the command is claude --permission-mode auto.">
+  <figcaption>The first screen: the question, the choices, the command.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-001a-instead.png" width="1280" height="800" alt="Desktop, light. Five cards, each with a reason to skip permissions, a command, the guardrail and a button.">
+  <figcaption>A better launch for each reason.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-001a-phone.png" width="390" height="844" alt="Phone. The headline, the first modes and the command with its Copy button, all on the first screen.">
+  <figcaption>On a phone, the question, the first choices and the command fit on one screen.</figcaption>
+</figure>
+
+<h2>Checks</h2>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+  <tr><td>npm run format:check, lint, typecheck, check:dist</td><td>passed</td><td>Zero warnings; the committed file matches the source</td></tr>
+  <tr><td>npm test</td><td>passed</td><td>25 tests. On the build computer 23 passed with Windows PowerShell 5.1; 2 skipped there: zsh, and PowerShell passing values to a program. Both run in CI</td></tr>
+  <tr><td>npm run test:e2e</td><td>passed</td><td>18 of 18 in Chromium: 9 tests from disk with the network off, the same 9 on a local server</td></tr>
+  <tr><td>C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test</td><td>passed</td><td>9 of 9 on the public page, including copy and paste, downloads, keyboard, phone width and accessibility</td></tr>
+  <tr><td>Public page compared with the repository</td><td>passed</td><td>The page and the share image are identical, byte for byte; http redirects to https</td></tr>
+  <tr><td>GitHub Actions on main</td><td>passed</td><td>Run 51112234737: check, secrets and publish</td></tr>
+  <tr><td>Documentation links</td><td>passed</td><td>10 official pages answer, and each mode's link points to a section that exists</td></tr>
+  <tr><td>Mermaid diagrams</td><td>passed</td><td>4 diagrams rendered with Mermaid</td></tr>
+  <tr><td>gitleaks 8.30.1</td><td>passed</td><td>No leak found</td></tr>
+  <tr><td>A failing check stops the publication</td><td>not_run</td><td>Set by the workflow (needs: check, secrets), not provoked</td></tr>
+  <tr><td>Share preview in a social network or a chat</td><td>not_run</td><td>The image and tags are online; no link was posted</td></tr>
+  <tr><td>Usability test with a real person</td><td>not_run</td><td>Needs a person. Script in docs/usability-test.md, now with the public link</td></tr>
+  <tr><td>Firefox, Safari and a real phone</td><td>not_run</td><td>Only Chromium was used; the phone was simulated</td></tr>
+</table>
+
+<h2>What is left</h2>
+<ul>
+  <li>Usability test with a real person, starting from the public link</li>
+  <li>Owner: copyright holder's name in LICENSE</li>
+  <li>Owner: confirm or change the proposed decisions</li>
+  <li>Owner, repository settings: private vulnerability reporting, and CI required before merging</li>
+  <li>Owner: pull request 1 from Dependabot (@types/node 26, while the project targets Node 20 and 22)</li>
+  <li>Try Firefox, Safari, a real phone, and a PowerShell command with Claude Code on Windows</li>
+  <li>Open a real session with Remote Control on</li>
+</ul>
+
+<p class="nav">Mission: <code>loops/001a-mission.md</code> · Report: <code>loops/001a-report.json</code></p>
+</main>
+</body>
+</html>

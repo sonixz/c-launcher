@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-001a",
+  "summary": "C-Launcher 0.2.0 is online at https://sonixz.github.io/c-launcher/. It opens on the owner's question about --dangerously-skip-permissions and offers a better launch for each reason to use it. CI publishes the committed file after its checks. The browser tests pass on the public address. No real user has tried it yet.",
+  "delivered": [
+    "Public page on GitHub Pages, published by CI from main after the checks and the secret scan",
+    "Opening message on --dangerously-skip-permissions, and a section with a better mode for five reasons, one click away",
+    "A docs link next to each mode, the model and Remote Control; links to the repository and the guide",
+    "docs/guide.md: launching Claude Code with guardrails; README rewritten around the public link",
+    "Share image, icon, ADR 0006 and updated project documents"
+  ],
+  "changedFiles": [
+    ".env.example",
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    ".prettierignore",
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS.md",
+    "INFRASTRUCTURE.md",
+    "PRODUCT.md",
+    "README.md",
+    "SECURITY.md",
+    "STATUS.md",
+    "VISION.md",
+    "assets/social.html",
+    "assets/social.png",
+    "devlog/img/loop-001a-desktop.png",
+    "devlog/img/loop-001a-instead.png",
+    "devlog/img/loop-001a-phone.png",
+    "devlog/index.html",
+    "devlog/loop-001a.html",
+    "dist/c-launcher.html",
+    "docs/adr/0006-github-pages.md",
+    "docs/guide.md",
+    "docs/usability-test.md",
+    "eslint.config.mjs",
+    "loops/001a-mission.md",
+    "loops/001a-report.json",
+    "package-lock.json",
+    "package.json",
+    "playwright.config.ts",
+    "scripts/build.mjs",
+    "scripts/site.mjs",
+    "src/catalog.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/styles.css",
+    "src/swaps.ts",
+    "tests/e2e/launcher.spec.ts",
+    "tests/unit/catalog.test.ts",
+    "tests/unit/swaps.test.ts"
+  ],
+  "decisions": [
+    "Confirmed by the owner: GitHub Pages now, and the message on skipping permissions",
+    "Confirmed by the owner: Loop 001 accepted, with the go for this loop",
+    "Proposed: publish from CI rather than from a branch (ADR 0006)",
+    "Moved forward: Pages was planned for Loop 005"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check, lint, typecheck, check:dist",
+      "result": "passed",
+      "notes": "Zero warnings; the committed file matches the source"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "25 tests. On the build computer 23 passed with Windows PowerShell 5.1; 2 skipped there: zsh, and PowerShell passing values to a program. Both run in CI"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "18 of 18 in Chromium: 9 tests from disk with the network off, the same 9 on a local server"
+    },
+    {
+      "command": "C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test",
+      "result": "passed",
+      "notes": "9 of 9 on the public page, including copy and paste, downloads, keyboard, phone width and accessibility"
+    },
+    {
+      "command": "Public page compared with the repository",
+      "result": "passed",
+      "notes": "The page and the share image are identical, byte for byte; http redirects to https"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Run 51112234737: check, secrets and publish"
+    },
+    {
+      "command": "Documentation links",
+      "result": "passed",
+      "notes": "10 official pages answer, and each mode's link points to a section that exists"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "4 diagrams rendered with Mermaid"
+    },
+    {
+      "command": "gitleaks 8.30.1",
+      "result": "passed",
+      "notes": "No leak found"
+    },
+    {
+      "command": "A failing check stops the publication",
+      "result": "not_run",
+      "notes": "Set by the workflow (needs: check, secrets), not provoked"
+    },
+    {
+      "command": "Share preview in a social network or a chat",
+      "result": "not_run",
+      "notes": "The image and tags are online; no link was posted"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. Script in docs/usability-test.md, now with the public link"
+    },
+    {
+      "command": "Firefox, Safari and a real phone",
+      "result": "not_run",
+      "notes": "Only Chromium was used; the phone was simulated"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Usability test with a real person, starting from the public link",
+    "Owner: copyright holder's name in LICENSE",
+    "Owner: confirm or change the proposed decisions",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging",
+    "Owner: pull request 1 from Dependabot (@types/node 26, while the project targets Node 20 and 22)",
+    "Try Firefox, Safari, a real phone, and a PowerShell command with Claude Code on Windows",
+    "Open a real session with Remote Control on"
+  ],
+  "recommendedNextSteps": [
+    "Send the link to a few people who use --dangerously-skip-permissions and watch what they pick",
+    "Loop 002 or 003: deny rules and sandbox settings would make the guardrails stronger than more flags"
+  ],
+  "reportedAt": "2026-12-22",
+  "submittedBy": "Claude Code (Opus 5.6)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}
