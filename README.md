@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://sonixz.github.io/c-launcher/">
-    <img src="assets/social.png" width="720" alt="The command claude --dangerously-skip-permissions crossed out, then claude --permission-mode auto. Launch Claude Code with guardrails.">
+    <img src="assets/social.png" width="720" alt="Still starting Claude with --dangerously-skip-permissions? The flag is crossed out. Below, the command claude --permission-mode auto. Launch with guardrails.">
   </a>
 </p>
 
@@ -25,16 +25,18 @@ C-Launcher puts some structure in how you start [Claude Code](https://code.claud
 
 Each one keeps a different guardrail. The [guide](docs/guide.md) says which, and where it stops.
 
-![C-Launcher: two deny rules checked on the left; the command, its warnings and the matching JSON on the right](devlog/img/loop-003-rules.png)
+![C-Launcher: the reason “It asks me too often” is picked, Auto mode is marked caution, and the command with four deny rules is ready to copy](devlog/img/loop-006-desktop.png)
 
 ## What you get
 
 - **A command that says what it does.** The permission mode is always written: since 2.1.283, a bare `claude` starts in auto mode.
 - **The warning before the copy.** What the mode allows, what it does not stop, and a link to the official page for each mode.
+- **Risk you can see.** Each mode says low risk, caution or high risk, in colour and in words.
 - **Deny rules in one click:** keep Claude away from `.env` files and credentials, or from `git push`, `rm` and the web. Write your own too: a rule Claude Code would ignore is refused, with the right one to write.
 - **The Bash sandbox**, with strict choices already made. If it cannot run, Claude Code refuses to start instead of going without.
 - **The matching settings JSON**, if you prefer a file.
 - **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.
+- **Any screen.** From a small phone to a wide monitor, with the command and its copy button always in reach.
 - **Your choices stay with you.** The page makes no request and stores nothing. GitHub hosts it and sees visits, like any host.
 
 **Guardrails are not walls.** A mode decides when Claude asks. A deny rule stops the command as Claude writes it, not every way around. The sandbox covers shell commands only. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).

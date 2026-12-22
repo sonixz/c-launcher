@@ -1,6 +1,6 @@
 # PRODUCT · C-Launcher
 
-> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-003
+> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-006
 
 ## Problem
 
@@ -43,7 +43,7 @@ So settings JSON alone is not a difference, and neither is naming a version. Wha
 title: User journey — first safe launch command
 ---
 flowchart LR
-  need["Need: fewer interruptions,<br/>without giving up every check"] --> choose["Action 1: pick a<br/>permission mode"]
+  need["Need: fewer interruptions,<br/>without giving up every check"] --> choose["Action 1: pick the reason you skip prompts,<br/>or a permission mode"]
   choose --> guard["Action 2, optional: add deny rules<br/>or the sandbox"]
   guard --> read["Action 3: read the command<br/>and its warnings"]
   read --> copy["Action 4: copy or download"]
@@ -51,7 +51,7 @@ flowchart LR
   result --> benefit["Benefit: they know<br/>what Claude may do"]
 ```
 
-_Scope: the main use of version 0.3.0. Last reviewed: 2026-12-22._ It starts from a public link, with a valid safe command already on screen, so nobody installs anything or faces an empty form. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
+_Scope: the main use of version 0.4.0. Last reviewed: 2026-12-22._ It starts from a public link, on any screen, with a valid safe command already in view, so nobody installs anything or faces an empty form. The first action can be one click on a reason, such as “It asks me too often”: the page picks the mode that answers it and says why. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
 
 ## Goals
 
@@ -60,6 +60,7 @@ _Scope: the main use of version 0.3.0. Last reviewed: 2026-12-22._ It starts fro
 | A newcomer gets a safe command alone | [Usability test](docs/usability-test.md), without help            | 4 of 5 people (assumption)            |
 | Commands work as shown               | Generated commands tried with the real CLI at each catalog change | All of them                           |
 | Explanations stay true               | Check date on every catalog entry                                 | Under 60 days at release (assumption) |
+| The page holds on any screen         | Browser test over screen sizes from 320 to 2560 px wide           | No sideways scrolling, nothing cut    |
 
 ## Non-goals
 
@@ -71,6 +72,7 @@ _Scope: the main use of version 0.3.0. Last reviewed: 2026-12-22._ It starts fro
 - Always show a valid command, or say what to fix. Never a half-valid one.
 - Refuse a rule that would do nothing, and say what to write. A false guardrail is worse than none.
 - Announce what is missing in words, not with inert buttons.
+- Colour means risk and nothing else, and the word is always written next to it. The look must never make a choice seem safer than it is.
 
 ## Assumptions and risks
 

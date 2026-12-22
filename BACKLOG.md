@@ -1,6 +1,6 @@
 # BACKLOG · C-Launcher
 
-In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one.
+In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one. Loop 006, the design, was not in the roadmap and came first.
 
 ## Carried over from earlier loops
 
@@ -8,7 +8,8 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Owner: put the copyright holder's name in [LICENSE](LICENSE).
 - [ ] Owner: confirm or change the proposed choices in [DECISIONS.md](DECISIONS.md).
 - [ ] Owner, repository settings: turn on private vulnerability reporting, and require CI before merging.
-- [ ] Try the page in Firefox and Safari, and on a real phone.
+- [ ] Try the page in Firefox and Safari, on a real phone and tablet, and in Windows high-contrast mode.
+- [ ] Owner: say whether “monochrome” in [VISION.md](VISION.md) becomes “colour only for risk”.
 - [ ] Try a PowerShell command with Claude Code installed on Windows.
 - [ ] Try a session with Remote Control on. So far only the parsing of the flag is checked.
 
@@ -35,7 +36,15 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [x] Publish on GitHub Pages: done early, in Loop 001a.
 - [ ] Notice when the official docs or the schema change, and re-check the dates.
 
+## Loop 006 · Design and responsive layout
+
+- [x] Three steps, risk in colour, the command as the centre, the reasons at the top.
+- [x] A layout for every screen from 320 px wide, with a short command bar on phones and tablets.
+- [x] Forced colours and reduced motion.
+
 ## Ideas, not planned
+
+- A print style, and a way to send the command from a phone to a computer.
 
 - Sandbox: hide more credentials, add write folders, exclude a command.
 - fish and cmd.exe.

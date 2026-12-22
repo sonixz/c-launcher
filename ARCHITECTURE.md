@@ -1,6 +1,6 @@
 # ARCHITECTURE · C-Launcher
 
-> How the system is built and why. Last reviewed: 2026-12-22 · Loop: loop-003
+> How the system is built and why. Last reviewed: 2026-12-22 · Loop: loop-006
 
 ## System context
 
@@ -60,13 +60,36 @@ flowchart LR
 
 _Scope: the code in this repository; arrows point to the consumer. Last reviewed: 2026-12-22._ On each change, `main.ts` reads the whole form into a `LaunchConfig` and calls `generate`. The answer has either an output or problems, never both, so a half-valid command cannot be copied. The pure modules must never depend on `main.ts`: that is what lets the unit tests push their output through real shells. Tests are left out of the diagram.
 
+## Layout by screen
+
+```mermaid
+---
+title: Where the command sits, by screen size
+---
+flowchart TD
+  wide{"At least 60rem wide?<br/>about 960 px"}
+  tall{"More than 30rem tall?<br/>about 480 px"}
+  beside["Two columns: the command stays<br/>beside the choices"]
+  bar["One column: a short bar at the bottom,<br/>one tap opens the whole command"]
+  inline["One column: the command takes<br/>its place after the form"]
+  wide -->|"yes"| beside
+  wide -->|"no"| tall
+  tall -->|"yes"| bar
+  tall -->|"no"| inline
+```
+
+_Scope: the three layouts in `styles.css`, version 0.4.0. Last reviewed: 2026-12-22._ The command must stay in reach while choosing, without covering the choices. Beside them when there is room; in a bar that takes under a fifth of a phone screen otherwise; and out of the way on a short screen, such as a phone on its side or a page zoomed to 200%. The limits are in `rem`, so they follow the reader's text size and zoom. Smaller steps, for small phones, touch screens and wide monitors, are left out: they change sizes, not the layout.
+
+The command block holds the two choices that only change how the command is written, the terminal and the method. They sit outside the `form` element and belong to it through the `form` attribute, so `main.ts` still reads one form.
+
 ## Main flow
 
 1. `generate` looks for problems. Any problem means no output, and a message on its field.
 2. It builds the settings object once. The flags, the inline JSON and the JSON shown all come from it, so they cannot disagree.
 3. Each typed value is refused or quoted for the chosen shell. A deny rule is also refused when the docs say Claude Code would ignore or misread it.
 4. With flags, deny rules use `--disallowedTools`. The sandbox has no flag: it goes through `--settings`, and takes the rules with it, because it reads blocked paths from settings.
-5. Copy tries the clipboard, then the older browser command, then selects the text so the user can copy by hand.
+5. The command also comes cut at each option. The page shows the pieces, and lights up the ones that were not in the command before.
+6. Copy tries the clipboard, then the older browser command, then selects the text so the user can copy by hand.
 
 ## Constraints and trade-offs
 
@@ -78,6 +101,7 @@ _Scope: the code in this repository; arrows point to the consumer. Last reviewed
 | Remote Control only as a flag                 | The setting is about every session             | The JSON does not hold every choice              | [ADR 0004](docs/adr/0004-remote-control-flag.md) |
 | Sandbox always required and strict by default | Without that, commands can run with no sandbox | Claude Code refuses to start where it cannot run | [ADR 0007](docs/adr/0007-guardrails.md)          |
 | Some PowerShell values refused                | Windows can pass them wrongly                  | A few valid names are refused; no inline JSON    | [ADR 0005](docs/adr/0005-shell-support.md)       |
+| Colour only for risk, system fonts            | Risk at a glance, nothing to download          | The look differs a little between systems        | [ADR 0008](docs/adr/0008-design.md)              |
 
 ## Where things live
 
