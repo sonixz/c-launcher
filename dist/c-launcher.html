@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tuL6LOHd/yS/iMy+/p5i0zihI8Tnww+4hVz8JTJN8B0='; style-src 'sha256-8I27xXPSdz4Rd0BII7cWEBZMSMYqVd5kDm4JSd5D42Q='; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Build a Claude Code launch command and its matching settings JSON. Works offline, runs nothing."
+    />
+    <title>C-Launcher · Build a Claude Code launch command</title>
+    <style>
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --panel: #fff;
+  --ink: #111;
+  --soft: #555;
+  --line: #d0d0d0;
+  --edge: #767676;
+  --invert: #fff;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0c0c;
+    --panel: #141414;
+    --ink: #ededed;
+    --soft: #a6a6a6;
+    --line: #333;
+    --edge: #8a8a8a;
+    --invert: #0c0c0c;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-top: 1rem;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 0.875rem/1.5 var(--mono);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+[tabindex='-1']:focus {
+  outline: none;
+}
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+.skip:focus {
+  left: 1rem;
+  top: 0.5rem;
+  z-index: 3;
+  background: var(--bg);
+  padding: 0.5rem;
+}
+.top,
+main,
+footer {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  margin: 0;
+  font-weight: 700;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+nav a {
+  padding: 0.25rem 0;
+}
+h1 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  margin: 1.25rem 0 0.25rem;
+}
+h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+h3 {
+  font-size: 0.875rem;
+  margin: 1.25rem 0 0.25rem;
+}
+.intro p {
+  max-width: 44rem;
+  margin: 0 0 1.25rem;
+  color: var(--soft);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.results {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  margin-top: 0.625rem;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+fieldset,
+.card {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.75rem 1rem 1rem;
+}
+fieldset + fieldset {
+  margin-top: 1rem;
+}
+legend {
+  font-weight: 700;
+  padding: 0 0.375rem;
+  margin-left: -0.375rem;
+}
+label {
+  display: block;
+}
+fieldset > label:not(.check),
+fieldset > div > label:not(.check, .option) {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+.help,
+.status {
+  margin: 0.25rem 0 0;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+input[type='text'],
+select {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+}
+input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--ink);
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.2rem 0 0;
+}
+[aria-invalid='true'] {
+  outline: 2px solid var(--ink);
+}
+.check,
+.option {
+  display: flex;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+.check {
+  padding: 0.25rem 0;
+}
+.options {
+  margin-top: 0.5rem;
+  border: 1px solid var(--line);
+}
+.option {
+  padding: 0.5rem 0.625rem;
+}
+.option + .option {
+  border-top: 1px solid var(--line);
+}
+.option:has(:checked) {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.option .text {
+  color: var(--soft);
+  display: block;
+}
+.tag {
+  display: inline-block;
+  border: 1px solid var(--edge);
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.tag[data-level='high'] {
+  background: var(--ink);
+  color: var(--invert);
+  border-color: var(--ink);
+}
+.confirm {
+  margin-top: 0.75rem;
+  border: 2px solid var(--ink);
+  padding: 0.5rem 0.75rem;
+}
+.error {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+}
+.error:empty,
+.status:empty {
+  display: none;
+}
+.error::before {
+  content: '! ';
+}
+pre {
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#command:not([data-empty])::before {
+  content: '$ ';
+  color: var(--soft);
+}
+#command[data-shell='powershell']:not([data-empty])::before {
+  content: 'PS> ';
+}
+pre[data-empty] {
+  color: var(--soft);
+}
+.flag {
+  white-space: nowrap;
+}
+.card .help {
+  margin-bottom: 0.5rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+button {
+  font: inherit;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--ink);
+  color: var(--invert);
+  border-color: var(--ink);
+}
+button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+button:disabled {
+  cursor: not-allowed;
+  background: var(--panel);
+  color: var(--soft);
+  border: 1px dashed var(--edge);
+}
+.card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--line);
+}
+.note + .note {
+  margin-top: 0.5rem;
+}
+.note[data-level='caution'] {
+  border-left: 3px solid var(--edge);
+}
+.note[data-level='high'] {
+  border-left: 6px solid var(--ink);
+  font-weight: 700;
+}
+.prose {
+  margin-top: 2.5rem;
+}
+.prose > p,
+.prose > ul {
+  max-width: 50rem;
+}
+.prose code,
+.help code {
+  overflow-wrap: anywhere;
+}
+#catalog-list {
+  border-top: 1px solid var(--line);
+}
+details {
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+details dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+footer {
+  margin-top: 2.5rem;
+  padding-block: 1rem 2rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 52rem) {
+  /* One column. The command stays at the bottom of the screen while you choose. */
+  html {
+    scroll-padding-bottom: 13rem;
+  }
+  body {
+    font-size: 0.9375rem;
+  }
+  .workspace,
+  .results {
+    display: contents;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .command {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    border: 2px solid var(--ink);
+    padding: 0.5rem 0.75rem;
+  }
+  .command h2 {
+    margin-bottom: 0.25rem;
+  }
+  .command pre {
+    max-height: 5.5rem;
+    overflow: auto;
+    padding: 0.5rem;
+  }
+  .command .actions {
+    margin-top: 0.5rem;
+  }
+  .prose {
+    margin-top: 1rem;
+  }
+}
+/* Short screens, such as a phone on its side: do not cover the form. */
+@media (max-width: 52rem) and (max-height: 30rem) {
+  html {
+    scroll-padding-bottom: 1rem;
+  }
+  .command {
+    position: static;
+  }
+}
+</style>
+  </head>
+  <body>
+    <a class="skip" href="#configure">Skip to the settings</a>
+    <header class="top">
+      <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
+      <nav aria-label="Page">
+        <a href="#configure">Configure</a>
+        <a href="#output">Output</a>
+        <a href="#scope">Limits</a>
+        <a href="#catalog">Catalog</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>Build a Claude Code launch command</h1>
+        <p>
+          Pick how much Claude may do without asking, check the command, then copy it into your own
+          terminal. This page runs nothing and sends nothing.
+        </p>
+      </div>
+      <noscript>
+        <p class="note" data-level="high">
+          This page needs JavaScript to build a command. It still works offline.
+        </p>
+      </noscript>
+
+      <div class="workspace">
+        <form id="configure" tabindex="-1" aria-label="Launch settings" novalidate>
+          <fieldset>
+            <legend>Permission mode</legend>
+            <p class="help">What Claude may do before it has to ask you.</p>
+            <div id="modes" class="options"></div>
+            <div id="bypass-row" class="confirm" hidden>
+              <label class="check">
+                <input
+                  type="checkbox"
+                  id="bypassAccepted"
+                  name="bypassAccepted"
+                  aria-describedby="bypassAccepted-error"
+                />
+                <span>I will run this only in an isolated container or VM.</span>
+              </label>
+              <p class="error" id="bypassAccepted-error"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Model</legend>
+            <label for="model">Model for this session</label>
+            <select id="model" name="model" aria-describedby="model-help"></select>
+            <p class="help" id="model-help"></p>
+            <div id="custom-row" hidden>
+              <label for="customModel">Full model name</label>
+              <input
+                type="text"
+                id="customModel"
+                name="customModel"
+                placeholder="claude-opus-5-6"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="customModel-error"
+              />
+              <p class="error" id="customModel-error"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Remote Control</legend>
+            <label class="check">
+              <input type="checkbox" id="remote" name="remote" aria-describedby="remote-help" />
+              <span>Turn it on for this session</span>
+            </label>
+            <p class="help" id="remote-help">
+              Follow and steer the session from claude.ai or the Claude app. Needs a claude.ai
+              sign-in on a paid plan. If your user settings already turn it on for every session,
+              leaving this off does not turn it off.
+            </p>
+            <div id="remote-row" hidden>
+              <label for="remoteName">Session name (optional)</label>
+              <input
+                type="text"
+                id="remoteName"
+                name="remoteName"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="remoteName-help remoteName-error"
+              />
+              <p class="help" id="remoteName-help">
+                Shown on your other devices. Don’t put a secret in it.
+              </p>
+              <p class="error" id="remoteName-error"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>How to apply it</legend>
+            <label for="shell">Your terminal</label>
+            <select id="shell" name="shell">
+              <option value="posix">bash or zsh (macOS, Linux, WSL)</option>
+              <option value="powershell">PowerShell (Windows)</option>
+            </select>
+            <div class="options compact" role="radiogroup" aria-label="Method">
+              <label class="option">
+                <input type="radio" name="method" value="flags" checked />
+                <span><strong>Flags</strong> Everything in the command. Nothing to save.</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="method" value="file" />
+                <span><strong>Settings file</strong> A short command that loads the JSON.</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="method" value="inline" aria-describedby="method-error" />
+                <span><strong>Inline JSON</strong> The JSON inside the command. No file.</span>
+              </label>
+            </div>
+            <p class="error" id="method-error"></p>
+            <div id="file-row" hidden>
+              <label for="filePath">Path of the settings file</label>
+              <input
+                type="text"
+                id="filePath"
+                name="filePath"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="filePath-error"
+              />
+              <p class="error" id="filePath-error"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Compatibility</legend>
+            <label for="version">Your Claude Code version (optional)</label>
+            <input
+              type="text"
+              id="version"
+              name="version"
+              placeholder="2.1.355"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="version-help"
+            />
+            <p class="help" id="version-help">
+              Paste what <code>claude --version</code> prints to compare it with the documented
+              minimums.
+            </p>
+          </fieldset>
+        </form>
+
+        <div class="results">
+          <section class="card command" id="output" tabindex="-1" aria-labelledby="command-title">
+            <h2 id="command-title">Command</h2>
+            <pre id="command" tabindex="0" aria-labelledby="command-title"></pre>
+            <div class="actions">
+              <button type="button" id="copy-command" class="primary">Copy command</button>
+              <button type="button" id="save-command">Download .txt</button>
+            </div>
+            <p class="status" id="status" role="status"></p>
+          </section>
+
+          <section class="card" aria-labelledby="notes-title">
+            <h2 id="notes-title">Before you run it</h2>
+            <ul id="notes"></ul>
+          </section>
+
+          <section class="card" aria-labelledby="json-title">
+            <h2 id="json-title">Matching settings JSON</h2>
+            <p class="help" id="json-help"></p>
+            <pre id="json" tabindex="0" aria-labelledby="json-title"></pre>
+            <div class="actions">
+              <button type="button" id="copy-json">Copy JSON</button>
+              <button type="button" id="save-json">Download JSON</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
+        <h2 id="scope-title">What these settings do not do</h2>
+        <p>
+          <strong>A settings file is not a sandbox.</strong> Permission modes decide when Claude
+          asks. They do not limit what a command can reach once it runs. Claude Code’s own docs say
+          its Bash sandboxing is not a security boundary either. To limit what Claude Code itself
+          can reach, run it in a
+          <a href="https://code.claude.com/docs/en/sandbox-environments">container or VM</a>.
+        </p>
+        <h3>Where the JSON can live</h3>
+        <ul>
+          <li>
+            <strong>One session:</strong> pass it with <code>--settings</code>, as above. Your
+            settings files stay as they are.
+          </li>
+          <li>
+            <strong>All your projects:</strong> <code>~/.claude/settings.json</code>. Merge it by
+            hand if the file exists.
+          </li>
+          <li>
+            <strong>One project, shared:</strong> <code>.claude/settings.json</code>. Claude Code
+            ignores the <code>auto</code> and <code>bypassPermissions</code> modes there.
+          </li>
+        </ul>
+        <p>
+          Precedence, highest first: managed settings, command line, local, project, user. See
+          <a href="https://code.claude.com/docs/en/settings">Settings</a>.
+        </p>
+        <h3>Not in this version</h3>
+        <p>
+          Allow and deny rules, sandbox settings, MCP servers, saved profiles, importing a file, and
+          most other flags. They are planned, not hidden: this page builds only what it lists below.
+        </p>
+      </section>
+
+      <section id="catalog" class="prose" tabindex="-1" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">Catalog</h2>
+        <p id="catalog-intro"></p>
+        <div id="catalog-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        C-Launcher is an independent open-source project (MIT), not affiliated with Anthropic. No
+        account, no tracking, no storage: your choices disappear when you close the page.
+      </p>
+    </footer>
+    <script>
+"use strict";
+(() => {
+  // src/catalog.ts
+  var CHECKED_CLI_VERSION = "2.1.355";
+  var CHECKED_ON = "2026-12-22";
+  var AUTO_IS_BUILT_IN_DEFAULT_SINCE = "2.1.283";
+  var DOCS = "https://code.claude.com/docs/en";
+  var MODES = { title: "Permission modes", url: `${DOCS}/permission-modes` };
+  var CLI = { title: "CLI reference", url: `${DOCS}/cli-reference` };
+  var MODELS = { title: "Model configuration", url: `${DOCS}/model-config` };
+  var REMOTE = { title: "Remote Control", url: `${DOCS}/remote-control` };
+  var SETTINGS = { title: "Settings", url: `${DOCS}/settings` };
+  var CHANGELOG = { title: "Changelog", url: `${DOCS}/changelog` };
+  var NO_MIN = "No minimum version is documented.";
+  var mode = {
+    group: "permission-mode",
+    flag: "--permission-mode",
+    settingsKey: "permissions.defaultMode",
+    verifiedOn: CHECKED_ON
+  };
+  var model = {
+    group: "model",
+    flag: "--model",
+    settingsKey: "model",
+    verifiedOn: CHECKED_ON
+  };
+  var PERMISSION_MODES = [
+    {
+      ...mode,
+      id: "mode-default",
+      label: "Manual",
+      value: "default",
+      summary: "Asks you before most edits, shell commands and network access.",
+      risk: { level: "low", why: "You approve actions one by one." },
+      constraints: ["Shown as “Manual” in Claude Code; the value is still “default”."],
+      versions: {
+        note: "The “manual” alias needs 2.1.200. C-Launcher writes “default”, which older versions accept too."
+      },
+      sources: [MODES, CLI]
+    },
+    {
+      ...mode,
+      id: "mode-plan",
+      label: "Plan",
+      value: "plan",
+      summary: "Reads and proposes a plan before changing your files.",
+      risk: { level: "low", why: "Edits through file tools usually wait for your approval." },
+      constraints: [
+        "Not strictly read-only: a shell command run while planning can still change files."
+      ],
+      versions: { note: NO_MIN },
+      sources: [MODES, CLI]
+    },
+    {
+      ...mode,
+      id: "mode-accept-edits",
+      label: "Accept edits",
+      value: "acceptEdits",
+      summary: "Edits files in your working folder without asking. Most other commands still ask.",
+      risk: { level: "caution", why: "Files change, move or get deleted before you review them." },
+      constraints: ["Also approves mkdir, touch, mv, cp, sed, rm and rmdir inside the folder."],
+      versions: { note: NO_MIN },
+      sources: [MODES, CLI]
+    },
+    {
+      ...mode,
+      id: "mode-auto",
+      label: "Auto",
+      value: "auto",
+      summary: "Runs without routine prompts. A classifier model reviews actions instead of you.",
+      risk: {
+        level: "caution",
+        why: "Fewer prompts, and the docs say it does not guarantee safety."
+      },
+      constraints: [
+        "Needs a supported model, and an organization can turn it off. If unavailable, the session starts in Manual.",
+        "Ignored in project and local settings files."
+      ],
+      versions: { note: "Built-in starting mode in a terminal since 2.1.283." },
+      sources: [MODES, CLI, CHANGELOG]
+    },
+    {
+      ...mode,
+      id: "mode-dont-ask",
+      label: "Don’t ask",
+      value: "dontAsk",
+      summary: "Denies whatever would have asked. Meant for CI and scripts with pre-approved tools.",
+      risk: { level: "low", why: "Refuses instead of asking, but your allow rules still run." },
+      constraints: ["Without allow rules, Claude can do little more than read."],
+      versions: { note: NO_MIN },
+      sources: [MODES, CLI]
+    },
+    {
+      ...mode,
+      id: "mode-bypass",
+      label: "Bypass permissions",
+      value: "bypassPermissions",
+      summary: "Turns off most permission prompts and safety checks.",
+      risk: {
+        level: "high",
+        why: "Mistakes and prompt injection run unchecked. The docs limit it to isolated containers and VMs."
+      },
+      constraints: [
+        "Refused as root or with sudo on Linux and macOS.",
+        "Ignored in project and local settings files since 2.1.257."
+      ],
+      versions: { note: NO_MIN },
+      sources: [MODES, CLI]
+    }
+  ];
+  var MODEL_CHOICES = [
+    {
+      ...model,
+      id: "model-opus",
+      label: "Opus",
+      value: "opus",
+      summary: "The docs’ starting point for most coding and multi-step work.",
+      risk: { level: "low", why: "Changes cost and speed, not permissions." },
+      constraints: ["An alias: the version behind it moves over time and by provider."],
+      versions: { note: "Opus 5.6, its current target, needs 2.1.354." },
+      sources: [MODELS, CLI]
+    },
+    {
+      ...model,
+      id: "model-sonnet",
+      label: "Sonnet",
+      value: "sonnet",
+      summary: "Lighter, well-scoped tasks.",
+      risk: { level: "low", why: "Changes cost and speed, not permissions." },
+      constraints: ["An alias: the version behind it moves over time and by provider."],
+      versions: { note: "Sonnet 5.6, its current target, needs 2.1.354." },
+      sources: [MODELS, CLI]
+    },
+    {
+      ...model,
+      id: "model-haiku",
+      label: "Haiku",
+      value: "haiku",
+      summary: "Fast and efficient, for simple tasks.",
+      risk: { level: "low", why: "Changes cost and speed, not permissions." },
+      constraints: ["Haiku 5.5 on the Anthropic API, Haiku 4.5 on most other providers."],
+      versions: { note: "Resolves to Haiku 5.5 since 2.1.293." },
+      sources: [MODELS, CLI]
+    },
+    {
+      ...model,
+      id: "model-fable",
+      label: "Fable",
+      value: "fable",
+      summary: "The hardest and longest-running tasks.",
+      risk: { level: "low", why: "Changes cost and speed, not permissions." },
+      constraints: ["May bill to usage credits, depending on your plan."],
+      versions: { min: "2.1.170", note: "Fable 5.2, its current target, needs 2.1.321." },
+      sources: [MODELS, CHANGELOG]
+    }
+  ];
+  var REMOTE_CONTROL = {
+    id: "remote-control",
+    group: "session",
+    label: "Remote Control",
+    summary: "Follow and steer this session from claude.ai or the Claude app.",
+    flag: "--remote-control",
+    settingsKey: "remoteControlAtStartup",
+    risk: {
+      level: "caution",
+      why: "Anyone signed in to your Claude account can steer a session on this computer."
+    },
+    constraints: [
+      "Needs a claude.ai sign-in on a paid plan; API keys are not supported.",
+      "Not available through Bedrock, Google Cloud, Foundry or an LLM gateway.",
+      "Kept as a flag here: the settings key is about every session, not this one."
+    ],
+    versions: { note: "Listed in claude --help since 2.1.133. The exact minimum is not documented." },
+    sources: [REMOTE, CLI, CHANGELOG],
+    verifiedOn: CHECKED_ON
+  };
+  var SETTINGS_FLAG = {
+    id: "settings-flag",
+    group: "delivery",
+    label: "Settings for one session",
+    summary: "Loads a JSON file, or JSON typed inline, for this session only.",
+    flag: "--settings",
+    risk: { level: "low", why: "Overrides your own settings files, never managed ones." },
+    constraints: [
+      "The file must be a regular file of 2 MiB or less.",
+      "Most lists merge with your other settings instead of replacing them."
+    ],
+    versions: { min: "1.0.61", note: "Added in 1.0.61." },
+    sources: [SETTINGS, CLI, CHANGELOG],
+    verifiedOn: CHECKED_ON
+  };
+  var CATALOG = [
+    ...PERMISSION_MODES,
+    ...MODEL_CHOICES,
+    REMOTE_CONTROL,
+    SETTINGS_FLAG
+  ];
+
+  // src/shell.ts
+  var POSIX_BARE = /^[A-Za-z0-9_@%+:,./-]+$/;
+  var POWERSHELL_BARE = /^[A-Za-z_./][A-Za-z0-9_./:\\-]*$/;
+  var POWERSHELL_QUOTES = /['\u2018\u2019\u201A\u201B]/g;
+  function quotePosix(value) {
+    return POSIX_BARE.test(value) ? value : `'${value.replaceAll("'", `'\\''`)}'`;
+  }
+  function quotePowerShell(value) {
+    return POWERSHELL_BARE.test(value) ? value : `'${value.replace(POWERSHELL_QUOTES, "$&$&")}'`;
+  }
+  function quoteArg(value, shell) {
+    return shell === "posix" ? quotePosix(value) : quotePowerShell(value);
+  }
+  function quotePath(path, shell) {
+    if (shell === "posix" && path.startsWith("~/") && path.length > 2) {
+      return `~/${quotePosix(path.slice(2))}`;
+    }
+    return quoteArg(path, shell);
+  }
+  var UNSAFE_CHARACTERS = /[\p{Cc}\u2028\u2029\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+  var POWERSHELL_UNSAFE = /["&|<>^%!]/;
+  function argProblem(value, shell) {
+    if (UNSAFE_CHARACTERS.test(value)) {
+      return "Remove line breaks and invisible characters.";
+    }
+    if (value.startsWith("-")) {
+      return "Start with something other than “-”, or Claude Code reads it as an option.";
+    }
+    if (shell === "powershell") {
+      if (POWERSHELL_UNSAFE.test(value)) {
+        return 'PowerShell can misread these characters: " & | < > ^ % !. Remove them.';
+      }
+      if (value.endsWith("\\")) {
+        return "Remove the “\\” at the end: PowerShell can misread it.";
+      }
+    }
+    return void 0;
+  }
+
+  // src/generate.ts
+  var DEFAULT_CONFIG = {
+    mode: "default",
+    bypassAccepted: false,
+    model: "account",
+    customModel: "",
+    remote: false,
+    remoteName: "",
+    method: "flags",
+    filePath: "./c-launcher.settings.json",
+    shell: "posix",
+    version: ""
+  };
+  var SETTINGS_SCHEMA = "https://json.schemastore.org/claude-code-settings.json";
+  var MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/@[\]-]*$/;
+  function chosenModel(config) {
+    if (config.model === "account") return void 0;
+    return config.model === "custom" ? config.customModel.trim() : config.model;
+  }
+  function findProblems(config) {
+    const problems = [];
+    if (config.mode === "bypassPermissions" && !config.bypassAccepted) {
+      problems.push({
+        field: "bypassAccepted",
+        message: "Confirm you will run this in an isolated container or VM, or pick another mode."
+      });
+    }
+    if (config.model === "custom" && !MODEL_NAME.test(config.customModel.trim())) {
+      problems.push({
+        field: "customModel",
+        message: "Type a full model name, such as claude-opus-5-6. No spaces."
+      });
+    }
+    if (config.remote) {
+      const message = argProblem(config.remoteName.trim(), config.shell);
+      if (message !== void 0) problems.push({ field: "remoteName", message });
+    }
+    if (config.method === "inline" && config.shell === "powershell") {
+      problems.push({
+        field: "method",
+        message: "Inline JSON is not reliable in PowerShell. Use flags or a settings file."
+      });
+    }
+    if (config.method === "file") {
+      const message = pathProblem(config.filePath.trim(), config.shell);
+      if (message !== void 0) problems.push({ field: "filePath", message });
+    }
+    return problems;
+  }
+  function pathProblem(path, shell) {
+    if (path === "") return "Type the path of the settings file.";
+    if (path.startsWith("{")) return "Type a path here. For JSON, choose “Inline JSON”.";
+    if (/[/\\]$/.test(path)) return "Type the path of a file, not of a folder.";
+    if (shell === "powershell" && path.startsWith("~")) {
+      return "Type the full path: PowerShell may not expand “~”.";
+    }
+    return argProblem(path, shell);
+  }
+  function buildSettings(config) {
+    const model2 = chosenModel(config);
+    return {
+      $schema: SETTINGS_SCHEMA,
+      ...model2 === void 0 ? {} : { model: model2 },
+      permissions: { defaultMode: config.mode }
+    };
+  }
+  function buildCommand(config, settings) {
+    const { shell } = config;
+    const parts = ["claude"];
+    if (config.remote) {
+      parts.push("--remote-control");
+      const name = config.remoteName.trim();
+      if (name !== "") parts.push(quoteArg(name, shell));
+    }
+    if (config.method === "flags") {
+      if (settings.model !== void 0) parts.push("--model", quoteArg(settings.model, shell));
+      parts.push("--permission-mode", config.mode);
+    } else if (config.method === "file") {
+      parts.push("--settings", quotePath(config.filePath.trim(), shell));
+    } else {
+      const { model: model2, permissions } = settings;
+      parts.push("--settings", quoteArg(JSON.stringify({ model: model2, permissions }), shell));
+    }
+    return parts.join(" ");
+  }
+  function parseVersion(text) {
+    const match = /^\s*v?(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?![\d.])/.exec(text);
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : void 0;
+  }
+  function isOlder(version, than) {
+    const index = version.findIndex((part, i) => part !== than[i]);
+    return index !== -1 && (version[index] ?? 0) < (than[index] ?? 0);
+  }
+  function entriesInUse(config) {
+    const entries = [
+      PERMISSION_MODES.find((entry) => entry.value === config.mode),
+      MODEL_CHOICES.find((entry) => entry.value === config.model),
+      config.remote ? REMOTE_CONTROL : void 0,
+      config.method === "flags" ? void 0 : SETTINGS_FLAG
+    ];
+    return entries.filter((entry) => entry !== void 0);
+  }
+  function versionNotes(config) {
+    if (config.version.trim() === "") return [];
+    const version = parseVersion(config.version);
+    if (version === void 0) {
+      return [
+        { level: "caution", text: "Version not recognized. Paste what claude --version prints." }
+      ];
+    }
+    const notes = [];
+    for (const entry of entriesInUse(config)) {
+      const min = entry.versions.min === void 0 ? void 0 : parseVersion(entry.versions.min);
+      if (min !== void 0 && isOlder(version, min)) {
+        notes.push({
+          level: "caution",
+          text: `${entry.label} needs Claude Code ${min.join(".")} or later. Run claude update.`
+        });
+      }
+    }
+    const checked = parseVersion(CHECKED_CLI_VERSION);
+    if (checked !== void 0 && isOlder(checked, version)) {
+      notes.push({
+        level: "info",
+        text: `Your version is newer than the one checked here (${CHECKED_CLI_VERSION}). Options may have changed.`
+      });
+    } else if (notes.length === 0) {
+      notes.push({
+        level: "info",
+        text: "No documented minimum rules out your version. Options without a documented minimum are marked in the catalog."
+      });
+    }
+    return notes;
+  }
+  function buildNotes(config) {
+    const notes = [];
+    const mode2 = PERMISSION_MODES.find((entry) => entry.value === config.mode);
+    if (mode2 !== void 0 && mode2.risk.level !== "low") {
+      notes.push({ level: mode2.risk.level, text: `${mode2.label}: ${mode2.risk.why}` });
+    }
+    if (config.mode === "default") {
+      notes.push({
+        level: "info",
+        text: `The mode is written out because a bare “claude” starts in Auto since ${AUTO_IS_BUILT_IN_DEFAULT_SINCE}.`
+      });
+    }
+    if (config.mode === "auto" && config.model === "haiku") {
+      notes.push({
+        level: "info",
+        text: "Auto supports Haiku 5.5. Where “haiku” means Haiku 4.5, the session starts in Manual."
+      });
+    }
+    if (config.method === "file") {
+      notes.push({
+        level: "info",
+        text: "Download the JSON and put it at the path in the command first. A path starting with “./” is relative to the folder you launch from."
+      });
+    }
+    if (config.method !== "flags") {
+      notes.push({
+        level: "info",
+        text: "These settings apply to one session. Managed settings from an organization still win."
+      });
+    }
+    if (config.remote) {
+      notes.push({ level: "caution", text: `Remote Control: ${REMOTE_CONTROL.risk.why}` });
+    }
+    return [...notes, ...versionNotes(config)];
+  }
+  function generate(config) {
+    const problems = findProblems(config);
+    const notes = buildNotes(config);
+    if (problems.length > 0) return { problems, notes };
+    const settings = buildSettings(config);
+    return {
+      output: {
+        command: buildCommand(config, settings),
+        json: `${JSON.stringify(settings, null, 2)}
+`
+      },
+      problems,
+      notes
+    };
+  }
+
+  // src/main.ts
+  var RISK_LABEL = {
+    low: "low risk",
+    caution: "caution",
+    high: "high risk"
+  };
+  var ACCOUNT_MODEL_HELP = "Nothing is written about the model, so Claude Code uses the one from your account or settings.";
+  function byId(id, type) {
+    const element = document.getElementById(id);
+    if (!(element instanceof type)) throw new Error(`Missing element #${id}`);
+    return element;
+  }
+  function el(tag, props = {}, ...children) {
+    const element = Object.assign(document.createElement(tag), props);
+    element.append(...children);
+    return element;
+  }
+  function riskTag(level) {
+    const tag = el("span", { className: "tag" }, RISK_LABEL[level]);
+    tag.dataset.level = level;
+    return tag;
+  }
+  var form = byId("configure", HTMLFormElement);
+  var commandBox = byId("command", HTMLPreElement);
+  var jsonBox = byId("json", HTMLPreElement);
+  var status = byId("status", HTMLParagraphElement);
+  var input = (id) => byId(id, HTMLInputElement);
+  var select = (id) => byId(id, HTMLSelectElement);
+  function renderModes() {
+    byId("modes", HTMLDivElement).append(
+      ...PERMISSION_MODES.map(
+        (entry) => el(
+          "label",
+          { className: "option" },
+          el("input", {
+            type: "radio",
+            name: "mode",
+            value: entry.value,
+            defaultChecked: entry.value === DEFAULT_CONFIG.mode
+          }),
+          el(
+            "span",
+            {},
+            el("strong", {}, entry.label),
+            " ",
+            riskTag(entry.risk.level),
+            el("span", { className: "text" }, entry.summary)
+          )
+        )
+      )
+    );
+  }
+  function renderModels() {
+    select("model").append(
+      el("option", { value: "account" }, "Account default"),
+      ...MODEL_CHOICES.map((entry) => el("option", { value: entry.value }, entry.label)),
+      el("option", { value: "custom" }, "Other, by full name")
+    );
+  }
+  function renderCatalog() {
+    byId("catalog-intro", HTMLParagraphElement).textContent = `Every option this page writes, checked on ${CHECKED_ON} against the official docs and Claude Code ${CHECKED_CLI_VERSION}. Risk levels are C-Launcher’s own reading, not an official rating.`;
+    byId("catalog-list", HTMLDivElement).append(...CATALOG.map(catalogItem));
+  }
+  function catalogItem(entry) {
+    const list = el("dl");
+    const row = (name, ...content) => {
+      list.append(el("dt", {}, name), el("dd", {}, ...content));
+    };
+    row("Does", entry.summary);
+    if (entry.flag !== void 0) {
+      row("Flag", el("code", {}, [entry.flag, entry.value].filter(Boolean).join(" ")));
+    }
+    if (entry.settingsKey !== void 0) row("Settings key", el("code", {}, entry.settingsKey));
+    row("Risk", entry.risk.why);
+    row("Limits", entry.constraints.join(" "));
+    row("Versions", entry.versions.note);
+    row(
+      "Sources",
+      ...entry.sources.flatMap((source, index) => [
+        index === 0 ? "" : ", ",
+        el("a", { href: source.url }, source.title)
+      ])
+    );
+    row("Checked", entry.verifiedOn);
+    return el(
+      "details",
+      {},
+      el("summary", {}, el("strong", {}, entry.label), " ", riskTag(entry.risk.level)),
+      list
+    );
+  }
+  function readForm() {
+    const data = new FormData(form);
+    const mode2 = PERMISSION_MODES.find((entry) => entry.value === data.get("mode"));
+    const model2 = select("model").value;
+    const alias = MODEL_CHOICES.find((entry) => entry.value === model2);
+    const methods = ["flags", "file", "inline"];
+    return {
+      mode: mode2?.value ?? DEFAULT_CONFIG.mode,
+      bypassAccepted: input("bypassAccepted").checked,
+      model: alias?.value ?? (model2 === "custom" ? "custom" : "account"),
+      customModel: input("customModel").value,
+      remote: input("remote").checked,
+      remoteName: input("remoteName").value,
+      method: methods.find((method) => method === data.get("method")) ?? DEFAULT_CONFIG.method,
+      filePath: input("filePath").value,
+      shell: select("shell").value === "powershell" ? "powershell" : "posix",
+      version: input("version").value
+    };
+  }
+  function renderProblems(result) {
+    const fields = [
+      "bypassAccepted",
+      "customModel",
+      "remoteName",
+      "method",
+      "filePath"
+    ];
+    for (const field of fields) {
+      const message = result.problems.find((problem) => problem.field === field)?.message ?? "";
+      const box = byId(`${field}-error`, HTMLParagraphElement);
+      if (box.textContent !== message) box.textContent = message;
+      if (field !== "method") input(field).setAttribute("aria-invalid", String(message !== ""));
+    }
+  }
+  function unbrokenFlags(command) {
+    return command.split(/(--[a-z-]+)/).map((part) => part.startsWith("--") ? el("span", { className: "flag" }, part) : part);
+  }
+  var current = generate(DEFAULT_CONFIG);
+  function update() {
+    const mode2 = new FormData(form).get("mode");
+    if (mode2 !== "bypassPermissions") input("bypassAccepted").checked = false;
+    const config = readForm();
+    current = generate(config);
+    const { output } = current;
+    byId("bypass-row", HTMLDivElement).hidden = config.mode !== "bypassPermissions";
+    byId("custom-row", HTMLDivElement).hidden = config.model !== "custom";
+    byId("remote-row", HTMLDivElement).hidden = !config.remote;
+    byId("file-row", HTMLDivElement).hidden = config.method !== "file";
+    byId("model-help", HTMLParagraphElement).textContent = MODEL_CHOICES.find((entry) => entry.value === config.model)?.summary ?? (config.model === "custom" ? "Pins one exact version." : ACCOUNT_MODEL_HELP);
+    renderProblems(current);
+    commandBox.replaceChildren(
+      ...output === void 0 ? ["Fix the marked setting to get a command."] : unbrokenFlags(output.command)
+    );
+    jsonBox.textContent = output?.json ?? "Fix the marked setting to get the JSON.";
+    for (const box of [commandBox, jsonBox]) {
+      box.toggleAttribute("data-empty", output === void 0);
+    }
+    commandBox.dataset.shell = config.shell;
+    for (const id of ["copy-command", "save-command", "copy-json", "save-json"]) {
+      byId(id, HTMLButtonElement).disabled = output === void 0;
+    }
+    byId("json-help", HTMLParagraphElement).textContent = (config.method === "file" ? "The command loads this file." : config.method === "inline" ? "Already inside the command, for reference." : "Not needed for this command. The same choices, if you prefer a settings file.") + (config.remote ? " Remote Control is not in it: it stays a flag, for this session only." : "");
+    byId("notes", HTMLUListElement).replaceChildren(
+      ...current.notes.map((note) => {
+        const item = el("li", { className: "note" }, note.text);
+        item.dataset.level = note.level;
+        return item;
+      })
+    );
+    status.textContent = "";
+  }
+  async function copy(text, box, name) {
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = `${name} copied.`;
+      return;
+    } catch {
+    }
+    window.getSelection()?.selectAllChildren(box);
+    let copied;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    status.textContent = copied ? `${name} copied.` : `Copying is blocked here. The ${name} is selected: press Ctrl+C or ⌘C.`;
+  }
+  function download(text, filename, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    el("a", { href: url, download: filename }).click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1e4);
+    status.textContent = `${filename} sent to your downloads.`;
+  }
+  function settingsFilename() {
+    const name = input("filePath").value.trim().split(/[/\\]/).pop() ?? "";
+    return readForm().method === "file" && name.endsWith(".json") ? name : "c-launcher.settings.json";
+  }
+  renderModes();
+  renderModels();
+  renderCatalog();
+  input("filePath").value = DEFAULT_CONFIG.filePath;
+  form.addEventListener("input", update);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+  });
+  byId("copy-command", HTMLButtonElement).addEventListener("click", () => {
+    if (current.output) void copy(current.output.command, commandBox, "Command");
+  });
+  byId("copy-json", HTMLButtonElement).addEventListener("click", () => {
+    if (current.output) void copy(current.output.json, jsonBox, "JSON");
+  });
+  byId("save-command", HTMLButtonElement).addEventListener("click", () => {
+    if (current.output)
+      download(`${current.output.command}
+`, "c-launcher-command.txt", "text/plain");
+  });
+  byId("save-json", HTMLButtonElement).addEventListener("click", () => {
+    if (current.output) download(current.output.json, settingsFilename(), "application/json");
+  });
+  update();
+})();
+</script>
+  </body>
+</html>
