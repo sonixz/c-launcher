@@ -4,7 +4,7 @@
  */
 
 export type RiskLevel = 'low' | 'caution' | 'high';
-export type CatalogGroup = 'permission-mode' | 'model' | 'session' | 'delivery';
+export type CatalogGroup = 'permission-mode' | 'model' | 'guardrail' | 'session' | 'delivery';
 
 export interface CatalogSource {
   readonly title: string;
@@ -46,6 +46,17 @@ const MODELS: CatalogSource = { title: 'Model configuration', url: `${DOCS}/mode
 const REMOTE: CatalogSource = { title: 'Remote Control', url: `${DOCS}/remote-control` };
 const SETTINGS: CatalogSource = { title: 'Settings', url: `${DOCS}/settings` };
 const CHANGELOG: CatalogSource = { title: 'Changelog', url: `${DOCS}/changelog` };
+
+const PERMISSIONS = `${DOCS}/permissions`;
+const SANDBOX_SETUP = `${DOCS}/sandbox-setup`;
+const SANDBOX_REFERENCE: CatalogSource = {
+  title: 'Sandboxing reference',
+  url: `${DOCS}/sandbox-reference`,
+};
+const SETTINGS_REFERENCE: CatalogSource = {
+  title: 'Settings reference',
+  url: `${DOCS}/settings-reference`,
+};
 
 const NO_MIN = 'No minimum version is documented.';
 
@@ -195,6 +206,136 @@ export const MODEL_CHOICES = [
   },
 ] as const satisfies readonly CatalogEntry[];
 
+export const DENY_RULES = {
+  id: 'deny-rules',
+  group: 'guardrail',
+  label: 'Deny rules',
+  summary: 'Refuses the tools, commands and files you list, in every permission mode.',
+  flag: '--disallowedTools',
+  settingsKey: 'permissions.deny',
+  risk: { level: 'low', why: 'Only removes abilities. The risk is trusting it too much.' },
+  constraints: [
+    'A Bash rule matches the command as Claude writes it: Bash(rm *) does not stop /bin/rm or sh -c.',
+    'A Read rule covers file tools and commands such as cat. A script can still open the file.',
+    'Adds to your other deny rules. It never removes one.',
+  ],
+  versions: { note: NO_MIN },
+  sources: [
+    { title: 'Permission rules', url: `${PERMISSIONS}#permission-rule-syntax` },
+    CLI,
+    SETTINGS_REFERENCE,
+  ],
+  verifiedOn: CHECKED_ON,
+} as const satisfies CatalogEntry;
+
+const sandbox = { group: 'guardrail', verifiedOn: CHECKED_ON } as const;
+
+export const SANDBOX = {
+  ...sandbox,
+  id: 'sandbox',
+  label: 'Bash sandbox',
+  summary: 'Limits where shell commands can write and which sites they can reach.',
+  settingsKey: 'sandbox.enabled',
+  risk: { level: 'low', why: 'Only adds limits, but the docs say it is not a security boundary.' },
+  constraints: [
+    'Covers shell commands only: not Claude’s file and web tools, hooks or MCP servers.',
+    'Commands can still read most of your files. Some credential folders are hidden since 2.1.341.',
+    'macOS, Linux and WSL2. Linux and WSL2 need bubblewrap and socat. Not on native Windows.',
+  ],
+  versions: { min: '2.0.24', note: 'Added in 2.0.24.' },
+  sources: [{ title: 'Set up Bash sandboxing', url: SANDBOX_SETUP }, SANDBOX_REFERENCE, CHANGELOG],
+} as const satisfies CatalogEntry;
+
+export const SANDBOX_REQUIRED = {
+  ...sandbox,
+  id: 'sandbox-required',
+  label: 'Sandbox required',
+  summary: 'Claude Code refuses to start when the sandbox cannot run.',
+  settingsKey: 'sandbox.failIfUnavailable',
+  risk: { level: 'low', why: 'Without it, commands run with no sandbox when it cannot start.' },
+  constraints: ['Always written with the sandbox.', 'Has no effect in Anthropic-hosted sessions.'],
+  versions: { min: '2.1.83', note: 'Added in 2.1.83.' },
+  sources: [
+    { title: 'Require a working sandbox', url: `${SANDBOX_SETUP}#require-a-working-sandbox` },
+    SETTINGS_REFERENCE,
+    CHANGELOG,
+  ],
+} as const satisfies CatalogEntry;
+
+export const SANDBOX_STRICT = {
+  ...sandbox,
+  id: 'sandbox-strict',
+  label: 'No retry outside the sandbox',
+  summary: 'Claude cannot ask to run a command again without the sandbox.',
+  settingsKey: 'sandbox.allowUnsandboxedCommands',
+  risk: { level: 'low', why: 'Only adds a limit. Commands that need more access fail.' },
+  constraints: ['Commands you type after “!” still run outside the sandbox.'],
+  versions: { min: '2.0.30', note: 'Added in 2.0.30.' },
+  sources: [
+    {
+      title: 'Turn off unsandboxed retries',
+      url: `${SANDBOX_SETUP}#turn-off-the-retry-with-strict-sandbox-mode`,
+    },
+    SETTINGS_REFERENCE,
+    CHANGELOG,
+  ],
+} as const satisfies CatalogEntry;
+
+export const SANDBOX_AUTO_ALLOW = {
+  ...sandbox,
+  id: 'sandbox-auto-allow',
+  label: 'Sandboxed commands without prompts',
+  summary: 'Runs most sandboxed shell commands without asking you.',
+  settingsKey: 'sandbox.autoAllowBashIfSandboxed',
+  risk: {
+    level: 'caution',
+    why: 'Commands can change or delete files in your working folder without asking.',
+  },
+  constraints: ['Approves nothing in Auto or Plan mode.', 'Deny rules still apply.'],
+  versions: { note: 'On by default before 2.1.324, so C-Launcher always writes it.' },
+  sources: [
+    { title: 'Choose a sandbox mode', url: `${SANDBOX_SETUP}#sandbox-modes` },
+    SETTINGS_REFERENCE,
+  ],
+} as const satisfies CatalogEntry;
+
+export const SANDBOX_SITES = {
+  ...sandbox,
+  id: 'sandbox-sites',
+  label: 'Allowed sites',
+  summary: 'Sites that sandboxed commands can reach without asking.',
+  settingsKey: 'sandbox.network.allowedDomains',
+  risk: { level: 'caution', why: 'A command can send anything it reads to a site you allow.' },
+  constraints: ['example.com does not include its subdomains: add *.example.com.'],
+  versions: { note: NO_MIN },
+  sources: [
+    { title: 'Allow a website or server', url: `${SANDBOX_SETUP}#network-isolation` },
+    SETTINGS_REFERENCE,
+  ],
+} as const satisfies CatalogEntry;
+
+export const SANDBOX_ONLY_SITES = {
+  ...sandbox,
+  id: 'sandbox-only-sites',
+  label: 'Refuse every other site',
+  summary: 'Sandboxed commands reach only the sites you allow. Nobody is asked.',
+  settingsKey: 'sandbox.network.strictAllowlist',
+  risk: { level: 'low', why: 'Only adds a limit. With no site listed, installs and fetches fail.' },
+  constraints: [
+    'Ignored in project and local settings files.',
+    'Sites from your own WebFetch(domain:…) allow rules stay allowed.',
+  ],
+  versions: { min: '2.1.219', note: 'Added in 2.1.219.' },
+  sources: [
+    {
+      title: 'Block hosts you haven’t allowed',
+      url: `${SANDBOX_SETUP}#block-hosts-you-havent-allowed`,
+    },
+    SETTINGS_REFERENCE,
+    CHANGELOG,
+  ],
+} as const satisfies CatalogEntry;
+
 export const REMOTE_CONTROL = {
   id: 'remote-control',
   group: 'session',
@@ -234,6 +375,13 @@ export const SETTINGS_FLAG = {
 
 export const CATALOG: readonly CatalogEntry[] = [
   ...PERMISSION_MODES,
+  DENY_RULES,
+  SANDBOX,
+  SANDBOX_REQUIRED,
+  SANDBOX_STRICT,
+  SANDBOX_AUTO_ALLOW,
+  SANDBOX_SITES,
+  SANDBOX_ONLY_SITES,
   ...MODEL_CHOICES,
   REMOTE_CONTROL,
   SETTINGS_FLAG,

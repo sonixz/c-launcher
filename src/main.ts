@@ -10,6 +10,7 @@ import {
   type PermissionMode,
   type RiskLevel,
 } from './catalog';
+import { DENY_PRESETS } from './rules';
 import { SWAPS } from './swaps';
 import {
   DEFAULT_CONFIG,
@@ -56,6 +57,7 @@ const jsonBox = byId('json', HTMLPreElement);
 const status = byId('status', HTMLParagraphElement);
 const input = (id: string): HTMLInputElement => byId(id, HTMLInputElement);
 const select = (id: string): HTMLSelectElement => byId(id, HTMLSelectElement);
+const textarea = (id: string): HTMLTextAreaElement => byId(id, HTMLTextAreaElement);
 
 function renderModes(): void {
   byId('modes', HTMLDivElement).append(
@@ -82,6 +84,24 @@ function renderModes(): void {
           ),
         ),
         docsLink(entry),
+      ),
+    ),
+  );
+}
+
+function renderDenyPresets(): void {
+  byId('deny-presets', HTMLDivElement).append(
+    ...DENY_PRESETS.map((preset) =>
+      el(
+        'label',
+        { className: 'option' },
+        el('input', { type: 'checkbox', name: 'deny', value: preset.id }),
+        el(
+          'span',
+          {},
+          el('strong', {}, preset.label),
+          el('span', { className: 'text' }, preset.help),
+        ),
       ),
     ),
   );
@@ -177,6 +197,13 @@ function readForm(): LaunchConfig {
     bypassAccepted: input('bypassAccepted').checked,
     model: alias?.value ?? (model === 'custom' ? 'custom' : 'account'),
     customModel: input('customModel').value,
+    denyPresets: DENY_PRESETS.map(({ id }) => id).filter((id) => data.getAll('deny').includes(id)),
+    denyTyped: textarea('denyTyped').value,
+    sandbox: input('sandbox').checked,
+    sandboxStrict: input('sandboxStrict').checked,
+    sandboxAutoAllow: input('sandboxAutoAllow').checked,
+    sandboxSites: textarea('sandboxSites').value,
+    sandboxOnlySites: input('sandboxOnlySites').checked,
     remote: input('remote').checked,
     remoteName: input('remoteName').value,
     method: methods.find((method) => method === data.get('method')) ?? DEFAULT_CONFIG.method,
@@ -189,6 +216,9 @@ function readForm(): LaunchConfig {
 function renderProblems(result: LaunchResult): void {
   const fields: readonly Field[] = [
     'bypassAccepted',
+    'denyTyped',
+    'sandbox',
+    'sandboxSites',
     'customModel',
     'remoteName',
     'method',
@@ -198,7 +228,9 @@ function renderProblems(result: LaunchResult): void {
     const message = result.problems.find((problem) => problem.field === field)?.message ?? '';
     const box = byId(`${field}-error`, HTMLParagraphElement);
     if (box.textContent !== message) box.textContent = message;
-    if (field !== 'method') input(field).setAttribute('aria-invalid', String(message !== ''));
+    if (field !== 'method') {
+      byId(field, HTMLElement).setAttribute('aria-invalid', String(message !== ''));
+    }
   }
 }
 
@@ -222,6 +254,7 @@ function update(): void {
 
   byId('bypass-row', HTMLDivElement).hidden = config.mode !== 'bypassPermissions';
   byId('custom-row', HTMLDivElement).hidden = config.model !== 'custom';
+  byId('sandbox-row', HTMLDivElement).hidden = !config.sandbox;
   byId('remote-row', HTMLDivElement).hidden = !config.remote;
   byId('file-row', HTMLDivElement).hidden = config.method !== 'file';
   byId('model-help', HTMLParagraphElement).textContent =
@@ -297,6 +330,7 @@ function settingsFilename(): string {
 }
 
 renderModes();
+renderDenyPresets();
 renderModels();
 renderCatalog();
 renderSwaps();

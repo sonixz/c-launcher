@@ -92,6 +92,33 @@ test('every field ends up in the command and the JSON', async ({ app }) => {
   expect(saved.text.trim()).toBe(await command(app).textContent());
 });
 
+test('deny rules and the sandbox, from clicks to command', async ({ app }) => {
+  await app.getByRole('checkbox', { name: /^Push with git/ }).check();
+  await expect(command(app)).toHaveText(
+    "claude --disallowedTools 'Bash(git push *)' --permission-mode default",
+  );
+  const own = app.getByLabel('Your own rules');
+  await own.fill('Write(docs/**)');
+  await expect(app.locator('#denyTyped-error')).toContainText('Write Edit(docs/**)');
+  await expect(app.getByRole('button', { name: 'Copy command' })).toBeDisabled();
+  await own.fill('Edit(docs/**)');
+  await expect(command(app)).toContainText("'Edit(docs/**)'");
+
+  const sites = app.getByLabel('Allowed sites');
+  await expect(sites).toBeHidden();
+  await app.getByLabel('Limit what shell commands can reach').check();
+  await expect(app.getByLabel('Never run a command again outside')).toBeChecked();
+  await sites.fill('registry.npmjs.org');
+  await app.getByLabel('Refuse every other site').check();
+  await expect(app.locator('#notes')).toContainText('not a security boundary');
+  await expect(command(app)).toHaveText(
+    `claude --settings '{"permissions":{"deny":["Bash(git push *)","Edit(docs/**)"]},"sandbox":{"enabled":true,"failIfUnavailable":true,"allowUnsandboxedCommands":false,"autoAllowBashIfSandboxed":false,"network":{"allowedDomains":["registry.npmjs.org"],"strictAllowlist":true}}}' --permission-mode default`,
+  );
+  await app.getByLabel('Your terminal').selectOption('PowerShell (Windows)');
+  await expect(app.locator('#sandbox-error')).toContainText('WSL2');
+  await expect(command(app)).not.toContainText('claude');
+});
+
 test('Bypass gives nothing until confirmed, and forgets the confirmation', async ({ app }) => {
   const confirm = app.getByLabel(/isolated container or VM/);
   await expect(confirm).toBeHidden();
@@ -115,7 +142,7 @@ test('works with the keyboard alone', async ({ app }) => {
   await app.keyboard.press('ArrowDown');
   await expect(command(app)).toHaveText('claude --permission-mode plan');
   const copy = app.getByRole('button', { name: 'Copy command' });
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 45; i++) {
     if (await copy.evaluate((button) => button === document.activeElement)) break;
     await app.keyboard.press('Tab');
   }
@@ -194,6 +221,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // Every conditional field open, errors showing, catalog unfolded.
     await app.getByRole('radio', { name: /^Bypass/ }).check();
     await app.getByLabel('Model for this session').selectOption('Other, by full name');
+    await app.getByLabel('Your own rules').fill('Write(docs/**)');
+    await app.getByLabel('Limit what shell commands can reach').check();
+    await app.getByLabel('Allowed sites').fill('https://example.com');
     await app.getByLabel('Turn it on for this session').check();
     await app.getByRole('radio', { name: /^Settings file/ }).check();
     await app.locator('summary').first().click();

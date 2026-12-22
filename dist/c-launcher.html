@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzvofRsyG8MgQIWNsDtWFn2Sz79zUBLsqZSV/c1BLBU='; style-src 'sha256-d8j2wWg9RBcZA5gg/h+0WE2gOEpET/AY4KIxMFoHUak='; img-src data:; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MJYeMLjV1expdhFuoBrVt4Hnz+SuA2f2sZRdyPZEdLI='; style-src 'sha256-qe+2KqlJXfvdrUbEySuXcnVeabbnNQxU5IJ3SxyIkj4='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -187,6 +187,7 @@ fieldset > div > label:not(.check, .option) {
   font-size: 0.8125rem;
 }
 input[type='text'],
+textarea,
 select {
   width: 100%;
   margin-top: 0.25rem;
@@ -197,7 +198,12 @@ select {
   border: 1px solid var(--edge);
   border-radius: 0;
 }
-input::placeholder {
+textarea {
+  display: block;
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
   color: var(--soft);
   opacity: 1;
 }
@@ -529,6 +535,81 @@ footer {
           </fieldset>
 
           <fieldset>
+            <legend>Never let Claude</legend>
+            <p class="help">
+              Deny rules. They hold in every mode, even Bypass.
+              <a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax"
+                >docs on rules</a
+              >
+            </p>
+            <div id="deny-presets" class="options"></div>
+            <label for="denyTyped">Your own rules (optional)</label>
+            <textarea
+              id="denyTyped"
+              name="denyTyped"
+              rows="2"
+              placeholder="Bash(npm publish *)"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-describedby="denyTyped-help denyTyped-error"
+            ></textarea>
+            <p class="help" id="denyTyped-help">
+              One per line, such as <code>Bash(npm publish *)</code>,
+              <code>Edit(migrations/**)</code> or <code>WebFetch(domain:example.com)</code>.
+            </p>
+            <p class="error" id="denyTyped-error"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Bash sandbox</legend>
+            <label class="check">
+              <input
+                type="checkbox"
+                id="sandbox"
+                name="sandbox"
+                aria-describedby="sandbox-help sandbox-error"
+              />
+              <span>Limit what shell commands can reach</span>
+            </label>
+            <p class="help" id="sandbox-help">
+              They write only in your working folder and a few others, and new sites go through your
+              mode. macOS, Linux and WSL2.
+              <a href="https://code.claude.com/docs/en/sandbox-setup">docs on the sandbox</a>
+            </p>
+            <p class="error" id="sandbox-error"></p>
+            <div id="sandbox-row" hidden>
+              <label class="check">
+                <input type="checkbox" id="sandboxStrict" name="sandboxStrict" checked />
+                <span>Never run a command again outside the sandbox</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="sandboxAutoAllow" name="sandboxAutoAllow" />
+                <span>Fewer prompts: run sandboxed commands without asking</span>
+              </label>
+              <label for="sandboxSites">Allowed sites (optional)</label>
+              <textarea
+                id="sandboxSites"
+                name="sandboxSites"
+                rows="2"
+                placeholder="registry.npmjs.org"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="sandboxSites-help sandboxSites-error"
+              ></textarea>
+              <p class="help" id="sandboxSites-help">
+                One per line. A command can send anything it reads to a site you allow.
+              </p>
+              <p class="error" id="sandboxSites-error"></p>
+              <label class="check">
+                <input type="checkbox" id="sandboxOnlySites" name="sandboxOnlySites" />
+                <span>Refuse every other site</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
             <legend>Model</legend>
             <label for="model">Model for this session</label>
             <select id="model" name="model" aria-describedby="model-help"></select>
@@ -670,7 +751,8 @@ footer {
         <p>
           <code>--dangerously-skip-permissions</code> starts Claude Code in Bypass mode: most
           prompts and safety checks are gone. The reason you reach for it usually has a better
-          answer.
+          answer. For a second layer, add <a href="#configure">deny rules or the sandbox</a> to any
+          of them.
         </p>
         <ul id="swaps" class="swaps"></ul>
       </section>
@@ -678,12 +760,33 @@ footer {
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>
         <p>
-          <strong>Guardrails are not walls, and a settings file is not a sandbox.</strong>
-          Permission modes decide when Claude asks. They do not limit what a command can reach once
-          it runs. Claude Code’s own docs say its Bash sandboxing is not a security boundary either.
-          To limit what Claude Code itself can reach, run it in a
-          <a href="https://code.claude.com/docs/en/sandbox-environments">container or VM</a>.
+          <strong>Guardrails are not walls.</strong> Each layer stops something, and leaves
+          something open.
         </p>
+        <ul>
+          <li>
+            <strong>A mode</strong> decides when Claude asks. It does not limit what a command can
+            reach once it runs.
+          </li>
+          <li>
+            <strong>A deny rule</strong> refuses what it names, in every mode. It does not see the
+            same thing done another way: <code>Bash(rm *)</code> does not stop <code>/bin/rm</code>.
+          </li>
+          <li>
+            <strong>The Bash sandbox</strong> limits where shell commands write and connect. It
+            leaves Claude’s file and web tools, hooks and MCP servers out, and commands can still
+            read most of your files. The official docs say it is not a security boundary.
+          </li>
+          <li>
+            <strong
+              >A
+              <a href="https://code.claude.com/docs/en/sandbox-environments"
+                >container or VM</a
+              ></strong
+            >
+            is what limits Claude Code itself.
+          </li>
+        </ul>
         <h3>Where the JSON can live</h3>
         <ul>
           <li>
@@ -696,7 +799,8 @@ footer {
           </li>
           <li>
             <strong>One project, shared:</strong> <code>.claude/settings.json</code>. Claude Code
-            ignores the <code>auto</code> and <code>bypassPermissions</code> modes there.
+            ignores the <code>auto</code> and <code>bypassPermissions</code> modes there, and
+            “Refuse every other site”.
           </li>
         </ul>
         <p>
@@ -705,8 +809,9 @@ footer {
         </p>
         <h3>Not in this version</h3>
         <p>
-          Allow and deny rules, sandbox settings, MCP servers, saved profiles, importing a file, and
-          most other flags. They are planned, not hidden: this page builds only what it lists below.
+          Allow and ask rules, MCP servers, extra sandbox folders, saved profiles, importing a file,
+          and most other flags. They are planned, not hidden: this page builds only what it lists
+          below.
         </p>
       </section>
 
@@ -750,6 +855,16 @@ footer {
   var REMOTE = { title: "Remote Control", url: `${DOCS}/remote-control` };
   var SETTINGS = { title: "Settings", url: `${DOCS}/settings` };
   var CHANGELOG = { title: "Changelog", url: `${DOCS}/changelog` };
+  var PERMISSIONS = `${DOCS}/permissions`;
+  var SANDBOX_SETUP = `${DOCS}/sandbox-setup`;
+  var SANDBOX_REFERENCE = {
+    title: "Sandboxing reference",
+    url: `${DOCS}/sandbox-reference`
+  };
+  var SETTINGS_REFERENCE = {
+    title: "Settings reference",
+    url: `${DOCS}/settings-reference`
+  };
   var NO_MIN = "No minimum version is documented.";
   var mode = {
     group: "permission-mode",
@@ -893,6 +1008,128 @@ footer {
       sources: [MODELS, CHANGELOG]
     }
   ];
+  var DENY_RULES = {
+    id: "deny-rules",
+    group: "guardrail",
+    label: "Deny rules",
+    summary: "Refuses the tools, commands and files you list, in every permission mode.",
+    flag: "--disallowedTools",
+    settingsKey: "permissions.deny",
+    risk: { level: "low", why: "Only removes abilities. The risk is trusting it too much." },
+    constraints: [
+      "A Bash rule matches the command as Claude writes it: Bash(rm *) does not stop /bin/rm or sh -c.",
+      "A Read rule covers file tools and commands such as cat. A script can still open the file.",
+      "Adds to your other deny rules. It never removes one."
+    ],
+    versions: { note: NO_MIN },
+    sources: [
+      { title: "Permission rules", url: `${PERMISSIONS}#permission-rule-syntax` },
+      CLI,
+      SETTINGS_REFERENCE
+    ],
+    verifiedOn: CHECKED_ON
+  };
+  var sandbox = { group: "guardrail", verifiedOn: CHECKED_ON };
+  var SANDBOX = {
+    ...sandbox,
+    id: "sandbox",
+    label: "Bash sandbox",
+    summary: "Limits where shell commands can write and which sites they can reach.",
+    settingsKey: "sandbox.enabled",
+    risk: { level: "low", why: "Only adds limits, but the docs say it is not a security boundary." },
+    constraints: [
+      "Covers shell commands only: not Claude’s file and web tools, hooks or MCP servers.",
+      "Commands can still read most of your files. Some credential folders are hidden since 2.1.341.",
+      "macOS, Linux and WSL2. Linux and WSL2 need bubblewrap and socat. Not on native Windows."
+    ],
+    versions: { min: "2.0.24", note: "Added in 2.0.24." },
+    sources: [{ title: "Set up Bash sandboxing", url: SANDBOX_SETUP }, SANDBOX_REFERENCE, CHANGELOG]
+  };
+  var SANDBOX_REQUIRED = {
+    ...sandbox,
+    id: "sandbox-required",
+    label: "Sandbox required",
+    summary: "Claude Code refuses to start when the sandbox cannot run.",
+    settingsKey: "sandbox.failIfUnavailable",
+    risk: { level: "low", why: "Without it, commands run with no sandbox when it cannot start." },
+    constraints: ["Always written with the sandbox.", "Has no effect in Anthropic-hosted sessions."],
+    versions: { min: "2.1.83", note: "Added in 2.1.83." },
+    sources: [
+      { title: "Require a working sandbox", url: `${SANDBOX_SETUP}#require-a-working-sandbox` },
+      SETTINGS_REFERENCE,
+      CHANGELOG
+    ]
+  };
+  var SANDBOX_STRICT = {
+    ...sandbox,
+    id: "sandbox-strict",
+    label: "No retry outside the sandbox",
+    summary: "Claude cannot ask to run a command again without the sandbox.",
+    settingsKey: "sandbox.allowUnsandboxedCommands",
+    risk: { level: "low", why: "Only adds a limit. Commands that need more access fail." },
+    constraints: ["Commands you type after “!” still run outside the sandbox."],
+    versions: { min: "2.0.30", note: "Added in 2.0.30." },
+    sources: [
+      {
+        title: "Turn off unsandboxed retries",
+        url: `${SANDBOX_SETUP}#turn-off-the-retry-with-strict-sandbox-mode`
+      },
+      SETTINGS_REFERENCE,
+      CHANGELOG
+    ]
+  };
+  var SANDBOX_AUTO_ALLOW = {
+    ...sandbox,
+    id: "sandbox-auto-allow",
+    label: "Sandboxed commands without prompts",
+    summary: "Runs most sandboxed shell commands without asking you.",
+    settingsKey: "sandbox.autoAllowBashIfSandboxed",
+    risk: {
+      level: "caution",
+      why: "Commands can change or delete files in your working folder without asking."
+    },
+    constraints: ["Approves nothing in Auto or Plan mode.", "Deny rules still apply."],
+    versions: { note: "On by default before 2.1.324, so C-Launcher always writes it." },
+    sources: [
+      { title: "Choose a sandbox mode", url: `${SANDBOX_SETUP}#sandbox-modes` },
+      SETTINGS_REFERENCE
+    ]
+  };
+  var SANDBOX_SITES = {
+    ...sandbox,
+    id: "sandbox-sites",
+    label: "Allowed sites",
+    summary: "Sites that sandboxed commands can reach without asking.",
+    settingsKey: "sandbox.network.allowedDomains",
+    risk: { level: "caution", why: "A command can send anything it reads to a site you allow." },
+    constraints: ["example.com does not include its subdomains: add *.example.com."],
+    versions: { note: NO_MIN },
+    sources: [
+      { title: "Allow a website or server", url: `${SANDBOX_SETUP}#network-isolation` },
+      SETTINGS_REFERENCE
+    ]
+  };
+  var SANDBOX_ONLY_SITES = {
+    ...sandbox,
+    id: "sandbox-only-sites",
+    label: "Refuse every other site",
+    summary: "Sandboxed commands reach only the sites you allow. Nobody is asked.",
+    settingsKey: "sandbox.network.strictAllowlist",
+    risk: { level: "low", why: "Only adds a limit. With no site listed, installs and fetches fail." },
+    constraints: [
+      "Ignored in project and local settings files.",
+      "Sites from your own WebFetch(domain:…) allow rules stay allowed."
+    ],
+    versions: { min: "2.1.219", note: "Added in 2.1.219." },
+    sources: [
+      {
+        title: "Block hosts you haven’t allowed",
+        url: `${SANDBOX_SETUP}#block-hosts-you-havent-allowed`
+      },
+      SETTINGS_REFERENCE,
+      CHANGELOG
+    ]
+  };
   var REMOTE_CONTROL = {
     id: "remote-control",
     group: "session",
@@ -930,38 +1167,16 @@ footer {
   };
   var CATALOG = [
     ...PERMISSION_MODES,
+    DENY_RULES,
+    SANDBOX,
+    SANDBOX_REQUIRED,
+    SANDBOX_STRICT,
+    SANDBOX_AUTO_ALLOW,
+    SANDBOX_SITES,
+    SANDBOX_ONLY_SITES,
     ...MODEL_CHOICES,
     REMOTE_CONTROL,
     SETTINGS_FLAG
-  ];
-
-  // src/swaps.ts
-  var SWAPS = [
-    {
-      reason: "It asks me too often.",
-      mode: "auto",
-      guardrail: "A classifier reviews actions before they run and blocks the ones it judges risky. Fewer prompts, not zero risk."
-    },
-    {
-      reason: "Let it edit. I’ll read the diff.",
-      mode: "acceptEdits",
-      guardrail: "Edits and basic file commands go through in your folder. Most of the rest still asks."
-    },
-    {
-      reason: "I don’t know this codebase yet.",
-      mode: "plan",
-      guardrail: "Claude reads and proposes. You approve the plan before it edits."
-    },
-    {
-      reason: "It runs in CI. Nobody can answer.",
-      mode: "dontAsk",
-      guardrail: "Whatever you did not approve beforehand is refused, not run."
-    },
-    {
-      reason: "I really want no prompts at all.",
-      mode: "bypassPermissions",
-      guardrail: "Then the guardrail is the box around it: a container or a VM, not your own machine."
-    }
   ];
 
   // src/shell.ts
@@ -1003,12 +1218,162 @@ footer {
     return void 0;
   }
 
+  // src/rules.ts
+  var DENY_PRESETS = [
+    {
+      id: "project-secrets",
+      label: "Read secret files in the project",
+      help: ".env files and folders named secrets. To keep .env.example readable, add Read(!.env.example) below.",
+      rules: ["Read(.env)", "Read(.env.*)", "Read(secrets/**)"]
+    },
+    {
+      id: "home-credentials",
+      label: "Read credentials in your home folder",
+      help: "SSH, GnuPG, AWS, Google Cloud, Azure, Kubernetes, Docker, npm, Git and GitHub CLI.",
+      rules: [
+        "Read(~/.ssh/**)",
+        "Read(~/.gnupg/**)",
+        "Read(~/.aws/**)",
+        "Read(~/.config/gcloud/**)",
+        "Read(~/.azure/**)",
+        "Read(~/.kube/**)",
+        "Read(~/.docker/config.json)",
+        "Read(~/.npmrc)",
+        "Read(~/.git-credentials)",
+        "Read(~/.config/gh/**)"
+      ]
+    },
+    {
+      id: "git-push",
+      label: "Push with git",
+      help: "You push yourself, after reading the changes.",
+      rules: ["Bash(git push *)"],
+      powershell: ["PowerShell(git push *)"]
+    },
+    {
+      id: "delete",
+      label: "Delete with rm",
+      help: "Other ways to delete remain, such as a script or git clean.",
+      rules: ["Bash(rm *)"],
+      powershell: ["PowerShell(Remove-Item *)"]
+    },
+    {
+      id: "web",
+      label: "Fetch from the web",
+      help: "The WebFetch tool, curl and wget. Other programs can still connect.",
+      rules: ["WebFetch", "Bash(curl *)", "Bash(wget *)"],
+      powershell: [
+        "PowerShell(curl.exe *)",
+        "PowerShell(Invoke-WebRequest *)",
+        "PowerShell(Invoke-RestMethod *)"
+      ]
+    }
+  ];
+  function lines(text) {
+    return text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "");
+  }
+  function denyRules(presets, typed, shell) {
+    const ready = DENY_PRESETS.filter(({ id }) => presets.includes(id)).flatMap(
+      (preset) => [
+        ...preset.rules,
+        ...shell === "powershell" ? preset.powershell ?? [] : []
+      ]
+    );
+    return [.../* @__PURE__ */ new Set([...ready, ...lines(typed)])];
+  }
+  var RULE = /^(\*|[A-Za-z][\w*.-]*)(?:\((.*)\))?$/;
+  var EDIT_INSTEAD = ["Write", "NotebookEdit", "MultiEdit"];
+  var READ_INSTEAD = ["Glob", "Grep"];
+  var MAIN_FIELD = {
+    Bash: { field: /^command\s*:/, example: "Bash(rm *)" },
+    PowerShell: { field: /^command\s*:/, example: "PowerShell(Remove-Item *)" },
+    Read: { field: /^file_path\s*:/, example: "Read(./path)" },
+    Edit: { field: /^file_path\s*:/, example: "Edit(./path)" },
+    WebFetch: { field: /^url\s*:/, example: "WebFetch(domain:example.com)" }
+  };
+  function ruleProblem(rule) {
+    const unsafe = argProblem(rule, "posix");
+    if (unsafe !== void 0) return unsafe;
+    const [, tool = "", inside] = RULE.exec(rule) ?? [];
+    if (tool === "") return "Write a tool name, or a tool and what to block: Bash(git push *).";
+    if (tool.startsWith("mcp__")) {
+      return inside === void 0 ? void 0 : `Claude Code skips MCP rules with parentheses in settings. Write ${tool}.`;
+    }
+    if (/^[a-z]/.test(tool)) {
+      return `Tool names start with a capital letter: ${tool.charAt(0).toUpperCase()}${tool.slice(1)}.`;
+    }
+    if (inside === void 0 || inside === "*") return void 0;
+    if (inside.trim() === "") return `Say what to block between the parentheses, or write ${tool}.`;
+    if (EDIT_INSTEAD.includes(tool)) return `${tool}(…) never matches a path. Write Edit(${inside}).`;
+    if (READ_INSTEAD.includes(tool)) return `${tool}(…) never matches a path. Write Read(${inside}).`;
+    const main = MAIN_FIELD[tool];
+    if (main?.field.test(inside)) return `Claude Code ignores this form. Write ${main.example}.`;
+    if (tool === "WebFetch" && !/^\w+\s*:(?!\/\/)/.test(inside)) {
+      return "Name the site like this: WebFetch(domain:example.com).";
+    }
+    return tool === "Read" || tool === "Edit" ? pathRuleProblem(tool, inside) : void 0;
+  }
+  function pathRuleProblem(tool, path) {
+    if (/^[A-Za-z]:[/\\]/.test(path)) {
+      const posix = `//${path.charAt(0).toLowerCase()}${path.slice(2).replaceAll("\\", "/")}`;
+      return `Write the drive this way: ${tool}(${posix}).`;
+    }
+    if (path.startsWith("~\\") || path.startsWith(".\\")) {
+      return `Use forward slashes: ${tool}(${path.replaceAll("\\", "/")}).`;
+    }
+    if (/^\/[^/]/.test(path)) {
+      return `One “/” does not mean the root of the disk. Write ${tool}(/${path}), or ${tool}(.${path}) for the project.`;
+    }
+    return void 0;
+  }
+  var HOST = /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$/i;
+  function siteProblem(site) {
+    if (HOST.test(site)) return void 0;
+    return "Write only the site, such as registry.npmjs.org or *.example.com. No https://, no path.";
+  }
+
+  // src/swaps.ts
+  var SWAPS = [
+    {
+      reason: "It asks me too often.",
+      mode: "auto",
+      guardrail: "A classifier reviews actions before they run and blocks the ones it judges risky. Fewer prompts, not zero risk."
+    },
+    {
+      reason: "Let it edit. I’ll read the diff.",
+      mode: "acceptEdits",
+      guardrail: "Edits and basic file commands go through in your folder. Most of the rest still asks."
+    },
+    {
+      reason: "I don’t know this codebase yet.",
+      mode: "plan",
+      guardrail: "Claude reads and proposes. You approve the plan before it edits."
+    },
+    {
+      reason: "It runs in CI. Nobody can answer.",
+      mode: "dontAsk",
+      guardrail: "Whatever you did not approve beforehand is refused, not run."
+    },
+    {
+      reason: "I really want no prompts at all.",
+      mode: "bypassPermissions",
+      guardrail: "Then the guardrail is the box around it: a container or a VM, not your own machine."
+    }
+  ];
+
   // src/generate.ts
   var DEFAULT_CONFIG = {
     mode: "default",
     bypassAccepted: false,
     model: "account",
     customModel: "",
+    denyPresets: [],
+    denyTyped: "",
+    sandbox: false,
+    sandboxStrict: true,
+    sandboxAutoAllow: false,
+    sandboxSites: "",
+    sandboxOnlySites: false,
     remote: false,
     remoteName: "",
     method: "flags",
@@ -1029,6 +1394,21 @@ footer {
         field: "bypassAccepted",
         message: "Confirm you will run this in an isolated container or VM, or pick another mode."
       });
+    }
+    const rule = firstProblem(
+      lines(config.denyTyped),
+      (text) => ruleProblem(text) ?? (config.method === "flags" ? argProblem(text, config.shell) : void 0)
+    );
+    if (rule !== void 0) problems.push({ field: "denyTyped", message: rule });
+    if (config.sandbox) {
+      if (config.shell === "powershell") {
+        problems.push({
+          field: "sandbox",
+          message: "The sandbox does not run on native Windows. Use Claude Code in WSL2 and choose bash as your terminal."
+        });
+      }
+      const site = firstProblem(lines(config.sandboxSites), siteProblem);
+      if (site !== void 0) problems.push({ field: "sandboxSites", message: site });
     }
     if (config.model === "custom" && !MODEL_NAME.test(config.customModel.trim())) {
       problems.push({
@@ -1052,6 +1432,13 @@ footer {
     }
     return problems;
   }
+  function firstProblem(values, check) {
+    for (const value of values) {
+      const message = check(value);
+      if (message !== void 0) return `“${value}”: ${message}`;
+    }
+    return void 0;
+  }
   function pathProblem(path, shell) {
     if (path === "") return "Type the path of the settings file.";
     if (path.startsWith("{")) return "Type a path here. For JSON, choose “Inline JSON”.";
@@ -1061,12 +1448,28 @@ footer {
     }
     return argProblem(path, shell);
   }
+  function buildSandbox(config) {
+    const sites = [...new Set(lines(config.sandboxSites))];
+    const network = {
+      ...sites.length === 0 ? {} : { allowedDomains: sites },
+      ...config.sandboxOnlySites ? { strictAllowlist: true } : {}
+    };
+    return {
+      enabled: true,
+      failIfUnavailable: true,
+      allowUnsandboxedCommands: !config.sandboxStrict,
+      autoAllowBashIfSandboxed: config.sandboxAutoAllow,
+      ...Object.keys(network).length === 0 ? {} : { network }
+    };
+  }
   function buildSettings(config) {
     const model2 = chosenModel(config);
+    const deny = denyRules(config.denyPresets, config.denyTyped, config.shell);
     return {
       $schema: SETTINGS_SCHEMA,
       ...model2 === void 0 ? {} : { model: model2 },
-      permissions: { defaultMode: config.mode }
+      permissions: { defaultMode: config.mode, ...deny.length === 0 ? {} : { deny } },
+      ...config.sandbox ? { sandbox: buildSandbox(config) } : {}
     };
   }
   function buildCommand(config, settings) {
@@ -1078,13 +1481,20 @@ footer {
       if (name !== "") parts.push(quoteArg(name, shell));
     }
     if (config.method === "flags") {
+      const { deny } = settings.permissions;
+      if (settings.sandbox !== void 0) {
+        const extra = { ...deny ? { permissions: { deny } } : {}, sandbox: settings.sandbox };
+        parts.push("--settings", quoteArg(JSON.stringify(extra), shell));
+      }
       if (settings.model !== void 0) parts.push("--model", quoteArg(settings.model, shell));
+      if (deny !== void 0 && settings.sandbox === void 0) {
+        parts.push("--disallowedTools", ...deny.map((rule) => quoteArg(rule, shell)));
+      }
       parts.push("--permission-mode", config.mode);
     } else if (config.method === "file") {
       parts.push("--settings", quotePath(config.filePath.trim(), shell));
     } else {
-      const { model: model2, permissions } = settings;
-      parts.push("--settings", quoteArg(JSON.stringify({ model: model2, permissions }), shell));
+      parts.push("--settings", quoteArg(JSON.stringify({ ...settings, $schema: void 0 }), shell));
     }
     return parts.join(" ");
   }
@@ -1096,12 +1506,82 @@ footer {
     const index = version.findIndex((part, i) => part !== than[i]);
     return index !== -1 && (version[index] ?? 0) < (than[index] ?? 0);
   }
+  function usesRules(config) {
+    return config.denyPresets.length > 0 || lines(config.denyTyped).length > 0;
+  }
+  function guardrailNotes(config) {
+    const notes = [];
+    const rules = denyRules(config.denyPresets, config.denyTyped, config.shell);
+    if (rules.some((rule) => /^(Bash|PowerShell)\(/.test(rule))) {
+      notes.push({
+        level: "info",
+        text: "Command rules match what Claude writes: “rm x” is refused, “/bin/rm x” is not. They catch habits, not every way around."
+      });
+    }
+    if (!config.sandbox && rules.some((rule) => /^(Read|Edit)\(/.test(rule))) {
+      notes.push({
+        level: "caution",
+        text: "File rules cover Claude’s file tools and commands such as cat. A script can still open the file, unless you turn the sandbox on."
+      });
+    }
+    if (!config.sandbox) return notes;
+    notes.push(
+      {
+        level: "caution",
+        text: "The sandbox limits shell commands only, not Claude’s file and web tools, hooks or MCP servers. The docs say it is not a security boundary."
+      },
+      {
+        level: "info",
+        text: "On Linux and WSL2, install bubblewrap and socat first. If the sandbox cannot run, Claude Code refuses to start."
+      }
+    );
+    if (config.denyPresets.includes("home-credentials")) {
+      notes.push({
+        level: "info",
+        text: "Sandboxed commands cannot read those credentials either, so git, npm or cloud commands may fail to sign in."
+      });
+    }
+    if (!config.sandboxStrict) {
+      notes.push({
+        level: "caution",
+        text: config.mode === "bypassPermissions" ? "In Bypass, Claude can run a command outside the sandbox without asking you." : "Claude can ask to run a command outside the sandbox. Your mode and rules decide."
+      });
+    }
+    if (config.sandboxAutoAllow) {
+      notes.push(
+        config.mode === "auto" || config.mode === "plan" ? {
+          level: "info",
+          text: "Fewer prompts for sandboxed commands has no effect in this mode."
+        } : { level: "caution", text: `Sandboxed commands: ${SANDBOX_AUTO_ALLOW.risk.why}` }
+      );
+    }
+    if (config.sandboxOnlySites && lines(config.sandboxSites).length === 0) {
+      notes.push({
+        level: "info",
+        text: "No site is allowed, so shell commands that need the network will fail, such as npm install."
+      });
+    }
+    if (!config.sandboxOnlySites && config.mode === "bypassPermissions") {
+      notes.push({
+        level: "caution",
+        text: "In Bypass, sandboxed commands reach any site without asking. Refuse every other site to stop that."
+      });
+    }
+    return notes;
+  }
   function entriesInUse(config) {
     const entries = [
       PERMISSION_MODES.find((entry) => entry.value === config.mode),
       MODEL_CHOICES.find((entry) => entry.value === config.model),
+      usesRules(config) ? DENY_RULES : void 0,
+      ...config.sandbox ? [
+        SANDBOX,
+        SANDBOX_REQUIRED,
+        config.sandboxStrict ? SANDBOX_STRICT : void 0,
+        config.sandboxOnlySites ? SANDBOX_ONLY_SITES : void 0
+      ] : [],
       config.remote ? REMOTE_CONTROL : void 0,
-      config.method === "flags" ? void 0 : SETTINGS_FLAG
+      config.method === "flags" && !config.sandbox ? void 0 : SETTINGS_FLAG
     ];
     return entries.filter((entry) => entry !== void 0);
   }
@@ -1158,13 +1638,14 @@ footer {
         text: "Auto supports Haiku 5.5. Where “haiku” means Haiku 4.5, the session starts in Manual."
       });
     }
+    notes.push(...guardrailNotes(config));
     if (config.method === "file") {
       notes.push({
         level: "info",
         text: "Download the JSON and put it at the path in the command first. A path starting with “./” is relative to the folder you launch from."
       });
     }
-    if (config.method !== "flags") {
+    if (config.method !== "flags" || config.sandbox) {
       notes.push({
         level: "info",
         text: "These settings apply to one session. Managed settings from an organization still win."
@@ -1219,6 +1700,7 @@ footer {
   var status = byId("status", HTMLParagraphElement);
   var input = (id) => byId(id, HTMLInputElement);
   var select = (id) => byId(id, HTMLSelectElement);
+  var textarea = (id) => byId(id, HTMLTextAreaElement);
   function renderModes() {
     byId("modes", HTMLDivElement).append(
       ...PERMISSION_MODES.map(
@@ -1244,6 +1726,23 @@ footer {
             )
           ),
           docsLink(entry)
+        )
+      )
+    );
+  }
+  function renderDenyPresets() {
+    byId("deny-presets", HTMLDivElement).append(
+      ...DENY_PRESETS.map(
+        (preset) => el(
+          "label",
+          { className: "option" },
+          el("input", { type: "checkbox", name: "deny", value: preset.id }),
+          el(
+            "span",
+            {},
+            el("strong", {}, preset.label),
+            el("span", { className: "text" }, preset.help)
+          )
         )
       )
     );
@@ -1330,6 +1829,13 @@ footer {
       bypassAccepted: input("bypassAccepted").checked,
       model: alias?.value ?? (model2 === "custom" ? "custom" : "account"),
       customModel: input("customModel").value,
+      denyPresets: DENY_PRESETS.map(({ id }) => id).filter((id) => data.getAll("deny").includes(id)),
+      denyTyped: textarea("denyTyped").value,
+      sandbox: input("sandbox").checked,
+      sandboxStrict: input("sandboxStrict").checked,
+      sandboxAutoAllow: input("sandboxAutoAllow").checked,
+      sandboxSites: textarea("sandboxSites").value,
+      sandboxOnlySites: input("sandboxOnlySites").checked,
       remote: input("remote").checked,
       remoteName: input("remoteName").value,
       method: methods.find((method) => method === data.get("method")) ?? DEFAULT_CONFIG.method,
@@ -1341,6 +1847,9 @@ footer {
   function renderProblems(result) {
     const fields = [
       "bypassAccepted",
+      "denyTyped",
+      "sandbox",
+      "sandboxSites",
       "customModel",
       "remoteName",
       "method",
@@ -1350,7 +1859,9 @@ footer {
       const message = result.problems.find((problem) => problem.field === field)?.message ?? "";
       const box = byId(`${field}-error`, HTMLParagraphElement);
       if (box.textContent !== message) box.textContent = message;
-      if (field !== "method") input(field).setAttribute("aria-invalid", String(message !== ""));
+      if (field !== "method") {
+        byId(field, HTMLElement).setAttribute("aria-invalid", String(message !== ""));
+      }
     }
   }
   function unbrokenFlags(command) {
@@ -1365,6 +1876,7 @@ footer {
     const { output } = current;
     byId("bypass-row", HTMLDivElement).hidden = config.mode !== "bypassPermissions";
     byId("custom-row", HTMLDivElement).hidden = config.model !== "custom";
+    byId("sandbox-row", HTMLDivElement).hidden = !config.sandbox;
     byId("remote-row", HTMLDivElement).hidden = !config.remote;
     byId("file-row", HTMLDivElement).hidden = config.method !== "file";
     byId("model-help", HTMLParagraphElement).textContent = MODEL_CHOICES.find((entry) => entry.value === config.model)?.summary ?? (config.model === "custom" ? "Pins one exact version." : ACCOUNT_MODEL_HELP);
@@ -1419,6 +1931,7 @@ footer {
     return readForm().method === "file" && name.endsWith(".json") ? name : "c-launcher.settings.json";
   }
   renderModes();
+  renderDenyPresets();
   renderModels();
   renderCatalog();
   renderSwaps();

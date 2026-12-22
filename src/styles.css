@@ -155,6 +155,7 @@ fieldset > div > label:not(.check, .option) {
   font-size: 0.8125rem;
 }
 input[type='text'],
+textarea,
 select {
   width: 100%;
   margin-top: 0.25rem;
@@ -165,7 +166,12 @@ select {
   border: 1px solid var(--edge);
   border-radius: 0;
 }
-input::placeholder {
+textarea {
+  display: block;
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
   color: var(--soft);
   opacity: 1;
 }

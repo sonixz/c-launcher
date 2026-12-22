@@ -40,14 +40,59 @@ Not sure? `claude --permission-mode default` is Manual mode: it asks before most
 
 ## Add a second layer
 
-A mode decides **when Claude asks**. These limit **what it can do**:
+A mode decides **when Claude asks**. These limit **what it can do**. [The page](https://sonixz.github.io/c-launcher/) writes the first two for you.
 
-- **Deny rules** block a tool or a command in every mode, even Bypass. See [permissions](https://code.claude.com/docs/en/permissions).
-- **Bash sandboxing** (`/sandbox`) limits where shell commands write and connect. It catches mistakes. Anthropic's docs say it is not a security boundary.
-- **A container or a VM** puts all of Claude Code in a box. It is the strongest of the three, but it is not magic: a session with network access can still leak what Claude can read.
-- **For a team**, managed settings can forbid Bypass with `permissions.disableBypassPermissionsMode` set to `"disable"`.
+### Deny rules
 
-C-Launcher does not write these yet. They are next in the [backlog](../BACKLOG.md).
+They refuse a tool, a command or a file in every mode, even Bypass.
+
+```bash
+claude --disallowedTools 'Read(.env)' 'Bash(git push *)' --permission-mode acceptEdits
+```
+
+Keep another option after the rules, as here. `--disallowedTools` takes several values, so a prompt typed right after them would be read as one more rule.
+
+| You want to block                        | Write                                      | Not                                        |
+| ---------------------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Edits in a folder                        | `Edit(docs/**)`                            | `Write(docs/**)`, which never matches      |
+| Searches in a folder                     | `Read(docs/**)`                            | `Grep(docs/**)`, which never matches       |
+| A file anywhere on the disk              | `Read(//etc/passwd)`                       | `Read(/etc/passwd)`, which is not the root |
+| A site                                   | `WebFetch(domain:example.com)`             | `WebFetch(https://example.com)`            |
+| All `.env.*` files except `.env.example` | `Read(.env.*)`, then `Read(!.env.example)` | The exception first                        |
+
+**Where they stop.** `Bash(rm *)` refuses `rm x`, not `/bin/rm x` or `sh -c 'rm x'`. `Read(.env)` covers Claude's file tools and commands such as `cat`, but a script can still open the file. The sandbox closes that second gap.
+
+### The Bash sandbox
+
+It limits where shell commands write, and which sites they reach. It has no flag of its own, so it goes through settings:
+
+```json
+{
+  "permissions": { "defaultMode": "acceptEdits", "deny": ["Read(.env)"] },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "network": { "allowedDomains": ["registry.npmjs.org"], "strictAllowlist": true }
+  }
+}
+```
+
+- `failIfUnavailable`: without it, commands run **with no sandbox** when it cannot start.
+- `allowUnsandboxedCommands: false`: Claude cannot run a blocked command again outside the sandbox.
+- `strictAllowlist`: every other site is refused. Claude Code ignores this one in a project's settings.
+- With the sandbox on, `Read` deny rules written in settings also apply to scripts.
+
+macOS needs nothing more. On Debian, Ubuntu and WSL2: `sudo apt-get install bubblewrap socat`. It does not run on native Windows.
+
+**Where it stops.** Shell commands only: not Claude's file and web tools, hooks or MCP servers. Commands can still read most of your files. Anthropic's docs say it is not a security boundary.
+
+### A container or a VM
+
+It puts all of Claude Code in a box. It is the strongest of the three, but not magic: a session with network access can still leak what Claude can read.
+
+For a team, managed settings can also forbid Bypass, with `permissions.disableBypassPermissionsMode` set to `"disable"`.
 
 ## Make it a habit
 
@@ -77,6 +122,7 @@ Opened on 2026-12-22. Claude Code changes often: if a page and this guide disagr
 - [Permission modes](https://code.claude.com/docs/en/permission-modes)
 - [Permissions and rules](https://code.claude.com/docs/en/permissions)
 - [Settings and precedence](https://code.claude.com/docs/en/settings)
-- [Bash sandboxing](https://code.claude.com/docs/en/sandboxing)
+- [Bash sandboxing](https://code.claude.com/docs/en/sandboxing), its [setup](https://code.claude.com/docs/en/sandbox-setup) and its [reference](https://code.claude.com/docs/en/sandbox-reference)
+- [Settings reference](https://code.claude.com/docs/en/settings-reference)
 - [Isolated environments](https://code.claude.com/docs/en/sandbox-environments)
 - [CLI reference](https://code.claude.com/docs/en/cli-reference)

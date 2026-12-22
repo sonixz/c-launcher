@@ -1,0 +1,145 @@
+/** Deny rules: ready-made ones, and checks on the ones people type. Pure. */
+
+import { argProblem, type Shell } from './shell';
+
+export interface DenyPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly help: string;
+  readonly rules: readonly string[];
+  /** Claude may use its PowerShell tool on Windows, and Bash rules do not cover it. */
+  readonly powershell?: readonly string[];
+}
+
+export const DENY_PRESETS = [
+  {
+    id: 'project-secrets',
+    label: 'Read secret files in the project',
+    help: '.env files and folders named secrets. To keep .env.example readable, add Read(!.env.example) below.',
+    rules: ['Read(.env)', 'Read(.env.*)', 'Read(secrets/**)'],
+  },
+  {
+    id: 'home-credentials',
+    label: 'Read credentials in your home folder',
+    help: 'SSH, GnuPG, AWS, Google Cloud, Azure, Kubernetes, Docker, npm, Git and GitHub CLI.',
+    rules: [
+      'Read(~/.ssh/**)',
+      'Read(~/.gnupg/**)',
+      'Read(~/.aws/**)',
+      'Read(~/.config/gcloud/**)',
+      'Read(~/.azure/**)',
+      'Read(~/.kube/**)',
+      'Read(~/.docker/config.json)',
+      'Read(~/.npmrc)',
+      'Read(~/.git-credentials)',
+      'Read(~/.config/gh/**)',
+    ],
+  },
+  {
+    id: 'git-push',
+    label: 'Push with git',
+    help: 'You push yourself, after reading the changes.',
+    rules: ['Bash(git push *)'],
+    powershell: ['PowerShell(git push *)'],
+  },
+  {
+    id: 'delete',
+    label: 'Delete with rm',
+    help: 'Other ways to delete remain, such as a script or git clean.',
+    rules: ['Bash(rm *)'],
+    powershell: ['PowerShell(Remove-Item *)'],
+  },
+  {
+    id: 'web',
+    label: 'Fetch from the web',
+    help: 'The WebFetch tool, curl and wget. Other programs can still connect.',
+    rules: ['WebFetch', 'Bash(curl *)', 'Bash(wget *)'],
+    powershell: [
+      'PowerShell(curl.exe *)',
+      'PowerShell(Invoke-WebRequest *)',
+      'PowerShell(Invoke-RestMethod *)',
+    ],
+  },
+] as const satisfies readonly DenyPreset[];
+
+export type DenyPresetId = (typeof DENY_PRESETS)[number]['id'];
+
+/** Non-empty lines, trimmed. */
+export function lines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+}
+
+/** The rules to write: ready-made ones first, so a typed `Read(!…)` can carve out of them. */
+export function denyRules(presets: readonly DenyPresetId[], typed: string, shell: Shell): string[] {
+  const ready = DENY_PRESETS.filter(({ id }) => presets.includes(id)).flatMap(
+    (preset: DenyPreset) => [
+      ...preset.rules,
+      ...(shell === 'powershell' ? (preset.powershell ?? []) : []),
+    ],
+  );
+  return [...new Set([...ready, ...lines(typed)])];
+}
+
+const RULE = /^(\*|[A-Za-z][\w*.-]*)(?:\((.*)\))?$/;
+const EDIT_INSTEAD = ['Write', 'NotebookEdit', 'MultiEdit'];
+const READ_INSTEAD = ['Glob', 'Grep'];
+/** Claude Code ignores a rule on a tool's main field written as `Tool(field:value)`. */
+const MAIN_FIELD: Record<string, { readonly field: RegExp; readonly example: string }> = {
+  Bash: { field: /^command\s*:/, example: 'Bash(rm *)' },
+  PowerShell: { field: /^command\s*:/, example: 'PowerShell(Remove-Item *)' },
+  Read: { field: /^file_path\s*:/, example: 'Read(./path)' },
+  Edit: { field: /^file_path\s*:/, example: 'Edit(./path)' },
+  WebFetch: { field: /^url\s*:/, example: 'WebFetch(domain:example.com)' },
+};
+
+/** Says why a deny rule would not do what it seems to, and what to write instead. */
+export function ruleProblem(rule: string): string | undefined {
+  const unsafe = argProblem(rule, 'posix');
+  if (unsafe !== undefined) return unsafe;
+  const [, tool = '', inside] = RULE.exec(rule) ?? [];
+  if (tool === '') return 'Write a tool name, or a tool and what to block: Bash(git push *).';
+  if (tool.startsWith('mcp__')) {
+    return inside === undefined
+      ? undefined
+      : `Claude Code skips MCP rules with parentheses in settings. Write ${tool}.`;
+  }
+  if (/^[a-z]/.test(tool)) {
+    return `Tool names start with a capital letter: ${tool.charAt(0).toUpperCase()}${tool.slice(1)}.`;
+  }
+  if (inside === undefined || inside === '*') return undefined;
+  if (inside.trim() === '') return `Say what to block between the parentheses, or write ${tool}.`;
+  if (EDIT_INSTEAD.includes(tool)) return `${tool}(…) never matches a path. Write Edit(${inside}).`;
+  if (READ_INSTEAD.includes(tool)) return `${tool}(…) never matches a path. Write Read(${inside}).`;
+  const main = MAIN_FIELD[tool];
+  if (main?.field.test(inside)) return `Claude Code ignores this form. Write ${main.example}.`;
+  if (tool === 'WebFetch' && !/^\w+\s*:(?!\/\/)/.test(inside)) {
+    return 'Name the site like this: WebFetch(domain:example.com).';
+  }
+  return tool === 'Read' || tool === 'Edit' ? pathRuleProblem(tool, inside) : undefined;
+}
+
+function pathRuleProblem(tool: string, path: string): string | undefined {
+  if (/^[A-Za-z]:[/\\]/.test(path)) {
+    const posix = `//${path.charAt(0).toLowerCase()}${path.slice(2).replaceAll('\\', '/')}`;
+    return `Write the drive this way: ${tool}(${posix}).`;
+  }
+  if (path.startsWith('~\\') || path.startsWith('.\\')) {
+    return `Use forward slashes: ${tool}(${path.replaceAll('\\', '/')}).`;
+  }
+  if (/^\/[^/]/.test(path)) {
+    return `One “/” does not mean the root of the disk. Write ${tool}(/${path}), or ${tool}(.${path}) for the project.`;
+  }
+  return undefined;
+}
+
+const HOST =
+  /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$/i;
+
+/** Says why a site cannot go on the sandbox's allowed list. */
+export function siteProblem(site: string): string | undefined {
+  if (HOST.test(site)) return undefined;
+  return 'Write only the site, such as registry.npmjs.org or *.example.com. No https://, no path.';
+}

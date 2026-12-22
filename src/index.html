@@ -83,6 +83,81 @@
           </fieldset>
 
           <fieldset>
+            <legend>Never let Claude</legend>
+            <p class="help">
+              Deny rules. They hold in every mode, even Bypass.
+              <a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax"
+                >docs on rules</a
+              >
+            </p>
+            <div id="deny-presets" class="options"></div>
+            <label for="denyTyped">Your own rules (optional)</label>
+            <textarea
+              id="denyTyped"
+              name="denyTyped"
+              rows="2"
+              placeholder="Bash(npm publish *)"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-describedby="denyTyped-help denyTyped-error"
+            ></textarea>
+            <p class="help" id="denyTyped-help">
+              One per line, such as <code>Bash(npm publish *)</code>,
+              <code>Edit(migrations/**)</code> or <code>WebFetch(domain:example.com)</code>.
+            </p>
+            <p class="error" id="denyTyped-error"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Bash sandbox</legend>
+            <label class="check">
+              <input
+                type="checkbox"
+                id="sandbox"
+                name="sandbox"
+                aria-describedby="sandbox-help sandbox-error"
+              />
+              <span>Limit what shell commands can reach</span>
+            </label>
+            <p class="help" id="sandbox-help">
+              They write only in your working folder and a few others, and new sites go through your
+              mode. macOS, Linux and WSL2.
+              <a href="https://code.claude.com/docs/en/sandbox-setup">docs on the sandbox</a>
+            </p>
+            <p class="error" id="sandbox-error"></p>
+            <div id="sandbox-row" hidden>
+              <label class="check">
+                <input type="checkbox" id="sandboxStrict" name="sandboxStrict" checked />
+                <span>Never run a command again outside the sandbox</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="sandboxAutoAllow" name="sandboxAutoAllow" />
+                <span>Fewer prompts: run sandboxed commands without asking</span>
+              </label>
+              <label for="sandboxSites">Allowed sites (optional)</label>
+              <textarea
+                id="sandboxSites"
+                name="sandboxSites"
+                rows="2"
+                placeholder="registry.npmjs.org"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="sandboxSites-help sandboxSites-error"
+              ></textarea>
+              <p class="help" id="sandboxSites-help">
+                One per line. A command can send anything it reads to a site you allow.
+              </p>
+              <p class="error" id="sandboxSites-error"></p>
+              <label class="check">
+                <input type="checkbox" id="sandboxOnlySites" name="sandboxOnlySites" />
+                <span>Refuse every other site</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
             <legend>Model</legend>
             <label for="model">Model for this session</label>
             <select id="model" name="model" aria-describedby="model-help"></select>
@@ -224,7 +299,8 @@
         <p>
           <code>--dangerously-skip-permissions</code> starts Claude Code in Bypass mode: most
           prompts and safety checks are gone. The reason you reach for it usually has a better
-          answer.
+          answer. For a second layer, add <a href="#configure">deny rules or the sandbox</a> to any
+          of them.
         </p>
         <ul id="swaps" class="swaps"></ul>
       </section>
@@ -232,12 +308,33 @@
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>
         <p>
-          <strong>Guardrails are not walls, and a settings file is not a sandbox.</strong>
-          Permission modes decide when Claude asks. They do not limit what a command can reach once
-          it runs. Claude Code’s own docs say its Bash sandboxing is not a security boundary either.
-          To limit what Claude Code itself can reach, run it in a
-          <a href="https://code.claude.com/docs/en/sandbox-environments">container or VM</a>.
+          <strong>Guardrails are not walls.</strong> Each layer stops something, and leaves
+          something open.
         </p>
+        <ul>
+          <li>
+            <strong>A mode</strong> decides when Claude asks. It does not limit what a command can
+            reach once it runs.
+          </li>
+          <li>
+            <strong>A deny rule</strong> refuses what it names, in every mode. It does not see the
+            same thing done another way: <code>Bash(rm *)</code> does not stop <code>/bin/rm</code>.
+          </li>
+          <li>
+            <strong>The Bash sandbox</strong> limits where shell commands write and connect. It
+            leaves Claude’s file and web tools, hooks and MCP servers out, and commands can still
+            read most of your files. The official docs say it is not a security boundary.
+          </li>
+          <li>
+            <strong
+              >A
+              <a href="https://code.claude.com/docs/en/sandbox-environments"
+                >container or VM</a
+              ></strong
+            >
+            is what limits Claude Code itself.
+          </li>
+        </ul>
         <h3>Where the JSON can live</h3>
         <ul>
           <li>
@@ -250,7 +347,8 @@
           </li>
           <li>
             <strong>One project, shared:</strong> <code>.claude/settings.json</code>. Claude Code
-            ignores the <code>auto</code> and <code>bypassPermissions</code> modes there.
+            ignores the <code>auto</code> and <code>bypassPermissions</code> modes there, and
+            “Refuse every other site”.
           </li>
         </ul>
         <p>
@@ -259,8 +357,9 @@
         </p>
         <h3>Not in this version</h3>
         <p>
-          Allow and deny rules, sandbox settings, MCP servers, saved profiles, importing a file, and
-          most other flags. They are planned, not hidden: this page builds only what it lists below.
+          Allow and ask rules, MCP servers, extra sandbox folders, saved profiles, importing a file,
+          and most other flags. They are planned, not hidden: this page builds only what it lists
+          below.
         </p>
       </section>
 

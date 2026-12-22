@@ -3,14 +3,21 @@
 import {
   AUTO_IS_BUILT_IN_DEFAULT_SINCE,
   CHECKED_CLI_VERSION,
+  DENY_RULES,
   MODEL_CHOICES,
   PERMISSION_MODES,
   REMOTE_CONTROL,
+  SANDBOX,
+  SANDBOX_AUTO_ALLOW,
+  SANDBOX_ONLY_SITES,
+  SANDBOX_REQUIRED,
+  SANDBOX_STRICT,
   SETTINGS_FLAG,
   type CatalogEntry,
   type ModelAlias,
   type PermissionMode,
 } from './catalog';
+import { denyRules, lines, ruleProblem, siteProblem, type DenyPresetId } from './rules';
 import { argProblem, quoteArg, quotePath, type Shell } from './shell';
 
 export type Method = 'flags' | 'file' | 'inline';
@@ -20,6 +27,15 @@ export interface LaunchConfig {
   readonly bypassAccepted: boolean;
   readonly model: ModelAlias | 'account' | 'custom';
   readonly customModel: string;
+  readonly denyPresets: readonly DenyPresetId[];
+  /** One rule per line, as typed. */
+  readonly denyTyped: string;
+  readonly sandbox: boolean;
+  readonly sandboxStrict: boolean;
+  readonly sandboxAutoAllow: boolean;
+  /** One site per line, as typed. */
+  readonly sandboxSites: string;
+  readonly sandboxOnlySites: boolean;
   readonly remote: boolean;
   readonly remoteName: string;
   readonly method: Method;
@@ -34,6 +50,13 @@ export const DEFAULT_CONFIG: LaunchConfig = {
   bypassAccepted: false,
   model: 'account',
   customModel: '',
+  denyPresets: [],
+  denyTyped: '',
+  sandbox: false,
+  sandboxStrict: true,
+  sandboxAutoAllow: false,
+  sandboxSites: '',
+  sandboxOnlySites: false,
   remote: false,
   remoteName: '',
   method: 'flags',
@@ -42,13 +65,36 @@ export const DEFAULT_CONFIG: LaunchConfig = {
   version: '',
 };
 
+export interface SandboxSettings {
+  readonly enabled: true;
+  readonly failIfUnavailable: true;
+  readonly allowUnsandboxedCommands: boolean;
+  readonly autoAllowBashIfSandboxed: boolean;
+  readonly network?: {
+    readonly allowedDomains?: readonly string[];
+    readonly strictAllowlist?: true;
+  };
+}
+
 export interface ClaudeSettings {
   readonly $schema: string;
   readonly model?: string;
-  readonly permissions: { readonly defaultMode: PermissionMode };
+  readonly permissions: {
+    readonly defaultMode: PermissionMode;
+    readonly deny?: readonly string[];
+  };
+  readonly sandbox?: SandboxSettings;
 }
 
-export type Field = 'bypassAccepted' | 'customModel' | 'remoteName' | 'method' | 'filePath';
+export type Field =
+  | 'bypassAccepted'
+  | 'denyTyped'
+  | 'sandbox'
+  | 'sandboxSites'
+  | 'customModel'
+  | 'remoteName'
+  | 'method'
+  | 'filePath';
 
 export interface Problem {
   readonly field: Field;
@@ -88,6 +134,23 @@ function findProblems(config: LaunchConfig): Problem[] {
       message: 'Confirm you will run this in an isolated container or VM, or pick another mode.',
     });
   }
+  const rule = firstProblem(
+    lines(config.denyTyped),
+    (text) =>
+      ruleProblem(text) ?? (config.method === 'flags' ? argProblem(text, config.shell) : undefined),
+  );
+  if (rule !== undefined) problems.push({ field: 'denyTyped', message: rule });
+  if (config.sandbox) {
+    if (config.shell === 'powershell') {
+      problems.push({
+        field: 'sandbox',
+        message:
+          'The sandbox does not run on native Windows. Use Claude Code in WSL2 and choose bash as your terminal.',
+      });
+    }
+    const site = firstProblem(lines(config.sandboxSites), siteProblem);
+    if (site !== undefined) problems.push({ field: 'sandboxSites', message: site });
+  }
   if (config.model === 'custom' && !MODEL_NAME.test(config.customModel.trim())) {
     problems.push({
       field: 'customModel',
@@ -111,6 +174,18 @@ function findProblems(config: LaunchConfig): Problem[] {
   return problems;
 }
 
+/** The first bad line, quoted so it can be found, with what to do about it. */
+function firstProblem(
+  values: readonly string[],
+  check: (value: string) => string | undefined,
+): string | undefined {
+  for (const value of values) {
+    const message = check(value);
+    if (message !== undefined) return `“${value}”: ${message}`;
+  }
+  return undefined;
+}
+
 function pathProblem(path: string, shell: Shell): string | undefined {
   if (path === '') return 'Type the path of the settings file.';
   if (path.startsWith('{')) return 'Type a path here. For JSON, choose “Inline JSON”.';
@@ -121,12 +196,29 @@ function pathProblem(path: string, shell: Shell): string | undefined {
   return argProblem(path, shell);
 }
 
+function buildSandbox(config: LaunchConfig): SandboxSettings {
+  const sites = [...new Set(lines(config.sandboxSites))];
+  const network = {
+    ...(sites.length === 0 ? {} : { allowedDomains: sites }),
+    ...(config.sandboxOnlySites ? { strictAllowlist: true as const } : {}),
+  };
+  return {
+    enabled: true,
+    failIfUnavailable: true,
+    allowUnsandboxedCommands: !config.sandboxStrict,
+    autoAllowBashIfSandboxed: config.sandboxAutoAllow,
+    ...(Object.keys(network).length === 0 ? {} : { network }),
+  };
+}
+
 export function buildSettings(config: LaunchConfig): ClaudeSettings {
   const model = chosenModel(config);
+  const deny = denyRules(config.denyPresets, config.denyTyped, config.shell);
   return {
     $schema: SETTINGS_SCHEMA,
     ...(model === undefined ? {} : { model }),
-    permissions: { defaultMode: config.mode },
+    permissions: { defaultMode: config.mode, ...(deny.length === 0 ? {} : { deny }) },
+    ...(config.sandbox ? { sandbox: buildSandbox(config) } : {}),
   };
 }
 
@@ -141,13 +233,23 @@ function buildCommand(config: LaunchConfig, settings: ClaudeSettings): string {
     if (name !== '') parts.push(quoteArg(name, shell));
   }
   if (config.method === 'flags') {
+    const { deny } = settings.permissions;
+    if (settings.sandbox !== undefined) {
+      // The sandbox has no flag. The rules go with it, because the sandbox takes its
+      // blocked paths from settings.
+      const extra = { ...(deny ? { permissions: { deny } } : {}), sandbox: settings.sandbox };
+      parts.push('--settings', quoteArg(JSON.stringify(extra), shell));
+    }
     if (settings.model !== undefined) parts.push('--model', quoteArg(settings.model, shell));
+    // Takes several values, so it is never last: a prompt typed after would become a rule.
+    if (deny !== undefined && settings.sandbox === undefined) {
+      parts.push('--disallowedTools', ...deny.map((rule) => quoteArg(rule, shell)));
+    }
     parts.push('--permission-mode', config.mode);
   } else if (config.method === 'file') {
     parts.push('--settings', quotePath(config.filePath.trim(), shell));
   } else {
-    const { model, permissions } = settings;
-    parts.push('--settings', quoteArg(JSON.stringify({ model, permissions }), shell));
+    parts.push('--settings', quoteArg(JSON.stringify({ ...settings, $schema: undefined }), shell));
   }
   return parts.join(' ');
 }
@@ -164,12 +266,92 @@ export function isOlder(version: Version, than: Version): boolean {
   return index !== -1 && (version[index] ?? 0) < (than[index] ?? 0);
 }
 
+function usesRules(config: LaunchConfig): boolean {
+  return config.denyPresets.length > 0 || lines(config.denyTyped).length > 0;
+}
+
+/** What the chosen guardrails leave open. */
+function guardrailNotes(config: LaunchConfig): Note[] {
+  const notes: Note[] = [];
+  const rules = denyRules(config.denyPresets, config.denyTyped, config.shell);
+  if (rules.some((rule) => /^(Bash|PowerShell)\(/.test(rule))) {
+    notes.push({
+      level: 'info',
+      text: 'Command rules match what Claude writes: “rm x” is refused, “/bin/rm x” is not. They catch habits, not every way around.',
+    });
+  }
+  if (!config.sandbox && rules.some((rule) => /^(Read|Edit)\(/.test(rule))) {
+    notes.push({
+      level: 'caution',
+      text: 'File rules cover Claude’s file tools and commands such as cat. A script can still open the file, unless you turn the sandbox on.',
+    });
+  }
+  if (!config.sandbox) return notes;
+  notes.push(
+    {
+      level: 'caution',
+      text: 'The sandbox limits shell commands only, not Claude’s file and web tools, hooks or MCP servers. The docs say it is not a security boundary.',
+    },
+    {
+      level: 'info',
+      text: 'On Linux and WSL2, install bubblewrap and socat first. If the sandbox cannot run, Claude Code refuses to start.',
+    },
+  );
+  if (config.denyPresets.includes('home-credentials')) {
+    notes.push({
+      level: 'info',
+      text: 'Sandboxed commands cannot read those credentials either, so git, npm or cloud commands may fail to sign in.',
+    });
+  }
+  if (!config.sandboxStrict) {
+    notes.push({
+      level: 'caution',
+      text:
+        config.mode === 'bypassPermissions'
+          ? 'In Bypass, Claude can run a command outside the sandbox without asking you.'
+          : 'Claude can ask to run a command outside the sandbox. Your mode and rules decide.',
+    });
+  }
+  if (config.sandboxAutoAllow) {
+    notes.push(
+      config.mode === 'auto' || config.mode === 'plan'
+        ? {
+            level: 'info',
+            text: 'Fewer prompts for sandboxed commands has no effect in this mode.',
+          }
+        : { level: 'caution', text: `Sandboxed commands: ${SANDBOX_AUTO_ALLOW.risk.why}` },
+    );
+  }
+  if (config.sandboxOnlySites && lines(config.sandboxSites).length === 0) {
+    notes.push({
+      level: 'info',
+      text: 'No site is allowed, so shell commands that need the network will fail, such as npm install.',
+    });
+  }
+  if (!config.sandboxOnlySites && config.mode === 'bypassPermissions') {
+    notes.push({
+      level: 'caution',
+      text: 'In Bypass, sandboxed commands reach any site without asking. Refuse every other site to stop that.',
+    });
+  }
+  return notes;
+}
+
 function entriesInUse(config: LaunchConfig): CatalogEntry[] {
   const entries: (CatalogEntry | undefined)[] = [
     PERMISSION_MODES.find((entry) => entry.value === config.mode),
     MODEL_CHOICES.find((entry) => entry.value === config.model),
+    usesRules(config) ? DENY_RULES : undefined,
+    ...(config.sandbox
+      ? [
+          SANDBOX,
+          SANDBOX_REQUIRED,
+          config.sandboxStrict ? SANDBOX_STRICT : undefined,
+          config.sandboxOnlySites ? SANDBOX_ONLY_SITES : undefined,
+        ]
+      : []),
     config.remote ? REMOTE_CONTROL : undefined,
-    config.method === 'flags' ? undefined : SETTINGS_FLAG,
+    config.method === 'flags' && !config.sandbox ? undefined : SETTINGS_FLAG,
   ];
   return entries.filter((entry) => entry !== undefined);
 }
@@ -229,13 +411,14 @@ function buildNotes(config: LaunchConfig): Note[] {
       text: 'Auto supports Haiku 5.5. Where “haiku” means Haiku 4.5, the session starts in Manual.',
     });
   }
+  notes.push(...guardrailNotes(config));
   if (config.method === 'file') {
     notes.push({
       level: 'info',
       text: 'Download the JSON and put it at the path in the command first. A path starting with “./” is relative to the folder you launch from.',
     });
   }
-  if (config.method !== 'flags') {
+  if (config.method !== 'flags' || config.sandbox) {
     notes.push({
       level: 'info',
       text: 'These settings apply to one session. Managed settings from an organization still win.',

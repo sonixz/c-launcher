@@ -23,6 +23,70 @@
             "auto",
             "manual"
           ]
+        },
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Tool permission rule.\nSee https://code.claude.com/docs/en/settings#permission-rule-syntax\nSee https://code.claude.com/docs/en/tools-reference for full list of tools available to Claude.",
+            "pattern": "^((Agent|Artifact|Bash|Cd|Edit|EnterWorktree|ExitPlanMode|Glob|Grep|KillShell|LSP|Monitor|MultiEdit|NotebookEdit|PowerShell|Read|ShareOnboardingGuide|Skill|TaskCreate|TaskGet|TaskList|TaskOutput|TaskStop|TaskUpdate|TodoWrite|ToolSearch|WebFetch|WebSearch|Workflow|Write)(\\([^)]+\\))?|mcp__.*)$",
+            "examples": [
+              "Bash",
+              "Bash(npm run build)",
+              "Bash(git commit *)",
+              "Bash(npm run *)",
+              "Bash(ls*)",
+              "Bash(git * main)",
+              "Edit",
+              "Edit(/src/**/*.ts)",
+              "Read(*)",
+              "Skill(*)",
+              "Read(./.env)",
+              "Read(./secrets/**)",
+              "Read(//Users/alice/secrets/**)",
+              "Read(~/Documents/*.pdf)",
+              "Agent(Explore)",
+              "WebFetch",
+              "WebFetch(domain:example.com)",
+              "mcp__puppeteer",
+              "mcp__github__search_repositories"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "sandbox": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "failIfUnavailable": {
+          "type": "boolean"
+        },
+        "allowUnsandboxedCommands": {
+          "type": "boolean"
+        },
+        "autoAllowBashIfSandboxed": {
+          "type": "boolean"
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "allowedDomains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "strictAllowlist": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

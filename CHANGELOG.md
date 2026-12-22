@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- Deny rules: five ready-made sets, and your own, one per line. A rule Claude Code would ignore or misread is refused, with what to write instead.
+- The Bash sandbox: required and strict by default, with allowed sites and an option for fewer prompts.
+- Notes on what each guardrail leaves open, seven catalog entries, and both layers in the guide.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
