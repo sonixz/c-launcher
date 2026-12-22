@@ -9,46 +9,80 @@
       width: 1200px;
       height: 630px;
       margin: 0;
-      padding: 64px 72px;
+      padding: 56px 72px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: #0c0c0c;
-      color: #ededed;
+      background: #0d0e11;
+      color: #ecebe8;
       font:
-        34px/1.5 ui-monospace,
-        'Cascadia Mono',
-        Menlo,
-        Consolas,
-        'DejaVu Sans Mono',
-        monospace;
+        30px/1.4 system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        'Helvetica Neue',
+        Arial,
+        sans-serif;
     }
-    p {
-      margin: 0;
-    }
-    .old {
-      color: #8a8a8a;
-      text-decoration: line-through 3px;
-    }
-    .new::after {
-      content: '';
-      display: inline-block;
-      width: 18px;
-      height: 36px;
-      margin-left: 10px;
-      background: #ededed;
-      vertical-align: -6px;
-    }
+    p,
     h1 {
       margin: 0;
-      font-size: 62px;
-      line-height: 1.15;
+    }
+    .mono,
+    s {
+      font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    }
+    .brand {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    s {
+      font-size: 0.8em;
+      letter-spacing: -0.05em;
+      color: #a3a8b1;
+      text-decoration: line-through 5px #ff8b83;
+    }
+    .terminal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 26px 32px;
+      border: 2px solid #3d424d;
+      border-radius: 20px;
+      background: #000;
+    }
+    .terminal p {
+      white-space: nowrap;
+    }
+    .terminal .mono {
+      font-size: 29px;
+    }
+    .terminal span {
+      color: #a6acb6;
+    }
+    .terminal strong {
+      color: #fff;
+    }
+    .copy {
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: #fff;
+      color: #111318;
+      font-size: 24px;
+      font-weight: 700;
     }
   </style>
-  <p><strong>&gt;_ c-launcher</strong></p>
-  <div>
-    <p class="old">$ claude --dangerously-skip-permissions</p>
-    <p class="new">$ claude --permission-mode auto</p>
+  <p class="brand mono">&gt;_ c-launcher</p>
+  <h1>Still starting Claude with<br /><s>--dangerously-skip-permissions</s>?</h1>
+  <div class="terminal">
+    <p class="mono"><span>$</span> claude <strong>--permission-mode</strong> auto</p>
+    <p class="copy">Launch with guardrails</p>
   </div>
-  <h1>Launch Claude Code<br />with guardrails.</h1>
 </html>

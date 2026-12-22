@@ -4,6 +4,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+### Changed
+
+- A new look. Three numbered steps replace seven boxes of equal weight, running text is in a sans-serif font, and the command is a dark block with one large copy button.
+- Risk is in colour, with the word always written: low risk, caution, high risk. Bypass turns red once chosen.
+- The five reasons to skip permissions are at the top, one click each. The cards lower in the page are gone.
+- The terminal and the way to apply the settings are chosen on the command itself.
+- The matching JSON stays folded until the command needs the file.
+- The same choices give the same command and JSON as 0.3.0.
+
+### Added
+
+- A summary of the choices above the command. The piece of the command a choice just changed lights up for a moment.
+- A layout for every screen, from a 320 px phone to a wide monitor. On phones and tablets a short bar keeps the command and Copy in reach, and one tap opens the rest.
+- Support for forced colours (Windows high contrast) and for reduced motion.
+- Notes that are more than information start with “Caution” or “High risk”.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

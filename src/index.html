@@ -36,9 +36,9 @@
     <header class="top">
       <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
       <nav aria-label="Page">
-        <a href="#instead">Alternatives</a>
         <a href="#scope">Limits</a>
         <a href="#catalog">Catalog</a>
+        <a href="https://github.com/sonixz/c-launcher/blob/main/docs/guide.md">Guide</a>
         <a href="https://github.com/sonixz/c-launcher">GitHub</a>
       </nav>
     </header>
@@ -53,10 +53,15 @@
             ></s
           >?
         </h1>
-        <p>
-          That is a shortcut, not a plan. Pick what Claude may do alone, see what it means, and copy
-          a launch command with guardrails.
+        <p class="lede">
+          That is a shortcut, not a plan. Pick your guardrails, see what they leave open, and copy a
+          better launch command.
         </p>
+        <div class="reasons" id="instead" tabindex="-1">
+          <p id="reasons-title">Why do you reach for it?</p>
+          <div id="reasons" class="chips" role="group" aria-labelledby="reasons-title"></div>
+          <p id="reason-answer" class="answer" aria-live="polite"></p>
+        </div>
       </div>
       <noscript>
         <p class="note" data-level="high">This page needs JavaScript to build a command.</p>
@@ -64,173 +69,246 @@
 
       <div class="workspace">
         <form id="configure" tabindex="-1" aria-label="Launch settings" novalidate>
-          <fieldset>
-            <legend>Permission mode</legend>
-            <p class="help">What Claude may do before it has to ask you.</p>
-            <div id="modes" class="options"></div>
-            <div id="bypass-row" class="confirm" hidden>
+          <section class="step" aria-labelledby="step-1">
+            <h2 id="step-1">
+              <span class="num" aria-hidden="true">1</span>
+              <span class="q">How much may Claude do alone?</span>
+              <span class="eyebrow">Permission mode</span>
+            </h2>
+            <fieldset class="bare">
+              <legend class="sr">Permission mode</legend>
+              <div id="modes" class="options"></div>
+              <div id="bypass-row" class="confirm" hidden>
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    id="bypassAccepted"
+                    name="bypassAccepted"
+                    aria-describedby="bypassAccepted-error"
+                  />
+                  <span>I will run this only in an isolated container or VM.</span>
+                </label>
+                <p class="error" id="bypassAccepted-error"></p>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="step" aria-labelledby="step-2">
+            <h2 id="step-2">
+              <span class="num" aria-hidden="true">2</span>
+              <span class="q">What should never happen?</span>
+              <span class="eyebrow">Deny rules · Sandbox</span>
+            </h2>
+            <fieldset>
+              <legend>Never let Claude</legend>
+              <p class="help">
+                Deny rules. They hold in every mode, even Bypass.
+                <a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax"
+                  >docs on rules</a
+                >
+              </p>
+              <div id="deny-presets" class="options"></div>
+              <label for="denyTyped">Your own rules (optional)</label>
+              <textarea
+                id="denyTyped"
+                name="denyTyped"
+                rows="2"
+                placeholder="Bash(npm publish *)"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="denyTyped-help denyTyped-error"
+              ></textarea>
+              <p class="help" id="denyTyped-help">
+                One per line, such as <code>Bash(npm publish *)</code>,
+                <code>Edit(migrations/**)</code> or <code>WebFetch(domain:example.com)</code>.
+              </p>
+              <p class="error" id="denyTyped-error"></p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Bash sandbox</legend>
               <label class="check">
                 <input
                   type="checkbox"
-                  id="bypassAccepted"
-                  name="bypassAccepted"
-                  aria-describedby="bypassAccepted-error"
+                  class="sw"
+                  id="sandbox"
+                  name="sandbox"
+                  aria-describedby="sandbox-help sandbox-error"
                 />
-                <span>I will run this only in an isolated container or VM.</span>
+                <span>Limit what shell commands can reach</span>
               </label>
-              <p class="error" id="bypassAccepted-error"></p>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Never let Claude</legend>
-            <p class="help">
-              Deny rules. They hold in every mode, even Bypass.
-              <a href="https://code.claude.com/docs/en/permissions#permission-rule-syntax"
-                >docs on rules</a
-              >
-            </p>
-            <div id="deny-presets" class="options"></div>
-            <label for="denyTyped">Your own rules (optional)</label>
-            <textarea
-              id="denyTyped"
-              name="denyTyped"
-              rows="2"
-              placeholder="Bash(npm publish *)"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              aria-describedby="denyTyped-help denyTyped-error"
-            ></textarea>
-            <p class="help" id="denyTyped-help">
-              One per line, such as <code>Bash(npm publish *)</code>,
-              <code>Edit(migrations/**)</code> or <code>WebFetch(domain:example.com)</code>.
-            </p>
-            <p class="error" id="denyTyped-error"></p>
-          </fieldset>
-
-          <fieldset>
-            <legend>Bash sandbox</legend>
-            <label class="check">
-              <input
-                type="checkbox"
-                id="sandbox"
-                name="sandbox"
-                aria-describedby="sandbox-help sandbox-error"
-              />
-              <span>Limit what shell commands can reach</span>
-            </label>
-            <p class="help" id="sandbox-help">
-              They write only in your working folder and a few others, and new sites go through your
-              mode. macOS, Linux and WSL2.
-              <a href="https://code.claude.com/docs/en/sandbox-setup">docs on the sandbox</a>
-            </p>
-            <p class="error" id="sandbox-error"></p>
-            <div id="sandbox-row" hidden>
-              <label class="check">
-                <input type="checkbox" id="sandboxStrict" name="sandboxStrict" checked />
-                <span>Never run a command again outside the sandbox</span>
-              </label>
-              <label class="check">
-                <input type="checkbox" id="sandboxAutoAllow" name="sandboxAutoAllow" />
-                <span>Fewer prompts: run sandboxed commands without asking</span>
-              </label>
-              <label for="sandboxSites">Allowed sites (optional)</label>
-              <textarea
-                id="sandboxSites"
-                name="sandboxSites"
-                rows="2"
-                placeholder="registry.npmjs.org"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                aria-describedby="sandboxSites-help sandboxSites-error"
-              ></textarea>
-              <p class="help" id="sandboxSites-help">
-                One per line. A command can send anything it reads to a site you allow.
+              <p class="help" id="sandbox-help">
+                They write only in your working folder and a few others, and new sites go through
+                your mode. macOS, Linux and WSL2.
+                <a href="https://code.claude.com/docs/en/sandbox-setup">docs on the sandbox</a>
               </p>
-              <p class="error" id="sandboxSites-error"></p>
-              <label class="check">
-                <input type="checkbox" id="sandboxOnlySites" name="sandboxOnlySites" />
-                <span>Refuse every other site</span>
-              </label>
-            </div>
-          </fieldset>
+              <p class="error" id="sandbox-error"></p>
+              <div id="sandbox-row" class="sub" hidden>
+                <label class="check">
+                  <input type="checkbox" id="sandboxStrict" name="sandboxStrict" checked />
+                  <span>Never run a command again outside the sandbox</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="sandboxAutoAllow" name="sandboxAutoAllow" />
+                  <span>Fewer prompts: run sandboxed commands without asking</span>
+                </label>
+                <label for="sandboxSites">Allowed sites (optional)</label>
+                <textarea
+                  id="sandboxSites"
+                  name="sandboxSites"
+                  rows="2"
+                  placeholder="registry.npmjs.org"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="sandboxSites-help sandboxSites-error"
+                ></textarea>
+                <p class="help" id="sandboxSites-help">
+                  One per line. A command can send anything it reads to a site you allow.
+                </p>
+                <p class="error" id="sandboxSites-error"></p>
+                <label class="check">
+                  <input type="checkbox" id="sandboxOnlySites" name="sandboxOnlySites" />
+                  <span>Refuse every other site</span>
+                </label>
+              </div>
+            </fieldset>
+          </section>
 
-          <fieldset>
-            <legend>Model</legend>
-            <label for="model">Model for this session</label>
-            <select id="model" name="model" aria-describedby="model-help"></select>
-            <p class="help" id="model-help"></p>
-            <p class="help">
-              <a href="https://code.claude.com/docs/en/model-config">docs on models</a>
-            </p>
-            <div id="custom-row" hidden>
-              <label for="customModel">Full model name</label>
-              <input
-                type="text"
-                id="customModel"
-                name="customModel"
-                placeholder="claude-opus-5-6"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                aria-describedby="customModel-error"
-              />
-              <p class="error" id="customModel-error"></p>
+          <section class="step" aria-labelledby="step-3">
+            <h2 id="step-3">
+              <span class="num" aria-hidden="true">3</span>
+              <span class="q">This session</span>
+              <span class="eyebrow">Model · Remote Control · Version</span>
+            </h2>
+            <div class="panel">
+              <div class="row">
+                <label for="model">Model</label>
+                <select id="model" name="model" aria-describedby="model-help"></select>
+                <p class="help">
+                  <span id="model-help"></span>
+                  <a href="https://code.claude.com/docs/en/model-config">docs on models</a>
+                </p>
+                <div id="custom-row" hidden>
+                  <label for="customModel">Full model name</label>
+                  <input
+                    type="text"
+                    id="customModel"
+                    name="customModel"
+                    placeholder="claude-opus-5-6"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="customModel-error"
+                  />
+                  <p class="error" id="customModel-error"></p>
+                </div>
+              </div>
+              <div class="row">
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    class="sw"
+                    id="remote"
+                    name="remote"
+                    aria-describedby="remote-help"
+                  />
+                  <span><strong>Remote Control</strong></span>
+                </label>
+                <p class="help" id="remote-help">
+                  Follow and steer this session from claude.ai or the Claude app. Needs a claude.ai
+                  sign-in on a paid plan. If your user settings already turn it on for every
+                  session, leaving this off does not turn it off.
+                  <a href="https://code.claude.com/docs/en/remote-control">docs</a>
+                </p>
+                <div id="remote-row" hidden>
+                  <label for="remoteName">Session name (optional)</label>
+                  <input
+                    type="text"
+                    id="remoteName"
+                    name="remoteName"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="remoteName-help remoteName-error"
+                  />
+                  <p class="help" id="remoteName-help">
+                    Shown on your other devices. Don’t put a secret in it.
+                  </p>
+                  <p class="error" id="remoteName-error"></p>
+                </div>
+              </div>
+              <div class="row">
+                <label for="version">Your Claude Code version (optional)</label>
+                <input
+                  type="text"
+                  id="version"
+                  name="version"
+                  placeholder="2.1.355"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="version-help"
+                />
+                <p class="help" id="version-help">
+                  Paste what <code>claude --version</code> prints to compare it with the documented
+                  minimums.
+                </p>
+              </div>
             </div>
-          </fieldset>
+          </section>
+        </form>
 
-          <fieldset>
-            <legend>Remote Control</legend>
-            <label class="check">
-              <input type="checkbox" id="remote" name="remote" aria-describedby="remote-help" />
-              <span>Turn it on for this session</span>
-            </label>
-            <p class="help" id="remote-help">
-              Follow and steer the session from claude.ai or the Claude app. Needs a claude.ai
-              sign-in on a paid plan. If your user settings already turn it on for every session,
-              leaving this off does not turn it off.
-              <a href="https://code.claude.com/docs/en/remote-control">docs</a>
-            </p>
-            <div id="remote-row" hidden>
-              <label for="remoteName">Session name (optional)</label>
-              <input
-                type="text"
-                id="remoteName"
-                name="remoteName"
-                autocomplete="off"
-                spellcheck="false"
-                aria-describedby="remoteName-help remoteName-error"
-              />
-              <p class="help" id="remoteName-help">
-                Shown on your other devices. Don’t put a secret in it.
-              </p>
-              <p class="error" id="remoteName-error"></p>
+        <div class="results">
+          <section class="terminal" id="output" tabindex="-1" aria-labelledby="command-title">
+            <div class="term-head">
+              <h2 id="command-title">Your command</h2>
+              <div class="seg" role="radiogroup" aria-label="Your terminal">
+                <label>
+                  <input type="radio" name="shell" value="posix" form="configure" checked />
+                  <span>bash · zsh</span>
+                </label>
+                <label>
+                  <input type="radio" name="shell" value="powershell" form="configure" />
+                  <span>PowerShell</span>
+                </label>
+              </div>
             </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>How to apply it</legend>
-            <label for="shell">Your terminal</label>
-            <select id="shell" name="shell">
-              <option value="posix">bash or zsh (macOS, Linux, WSL)</option>
-              <option value="powershell">PowerShell (Windows)</option>
-            </select>
-            <div class="options compact" role="radiogroup" aria-label="Method">
-              <label class="option">
-                <input type="radio" name="method" value="flags" checked />
-                <span><strong>Flags</strong> Everything in the command. Nothing to save.</span>
-              </label>
-              <label class="option">
-                <input type="radio" name="method" value="file" />
-                <span><strong>Settings file</strong> A short command that loads the JSON.</span>
-              </label>
-              <label class="option">
-                <input type="radio" name="method" value="inline" aria-describedby="method-error" />
-                <span><strong>Inline JSON</strong> The JSON inside the command. No file.</span>
-              </label>
+            <div class="term-sum">
+              <ul id="posture" class="posture" aria-label="What this command sets"></ul>
+              <button type="button" id="term-toggle" class="ghost" aria-expanded="false">
+                More
+              </button>
             </div>
+            <div class="term-body">
+              <pre id="command" tabindex="0" aria-labelledby="command-title"></pre>
+              <button type="button" id="copy-command" class="primary">
+                Copy<span class="wide"> command</span>
+              </button>
+            </div>
+            <div class="term-foot">
+              <div class="seg" role="radiogroup" aria-label="How to apply it">
+                <label>
+                  <input type="radio" name="method" value="flags" form="configure" checked />
+                  <span>Flags</span>
+                </label>
+                <label>
+                  <input type="radio" name="method" value="file" form="configure" />
+                  <span>Settings file</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="method"
+                    value="inline"
+                    form="configure"
+                    aria-describedby="method-error"
+                  />
+                  <span>Inline JSON</span>
+                </label>
+              </div>
+              <button type="button" id="save-command" class="ghost">Download .txt</button>
+            </div>
+            <p class="help" id="method-help"></p>
             <p class="error" id="method-error"></p>
             <div id="file-row" hidden>
               <label for="filePath">Path of the settings file</label>
@@ -238,41 +316,13 @@
                 type="text"
                 id="filePath"
                 name="filePath"
+                form="configure"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
                 aria-describedby="filePath-error"
               />
               <p class="error" id="filePath-error"></p>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Compatibility</legend>
-            <label for="version">Your Claude Code version (optional)</label>
-            <input
-              type="text"
-              id="version"
-              name="version"
-              placeholder="2.1.355"
-              autocomplete="off"
-              spellcheck="false"
-              aria-describedby="version-help"
-            />
-            <p class="help" id="version-help">
-              Paste what <code>claude --version</code> prints to compare it with the documented
-              minimums.
-            </p>
-          </fieldset>
-        </form>
-
-        <div class="results">
-          <section class="card command" id="output" tabindex="-1" aria-labelledby="command-title">
-            <h2 id="command-title">Command</h2>
-            <pre id="command" tabindex="0" aria-labelledby="command-title"></pre>
-            <div class="actions">
-              <button type="button" id="copy-command" class="primary">Copy command</button>
-              <button type="button" id="save-command">Download .txt</button>
             </div>
             <p class="status" id="status" role="status"></p>
           </section>
@@ -282,28 +332,17 @@
             <ul id="notes"></ul>
           </section>
 
-          <section class="card" aria-labelledby="json-title">
-            <h2 id="json-title">Matching settings JSON</h2>
+          <details class="card" id="json-card">
+            <summary><span id="json-title">Matching settings JSON</span></summary>
             <p class="help" id="json-help"></p>
             <pre id="json" tabindex="0" aria-labelledby="json-title"></pre>
             <div class="actions">
               <button type="button" id="copy-json">Copy JSON</button>
               <button type="button" id="save-json">Download JSON</button>
             </div>
-          </section>
+          </details>
         </div>
       </div>
-
-      <section id="instead" class="prose" tabindex="-1" aria-labelledby="instead-title">
-        <h2 id="instead-title">What to use instead</h2>
-        <p>
-          <code>--dangerously-skip-permissions</code> starts Claude Code in Bypass mode: most
-          prompts and safety checks are gone. The reason you reach for it usually has a better
-          answer. For a second layer, add <a href="#configure">deny rules or the sandbox</a> to any
-          of them.
-        </p>
-        <ul id="swaps" class="swaps"></ul>
-      </section>
 
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>
@@ -338,8 +377,8 @@
         <h3>Where the JSON can live</h3>
         <ul>
           <li>
-            <strong>One session:</strong> pass it with <code>--settings</code>, as above. Your
-            settings files stay as they are.
+            <strong>One session:</strong> pass it with <code>--settings</code>, as this page does.
+            Your settings files stay as they are.
           </li>
           <li>
             <strong>All your projects:</strong> <code>~/.claude/settings.json</code>. Merge it by

@@ -31,6 +31,43 @@ const test = base.extend<{ app: Page }>({
 
 const command = (page: Page) => page.locator('#command');
 const json = (page: Page) => page.locator('#json');
+const summary = (page: Page) => page.locator('#posture li');
+const model = (page: Page) => page.getByLabel('Model', { exact: true });
+const remoteControl = (page: Page) => page.getByRole('checkbox', { name: 'Remote Control' });
+const powerShell = (page: Page) => page.getByRole('radio', { name: 'PowerShell' });
+
+/** What sticks out of the screen sideways, at the current size. Scrolling boxes are left out. */
+const stickingOut = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const clipped = (element: Element): boolean => {
+      for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+        if (parent !== document.body && getComputedStyle(parent).overflowX !== 'visible')
+          return true;
+      }
+      return false;
+    };
+    const found = [...document.querySelectorAll('body *')]
+      .filter((element) => element.getClientRects().length > 0 && !element.closest('.skip, .wide'))
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return (box.right > width + 0.5 || box.left < -0.5) && !clipped(element);
+      })
+      .map((element) => `${element.tagName}.${element.className}`);
+    const sideways = document.documentElement.scrollWidth - width;
+    return sideways === 0 ? found : [`page scrolls sideways by ${String(sideways)} px`, ...found];
+  });
+
+/** Several choices at once: a long command, conditional fields open, notes. */
+async function chooseALot(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'It asks me too often.' }).click();
+  await page.getByRole('checkbox', { name: /^Read secret files/ }).check();
+  await page.getByRole('checkbox', { name: /^Push with git/ }).check();
+  await page.getByLabel('Limit what shell commands can reach').check();
+  await page.getByLabel('Allowed sites').fill('registry.npmjs.org');
+  await model(page).selectOption('Opus');
+  await remoteControl(page).check();
+}
 
 async function downloaded(page: Page, button: string): Promise<{ name: string; text: string }> {
   const [download] = await Promise.all([
@@ -44,6 +81,8 @@ test('choose a mode, read the command, copy it', async ({ app }) => {
   await expect(command(app)).toHaveText('claude --permission-mode default');
   await app.getByRole('radio', { name: /^Plan/ }).check();
   await expect(command(app)).toHaveText('claude --permission-mode plan');
+  await expect(command(app).locator('.fresh')).toHaveText('--permission-mode plan');
+  await expect(summary(app)).toHaveText(['Plan', 'No deny rules', 'No sandbox']);
   await expect(json(app)).toContainText('"defaultMode": "plan"');
 
   await app.getByRole('button', { name: 'Copy command' }).click();
@@ -54,14 +93,16 @@ test('choose a mode, read the command, copy it', async ({ app }) => {
   await expect(app.getByLabel('Your Claude Code version')).toHaveValue(
     'claude --permission-mode plan',
   );
+  // Nothing in the command changed with that field, so nothing is marked.
+  await expect(command(app).locator('.fresh')).toHaveCount(0);
 });
 
 test('every field ends up in the command and the JSON', async ({ app }) => {
   await app.getByRole('radio', { name: /^Accept edits/ }).check();
-  await app.getByLabel('Model for this session').selectOption('Other, by full name');
+  await model(app).selectOption('Other, by full name');
   await expect(app.getByRole('button', { name: 'Copy command' })).toBeDisabled();
   await app.getByLabel('Full model name').fill('claude-opus-5-6');
-  await app.getByLabel('Turn it on for this session').check();
+  await remoteControl(app).check();
   await app.getByLabel('Session name').fill("Zoé's $(whoami); test");
   await expect(command(app)).toHaveText(
     "claude --remote-control 'Zoé'\\''s $(whoami); test' --model claude-opus-5-6 --permission-mode acceptEdits",
@@ -73,9 +114,11 @@ test('every field ends up in the command and the JSON', async ({ app }) => {
   await expect(command(app)).toContainText(
     `--settings '{"model":"claude-opus-5-6","permissions":{"defaultMode":"acceptEdits"}}'`,
   );
-  await app.getByLabel('Your terminal').selectOption('PowerShell (Windows)');
+  await powerShell(app).check();
   await expect(app.locator('#method-error')).toContainText('not reliable in PowerShell');
 
+  // The file is needed before the command: its box opens by itself.
+  await expect(app.getByRole('button', { name: 'Download JSON' })).toBeHidden();
   await app.getByRole('radio', { name: /^Settings file/ }).check();
   await app.getByLabel('Path of the settings file').fill('./work.json');
   await expect(command(app)).toHaveText(
@@ -111,10 +154,11 @@ test('deny rules and the sandbox, from clicks to command', async ({ app }) => {
   await sites.fill('registry.npmjs.org');
   await app.getByLabel('Refuse every other site').check();
   await expect(app.locator('#notes')).toContainText('not a security boundary');
+  await expect(summary(app)).toHaveText(['Manual', '2 deny rules', 'Sandbox, strict']);
   await expect(command(app)).toHaveText(
     `claude --settings '{"permissions":{"deny":["Bash(git push *)","Edit(docs/**)"]},"sandbox":{"enabled":true,"failIfUnavailable":true,"allowUnsandboxedCommands":false,"autoAllowBashIfSandboxed":false,"network":{"allowedDomains":["registry.npmjs.org"],"strictAllowlist":true}}}' --permission-mode default`,
   );
-  await app.getByLabel('Your terminal').selectOption('PowerShell (Windows)');
+  await powerShell(app).check();
   await expect(app.locator('#sandbox-error')).toContainText('WSL2');
   await expect(command(app)).not.toContainText('claude');
 });
@@ -124,10 +168,13 @@ test('Bypass gives nothing until confirmed, and forgets the confirmation', async
   await expect(confirm).toBeHidden();
   await app.getByRole('radio', { name: /^Bypass/ }).check();
   await expect(command(app)).not.toContainText('claude');
-  await expect(app.getByRole('button', { name: 'Copy JSON' })).toBeDisabled();
+  await expect(app.locator('#copy-json')).toBeDisabled();
   await confirm.check();
   await expect(command(app)).toHaveText('claude --permission-mode bypassPermissions');
-  await expect(app.locator('#notes [data-level="high"]')).toBeVisible();
+  // Said in words, not only in red: on the mode, in the summary and in the notes.
+  await expect(app.locator('#modes .option[data-level="high"]')).toContainText('high risk');
+  await expect(app.locator('#posture [data-level="high"]')).toHaveText('Bypass permissions');
+  await expect(app.locator('#notes [data-level="high"]')).toContainText('High risk');
   await app.getByRole('radio', { name: /^Manual/ }).check();
   await app.getByRole('radio', { name: /^Bypass/ }).check();
   await expect(confirm).not.toBeChecked();
@@ -149,24 +196,43 @@ test('works with the keyboard alone', async ({ app }) => {
   await expect(copy).toBeFocused();
   await app.keyboard.press('Enter');
   await expect(app.getByRole('status')).toHaveText('Command copied.');
+  // The choices on the command block are reached and changed the same way.
+  await app.keyboard.press('Tab');
+  await expect(app.getByRole('radio', { name: 'Flags' })).toBeFocused();
+  await app.keyboard.press('ArrowRight');
+  await expect(command(app)).toHaveText('claude --settings ./c-launcher.settings.json');
+  await app.keyboard.press('Shift+Tab');
+  await app.keyboard.press('Shift+Tab');
+  await app.keyboard.press('Shift+Tab');
+  await expect(app.getByRole('radio', { name: 'bash · zsh' })).toBeFocused();
+  await app.keyboard.press('ArrowRight');
+  await expect(command(app)).toHaveAttribute('data-shell', 'powershell');
 });
 
 test('each reason to skip permissions leads to a better mode', async ({ app }) => {
   await expect(app.getByRole('heading', { level: 1 })).toContainText('Still starting Claude');
-  await expect(app.locator('#swaps')).not.toContainText('bypassPermissions');
-  for (const [name, mode] of [
-    ['Use Auto', 'auto'],
-    ['Use Accept edits', 'acceptEdits'],
-    ['Use Plan', 'plan'],
-    ['Use Don’t ask', 'dontAsk'],
+  const reasons = app.getByRole('group', { name: 'Why do you reach for it?' });
+  for (const [reason, mode, why] of [
+    ['It asks me too often.', 'auto', 'A classifier reviews actions'],
+    ['Let it edit. I’ll read the diff.', 'acceptEdits', 'Most of the rest still asks'],
+    ['I don’t know this codebase yet.', 'plan', 'You approve the plan'],
+    ['It runs in CI. Nobody can answer.', 'dontAsk', 'refused, not run'],
   ] as const) {
-    await app.getByRole('button', { name }).click();
+    const button = reasons.getByRole('button', { name: reason });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(reasons.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(app.locator('#reason-answer')).toContainText(why);
     await expect(command(app)).toHaveText(`claude --permission-mode ${mode}`);
     await expect(command(app)).toBeInViewport();
   }
-  await app.getByRole('button', { name: 'Use Bypass permissions' }).click();
+  await reasons.getByRole('button', { name: 'I really want no prompts at all.' }).click();
+  await expect(app.locator('#reason-answer')).toContainText('a container or a VM');
   await expect(command(app)).not.toContainText('claude');
   await expect(app.getByLabel(/isolated container or VM/)).toBeInViewport();
+  // Picking a mode by hand that answers no reason leaves no reason pressed.
+  await app.getByRole('radio', { name: /^Manual/ }).check();
+  await expect(reasons.locator('[aria-pressed="true"]')).toHaveCount(0);
 });
 
 test('selects the command when the browser refuses to copy', async ({ app }) => {
@@ -181,27 +247,147 @@ test('selects the command when the browser refuses to copy', async ({ app }) => 
   );
 });
 
-test('fits a phone, with the command in view while choosing', async ({ app }) => {
+test('fits a phone, with a short command bar while choosing', async ({ app }) => {
   await app.setViewportSize({ width: 390, height: 844 });
+  const bar = app.locator('#output');
+  const copy = app.getByRole('button', { name: 'Copy command' });
   for (const item of [
     app.getByRole('heading', { level: 1 }),
     app.getByRole('radio', { name: /^Manual/ }),
     app.getByRole('radio', { name: /^Plan/ }),
-    app.getByRole('button', { name: 'Copy command' }),
+    copy,
   ]) {
     await expect(item).toBeInViewport({ ratio: 1 });
   }
+  // The first two modes are above the bar, not under it, and the bar stays small.
+  const edges = await app.evaluate(() => ({
+    plan: document.querySelectorAll('#modes .option')[1]?.getBoundingClientRect().bottom ?? 0,
+    bar: document.querySelector('#output')?.getBoundingClientRect().top ?? 0,
+  }));
+  expect(edges.plan).toBeLessThanOrEqual(edges.bar);
+  await chooseALot(app);
+  expect(((await bar.boundingBox())?.height ?? 844) / 844).toBeLessThanOrEqual(0.2);
+  expect(await stickingOut(app)).toEqual([]);
+
+  // One tap shows the whole command and the choices that go with it; one more folds it back.
+  await expect(powerShell(app)).toBeHidden();
+  await app.getByRole('button', { name: 'More' }).click();
+  await expect(powerShell(app)).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Download .txt' })).toBeInViewport({ ratio: 1 });
+  expect(await command(app).evaluate((box) => getComputedStyle(box).whiteSpace)).toBe('pre-wrap');
+  expect(await stickingOut(app)).toEqual([]);
+  await app.keyboard.press('Escape');
+  await expect(powerShell(app)).toBeHidden();
+  await expect(app.getByRole('button', { name: 'More' })).toBeFocused();
+
+  // A setting to fix on the command block opens it again: it must not stay hidden.
+  await app.getByRole('button', { name: 'More' }).click();
+  await app.getByRole('radio', { name: 'Settings file' }).check();
+  await app.getByRole('button', { name: 'Less' }).click();
+  await app.evaluate(() => {
+    const path = document.querySelector<HTMLInputElement>('#filePath');
+    if (path) path.value = '';
+    path?.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(app.getByLabel('Path of the settings file')).toBeVisible();
+
+  await app.reload();
   await app.setViewportSize({ width: 360, height: 740 });
   for (const mode of [/^Manual/, /^Bypass/]) {
     await app.getByRole('radio', { name: mode }).focus();
     await expect(app.getByRole('radio', { name: mode })).toBeInViewport();
     await expect(command(app)).toBeInViewport();
-    await expect(app.getByRole('button', { name: 'Copy command' })).toBeInViewport();
+    await expect(copy).toBeInViewport();
   }
-  const overflow = await app.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  expect(await stickingOut(app)).toEqual([]);
+});
+
+test('holds from a small phone to a wide monitor', async ({ app }) => {
+  const sizes = [
+    [320, 640],
+    [360, 740],
+    [390, 844],
+    [414, 896],
+    [600, 960],
+    [768, 1024],
+    [834, 1112],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1440],
+  ] as const;
+  for (const [width, height] of sizes) {
+    await app.setViewportSize({ width, height });
+    expect(await stickingOut(app), `${String(width)} px wide, at rest`).toEqual([]);
+    await expect(app.getByRole('button', { name: 'Copy command' })).toBeInViewport({ ratio: 1 });
+  }
+  // On a 1280 by 720 laptop, the first screen has the headline, two modes and the command.
+  await app.setViewportSize({ width: 1280, height: 720 });
+  for (const item of [
+    app.getByRole('heading', { level: 1 }),
+    app.getByRole('radio', { name: /^Manual/ }),
+    app.getByRole('radio', { name: /^Plan/ }),
+    command(app),
+    app.getByRole('button', { name: 'Copy command' }),
+  ]) {
+    await expect(item).toBeInViewport({ ratio: 1 });
+  }
+  await chooseALot(app);
+  for (const [width, height] of sizes) {
+    await app.setViewportSize({ width, height });
+    expect(await stickingOut(app), `${String(width)} px wide, many choices`).toEqual([]);
+    await expect(app.getByRole('button', { name: 'Copy command' })).toBeInViewport({ ratio: 1 });
+    await expect(command(app)).toBeInViewport();
+  }
+});
+
+test('a short screen keeps the form free: the command takes its place in the page', async ({
+  app,
+}) => {
+  // A phone on its side, a laptop zoomed to 200% and to 400%.
+  for (const [width, height] of [
+    [844, 390],
+    [640, 360],
+    [320, 180],
+  ] as const) {
+    await app.setViewportSize({ width, height });
+    expect(await app.locator('#output').evaluate((box) => getComputedStyle(box).position)).toBe(
+      'static',
+    );
+    await expect(app.getByRole('button', { name: 'More' })).toBeHidden();
+    await expect(powerShell(app)).toBeVisible();
+    expect(await stickingOut(app), `${String(width)} by ${String(height)}`).toEqual([]);
+  }
+});
+
+test('forced colours and reduced motion: state keeps a shape, nothing moves', async ({ app }) => {
+  await app.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await chooseALot(app);
+  const style = (selector: string, property: 'outlineStyle' | 'appearance' | 'animationName') =>
+    app
+      .locator(selector)
+      .first()
+      .evaluate((node, name) => getComputedStyle(node)[name], property);
+  // Chosen rows and buttons are outlined, since their background is no longer theirs.
+  for (const chosen of [
+    '#modes .option:has(:checked)',
+    '#deny-presets .option:has(:checked)',
+    '.seg label:has(:checked)',
+    '.chip[aria-pressed="true"]',
+  ]) {
+    expect(await style(chosen, 'outlineStyle'), chosen).toBe('solid');
+  }
+  expect(await style('#modes .option:not(:has(:checked))', 'outlineStyle')).toBe('none');
+  // The switches fall back to the system's own checkbox.
+  expect(await style('#sandbox', 'appearance')).toBe('auto');
+  await expect(command(app).locator('.fresh').first()).toBeVisible();
+  expect(await style('#command .fresh', 'animationName')).toBe('none');
+
+  await app.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' });
+  expect(await style('#command .fresh', 'animationName')).toBe('none');
+  await app.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
+  expect(await style('#command .fresh', 'animationName')).toBe('fresh');
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -220,15 +406,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Every conditional field open, errors showing, catalog unfolded.
     await app.getByRole('radio', { name: /^Bypass/ }).check();
-    await app.getByLabel('Model for this session').selectOption('Other, by full name');
+    await model(app).selectOption('Other, by full name');
     await app.getByLabel('Your own rules').fill('Write(docs/**)');
     await app.getByLabel('Limit what shell commands can reach').check();
     await app.getByLabel('Allowed sites').fill('https://example.com');
-    await app.getByLabel('Turn it on for this session').check();
+    await remoteControl(app).check();
+    await app.getByRole('button', { name: 'I really want no prompts at all.' }).click();
     await app.getByRole('radio', { name: /^Settings file/ }).check();
-    await app.locator('summary').first().click();
+    await app.locator('#catalog-list summary').first().click();
     expect(await scan()).toEqual([]);
-    await app.setViewportSize({ width: 360, height: 740 });
-    expect(await scan()).toEqual([]);
+    // A tablet and a phone, with the command bar folded, then open.
+    for (const [width, height] of [
+      [768, 1024],
+      [360, 740],
+    ] as const) {
+      await app.setViewportSize({ width, height });
+      expect(await scan(), `${String(width)} px, bar folded`).toEqual([]);
+      await app.getByRole('button', { name: 'More' }).click();
+      expect(await scan(), `${String(width)} px, bar open`).toEqual([]);
+      await app.getByRole('button', { name: 'Less' }).click();
+    }
   });
 }

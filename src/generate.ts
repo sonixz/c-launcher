@@ -108,6 +108,8 @@ export interface Note {
 
 export interface LaunchOutput {
   readonly command: string;
+  /** The command cut at each option. Joined with spaces, the pieces give `command`. */
+  readonly segments: readonly string[];
   readonly json: string;
 }
 
@@ -222,15 +224,18 @@ export function buildSettings(config: LaunchConfig): ClaudeSettings {
   };
 }
 
-function buildCommand(config: LaunchConfig, settings: ClaudeSettings): string {
+/** One piece per option, with its values: the page shows which piece a choice changed. */
+function buildSegments(config: LaunchConfig, settings: ClaudeSettings): string[] {
   const { shell } = config;
-  const parts = ['claude'];
+  const segments = ['claude'];
+  const add = (...words: string[]): void => {
+    segments.push(words.join(' '));
+  };
   // Remote Control comes first: its name is optional, so a prompt typed after the
   // command would be read as the name if this flag were last.
   if (config.remote) {
-    parts.push('--remote-control');
     const name = config.remoteName.trim();
-    if (name !== '') parts.push(quoteArg(name, shell));
+    add('--remote-control', ...(name === '' ? [] : [quoteArg(name, shell)]));
   }
   if (config.method === 'flags') {
     const { deny } = settings.permissions;
@@ -238,20 +243,20 @@ function buildCommand(config: LaunchConfig, settings: ClaudeSettings): string {
       // The sandbox has no flag. The rules go with it, because the sandbox takes its
       // blocked paths from settings.
       const extra = { ...(deny ? { permissions: { deny } } : {}), sandbox: settings.sandbox };
-      parts.push('--settings', quoteArg(JSON.stringify(extra), shell));
+      add('--settings', quoteArg(JSON.stringify(extra), shell));
     }
-    if (settings.model !== undefined) parts.push('--model', quoteArg(settings.model, shell));
+    if (settings.model !== undefined) add('--model', quoteArg(settings.model, shell));
     // Takes several values, so it is never last: a prompt typed after would become a rule.
     if (deny !== undefined && settings.sandbox === undefined) {
-      parts.push('--disallowedTools', ...deny.map((rule) => quoteArg(rule, shell)));
+      add('--disallowedTools', ...deny.map((rule) => quoteArg(rule, shell)));
     }
-    parts.push('--permission-mode', config.mode);
+    add('--permission-mode', config.mode);
   } else if (config.method === 'file') {
-    parts.push('--settings', quotePath(config.filePath.trim(), shell));
+    add('--settings', quotePath(config.filePath.trim(), shell));
   } else {
-    parts.push('--settings', quoteArg(JSON.stringify({ ...settings, $schema: undefined }), shell));
+    add('--settings', quoteArg(JSON.stringify({ ...settings, $schema: undefined }), shell));
   }
-  return parts.join(' ');
+  return segments;
 }
 
 export type Version = readonly [number, number, number];
@@ -435,9 +440,11 @@ export function generate(config: LaunchConfig): LaunchResult {
   const notes = buildNotes(config);
   if (problems.length > 0) return { problems, notes };
   const settings = buildSettings(config);
+  const segments = buildSegments(config, settings);
   return {
     output: {
-      command: buildCommand(config, settings),
+      command: segments.join(' '),
+      segments,
       json: `${JSON.stringify(settings, null, 2)}\n`,
     },
     problems,

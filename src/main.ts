@@ -10,7 +10,7 @@ import {
   type PermissionMode,
   type RiskLevel,
 } from './catalog';
-import { DENY_PRESETS } from './rules';
+import { DENY_PRESETS, denyRules, type DenyPresetId } from './rules';
 import { SWAPS } from './swaps';
 import {
   DEFAULT_CONFIG,
@@ -19,12 +19,19 @@ import {
   type LaunchConfig,
   type LaunchResult,
   type Method,
+  type Note,
 } from './generate';
 
 const RISK_LABEL: Record<RiskLevel, string> = {
   low: 'low risk',
   caution: 'caution',
   high: 'high risk',
+};
+/** Written before a note that is more than information: colour alone must not say it. */
+const NOTE_LABEL: Record<Note['level'], string> = {
+  info: '',
+  caution: 'Caution',
+  high: 'High risk',
 };
 const ACCOUNT_MODEL_HELP =
   'Nothing is written about the model, so Claude Code uses the one from your account or settings.';
@@ -55,14 +62,16 @@ const form = byId('configure', HTMLFormElement);
 const commandBox = byId('command', HTMLPreElement);
 const jsonBox = byId('json', HTMLPreElement);
 const status = byId('status', HTMLParagraphElement);
+const terminal = byId('output', HTMLElement);
+const toggle = byId('term-toggle', HTMLButtonElement);
 const input = (id: string): HTMLInputElement => byId(id, HTMLInputElement);
 const select = (id: string): HTMLSelectElement => byId(id, HTMLSelectElement);
 const textarea = (id: string): HTMLTextAreaElement => byId(id, HTMLTextAreaElement);
 
 function renderModes(): void {
   byId('modes', HTMLDivElement).append(
-    ...PERMISSION_MODES.map((entry) =>
-      el(
+    ...PERMISSION_MODES.map((entry) => {
+      const option = el(
         'div',
         { className: 'option' },
         el(
@@ -84,15 +93,22 @@ function renderModes(): void {
           ),
         ),
         docsLink(entry),
-      ),
-    ),
+      );
+      option.dataset.level = entry.risk.level;
+      return option;
+    }),
   );
 }
 
+/** How many rules one click adds, which depends on the terminal. */
+const presetCounts = new Map<DenyPresetId, HTMLElement>();
+
 function renderDenyPresets(): void {
   byId('deny-presets', HTMLDivElement).append(
-    ...DENY_PRESETS.map((preset) =>
-      el(
+    ...DENY_PRESETS.map((preset) => {
+      const count = el('span', { className: 'count' });
+      presetCounts.set(preset.id, count);
+      return el(
         'label',
         { className: 'option' },
         el('input', { type: 'checkbox', name: 'deny', value: preset.id }),
@@ -102,10 +118,14 @@ function renderDenyPresets(): void {
           el('strong', {}, preset.label),
           el('span', { className: 'text' }, preset.help),
         ),
-      ),
-    ),
+        count,
+      );
+    }),
   );
 }
+
+const plural = (count: number, word: string): string =>
+  `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 
 function docsLink(entry: CatalogEntry): HTMLElement {
   const link = el('a', { href: entry.sources[0].url }, 'docs');
@@ -113,26 +133,32 @@ function docsLink(entry: CatalogEntry): HTMLElement {
   return link;
 }
 
-function renderSwaps(): void {
-  byId('swaps', HTMLUListElement).append(
+/** The reasons to skip permissions, as buttons: each one picks the mode that answers it. */
+function renderReasons(): void {
+  byId('reasons', HTMLDivElement).append(
     ...SWAPS.map((swap) => {
-      const entry = PERMISSION_MODES.find(({ value }) => value === swap.mode);
-      const button = el('button', { type: 'button' }, `Use ${entry?.label ?? swap.mode}`);
+      const button = el('button', { type: 'button', className: 'chip' }, `“${swap.reason}”`);
+      button.dataset.mode = swap.mode;
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => {
         chooseMode(swap.mode);
       });
-      // Bypass shows no command here: it has to be confirmed in the form.
-      const { output } = generate({ ...DEFAULT_CONFIG, mode: swap.mode });
-      return el(
-        'li',
-        {},
-        el('h3', {}, `“${swap.reason}”`),
-        ...(output ? [el('p', {}, el('code', {}, ...unbrokenFlags(output.command)))] : []),
-        el('p', { className: 'text' }, swap.guardrail),
-        button,
-      );
+      return button;
     }),
   );
+}
+
+function showReason(mode: PermissionMode): void {
+  const swap = SWAPS.find((entry) => entry.mode === mode);
+  const label = PERMISSION_MODES.find((entry) => entry.value === mode)?.label ?? mode;
+  for (const chip of document.querySelectorAll<HTMLElement>('#reasons .chip')) {
+    chip.setAttribute('aria-pressed', String(chip.dataset.mode === mode));
+  }
+  const answer = byId('reason-answer', HTMLParagraphElement);
+  const text = swap ? `→ ${label}. ${swap.guardrail}` : '';
+  // Only when it changes: this line is announced to screen readers.
+  if (answer.textContent === text) return;
+  answer.replaceChildren(...(swap ? [el('strong', {}, `→ ${label}.`), ` ${swap.guardrail}`] : []));
 }
 
 function chooseMode(mode: PermissionMode): void {
@@ -140,7 +166,10 @@ function chooseMode(mode: PermissionMode): void {
   if (!(radio instanceof HTMLInputElement)) return;
   radio.checked = true;
   update();
-  radio.focus();
+  // Bypass gives no command until its box is ticked: bring that box into view.
+  const target =
+    mode === 'bypassPermissions' ? byId('bypass-row', HTMLDivElement) : radio.closest('.option');
+  target?.scrollIntoView({ block: 'nearest' });
 }
 
 function renderModels(): void {
@@ -208,7 +237,7 @@ function readForm(): LaunchConfig {
     remoteName: input('remoteName').value,
     method: methods.find((method) => method === data.get('method')) ?? DEFAULT_CONFIG.method,
     filePath: input('filePath').value,
-    shell: select('shell').value === 'powershell' ? 'powershell' : 'posix',
+    shell: data.get('shell') === 'powershell' ? 'powershell' : 'posix',
     version: input('version').value,
   };
 }
@@ -234,14 +263,59 @@ function renderProblems(result: LaunchResult): void {
   }
 }
 
-/** Same text, but a line never wraps inside an option name. */
-function unbrokenFlags(command: string): (Node | string)[] {
-  return command
-    .split(/(--[a-z-]+)/)
-    .map((part) => (part.startsWith('--') ? el('span', { className: 'flag' }, part) : part));
+/** One span per option. Those that were not in the command shown before are marked. */
+function commandNodes(
+  segments: readonly string[],
+  before: readonly string[] | undefined,
+): (Node | string)[] {
+  return segments.flatMap((segment, index) => {
+    if (index === 0) return [segment];
+    const flag = /^--[A-Za-z-]+/.exec(segment)?.[0] ?? '';
+    const part = el(
+      'span',
+      { className: 'part' },
+      el('span', { className: 'flag' }, flag),
+      segment.slice(flag.length),
+    );
+    if (before !== undefined && !before.includes(segment)) part.classList.add('fresh');
+    return [' ', part];
+  });
+}
+
+/** The choices in a few words, above the command. It states them; it does not rate them. */
+function renderSummary(config: LaunchConfig): void {
+  const mode = PERMISSION_MODES.find((entry) => entry.value === config.mode);
+  const model = MODEL_CHOICES.find((entry) => entry.value === config.model);
+  const rules = denyRules(config.denyPresets, config.denyTyped, config.shell).length;
+  const item = (text: string, level?: RiskLevel, off = false): HTMLElement => {
+    const element = el('li', {}, text);
+    if (level !== undefined) element.dataset.level = level;
+    element.toggleAttribute('data-off', off);
+    return element;
+  };
+  byId('posture', HTMLUListElement).replaceChildren(
+    item(mode?.label ?? config.mode, mode?.risk.level),
+    rules > 0 ? item(plural(rules, 'deny rule')) : item('No deny rules', undefined, true),
+    config.sandbox
+      ? item(config.sandboxStrict ? 'Sandbox, strict' : 'Sandbox')
+      : item('No sandbox', undefined, true),
+    ...(model ? [item(model.label)] : config.model === 'custom' ? [item('Custom model')] : []),
+    ...(config.remote ? [item('Remote Control')] : []),
+  );
+  for (const [id, count] of presetCounts) {
+    count.textContent = plural(denyRules([id], '', config.shell).length, 'rule');
+  }
+}
+
+function openTerminal(open: boolean): void {
+  terminal.toggleAttribute('data-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? 'Less' : 'More';
 }
 
 let current: LaunchResult = generate(DEFAULT_CONFIG);
+let shownSegments: readonly string[] | undefined;
+let shownMethod: Method | undefined;
 
 function update(): void {
   const mode = new FormData(form).get('mode');
@@ -257,7 +331,7 @@ function update(): void {
   byId('sandbox-row', HTMLDivElement).hidden = !config.sandbox;
   byId('remote-row', HTMLDivElement).hidden = !config.remote;
   byId('file-row', HTMLDivElement).hidden = config.method !== 'file';
-  byId('model-help', HTMLParagraphElement).textContent =
+  byId('model-help', HTMLSpanElement).textContent =
     MODEL_CHOICES.find((entry) => entry.value === config.model)?.summary ??
     (config.model === 'custom' ? 'Pins one exact version.' : ACCOUNT_MODEL_HELP);
 
@@ -265,8 +339,24 @@ function update(): void {
   commandBox.replaceChildren(
     ...(output === undefined
       ? ['Fix the marked setting to get a command.']
-      : unbrokenFlags(output.command)),
+      : commandNodes(output.segments, shownSegments)),
   );
+  if (output) shownSegments = output.segments;
+  renderSummary(config);
+  showReason(config.mode);
+  // The file is needed first when the command loads it: show it then.
+  if (config.method !== shownMethod) {
+    byId('json-card', HTMLDetailsElement).open = config.method === 'file';
+    shownMethod = config.method;
+  }
+  // A setting to fix on the command block must not stay folded away on a phone.
+  if (current.problems.some(({ field }) => field === 'method' || field === 'filePath')) {
+    openTerminal(true);
+  }
+  byId('method-help', HTMLParagraphElement).textContent =
+    config.method === 'file'
+      ? 'The command loads this file. Download it under “Matching settings JSON” and save it at this path first.'
+      : '';
   jsonBox.textContent = output?.json ?? 'Fix the marked setting to get the JSON.';
   for (const box of [commandBox, jsonBox]) {
     box.toggleAttribute('data-empty', output === undefined);
@@ -284,7 +374,13 @@ function update(): void {
     (config.remote ? ' Remote Control is not in it: it stays a flag, for this session only.' : '');
   byId('notes', HTMLUListElement).replaceChildren(
     ...current.notes.map((note) => {
-      const item = el('li', { className: 'note' }, note.text);
+      const label = NOTE_LABEL[note.level];
+      const item = el(
+        'li',
+        { className: 'note' },
+        ...(label === '' ? [] : [el('strong', { className: 'level' }, label), ' ']),
+        note.text,
+      );
       item.dataset.level = note.level;
       return item;
     }),
@@ -297,6 +393,13 @@ async function copy(text: string, box: HTMLElement, name: string): Promise<void>
   try {
     await navigator.clipboard.writeText(text);
     status.textContent = `${name} copied.`;
+    if (box === commandBox) {
+      const button = byId('copy-command', HTMLButtonElement);
+      button.toggleAttribute('data-done', true);
+      setTimeout(() => {
+        button.toggleAttribute('data-done', false);
+      }, 1600);
+    }
     return;
   } catch {
     // Not allowed here, or no clipboard API: fall through.
@@ -333,9 +436,18 @@ renderModes();
 renderDenyPresets();
 renderModels();
 renderCatalog();
-renderSwaps();
+renderReasons();
 input('filePath').value = DEFAULT_CONFIG.filePath;
-form.addEventListener('input', update);
+// On the document: the terminal and method choices belong to the form but sit on the command.
+document.addEventListener('input', update);
+toggle.addEventListener('click', () => {
+  openTerminal(!terminal.hasAttribute('data-open'));
+});
+terminal.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !terminal.hasAttribute('data-open')) return;
+  openTerminal(false);
+  if (toggle.offsetParent !== null) toggle.focus();
+});
 form.addEventListener('submit', (event) => {
   event.preventDefault();
 });

@@ -146,3 +146,26 @@ test('every mode comes with something to know before running it', () => {
   for (const { value: mode } of PERMISSION_MODES) assert.ok(run({ mode }).notes.length > 0, mode);
   assert.match(run({ mode: 'plan' }).notes[0]?.text ?? '', /Not strictly read-only/);
 });
+
+test('the command is cut at each option, and the pieces give it back', () => {
+  const cases: Partial<LaunchConfig>[] = [
+    {},
+    { remote: true, remoteName: 'my --session', model: 'opus', denyPresets: ['git-push', 'web'] },
+    { sandbox: true, denyTyped: 'Bash(git push --force *)', model: 'sonnet' },
+    { method: 'file', remote: true },
+    { method: 'inline', denyTyped: 'Bash(npm publish --tag *)' },
+    { shell: 'powershell', denyPresets: ['delete'], remote: true, remoteName: "it's" },
+  ];
+  for (const changes of cases) {
+    const { command, segments } = output(changes);
+    assert.equal(segments.join(' '), command);
+    assert.equal(segments[0], 'claude');
+    for (const segment of segments.slice(1)) assert.match(segment, /^--[A-Za-z-]+( |$)/);
+  }
+  // A value that looks like an option stays inside its own piece.
+  assert.deepEqual(output({ denyTyped: 'Bash(git push --force *)' }).segments, [
+    'claude',
+    "--disallowedTools 'Bash(git push --force *)'",
+    '--permission-mode default',
+  ]);
+});
