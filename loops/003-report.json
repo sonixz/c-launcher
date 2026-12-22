@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-003",
+  "summary": "C-Launcher 0.3.0 is online with deny rules and the Bash sandbox. Commands copied from the page were run in real Claude Code on Linux: the denied actions were refused, and the sandbox held. macOS, Claude Code on Windows and a real user are still untested.",
+  "delivered": [
+    "Five ready-made sets of deny rules, one click each, and a field for your own rules",
+    "A rule Claude Code would ignore or misread is refused, with what to write instead",
+    "The Bash sandbox: required, strict by default, with allowed sites, refusal of other sites, and an option for fewer prompts",
+    "Notes on what each guardrail leaves open",
+    "Seven catalog entries with source and date, ADR 0007, a guide section on both layers, updated project documents"
+  ],
+  "changedFiles": [
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS.md",
+    "PRODUCT.md",
+    "README.md",
+    "SECURITY.md",
+    "STATUS.md",
+    "devlog/img/loop-003-phone.png",
+    "devlog/img/loop-003-rules.png",
+    "devlog/img/loop-003-sandbox.png",
+    "devlog/index.html",
+    "devlog/loop-001.html",
+    "devlog/loop-001a.html",
+    "devlog/loop-003.html",
+    "dist/c-launcher.html",
+    "docs/adr/0007-guardrails.md",
+    "docs/guide.md",
+    "loops/003-mission.md",
+    "loops/003-report.json",
+    "package-lock.json",
+    "package.json",
+    "src/catalog.ts",
+    "src/generate.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/rules.ts",
+    "src/styles.css",
+    "tests/e2e/launcher.spec.ts",
+    "tests/fixtures/claude-code-settings.extract.json",
+    "tests/unit/rules.test.ts"
+  ],
+  "decisions": [
+    "Confirmed by the owner: Loop 003 before Loop 002, for deny rules and the sandbox",
+    "Proposed: nothing preselected; sandbox required and strict once on (ADR 0007)",
+    "Allow and ask rules, and MCP files, were planned in this loop's roadmap entry; they wait, because the go named two items",
+    "Two warnings from the mission renderer were judged false: what is left out does not touch the promise"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check, lint, typecheck, check:dist",
+      "result": "passed",
+      "notes": "Zero warnings; the committed file matches the source"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "34 tests. On the build computer 32 passed with Windows PowerShell 5.1; 2 skipped there run in CI"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "20 of 20 in Chromium: 10 from disk with the network off, 10 on a local server, accessibility included"
+    },
+    {
+      "command": "C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test",
+      "result": "passed",
+      "notes": "10 of 10 on the public page, which is identical to the repository's file"
+    },
+    {
+      "command": "Deny rules in a real session, command from the page",
+      "result": "passed",
+      "notes": "Claude Code 2.1.355: reading .env and ~/.npmrc, git push and rm refused; .env.example readable through the exception"
+    },
+    {
+      "command": "Sandbox in real sessions, commands from the page",
+      "result": "passed",
+      "notes": "Flags, settings file and inline JSON, on WSL2: a Python script could not read .env, a write to the home folder failed, example.com answered, another site was refused, a write in the folder worked"
+    },
+    {
+      "command": "Sandbox without bubblewrap and socat",
+      "result": "passed",
+      "notes": "Claude Code refused to start and named the missing programs"
+    },
+    {
+      "command": "Command copied from the public page, run as is",
+      "result": "passed",
+      "notes": "rm refused, .env unreadable from a script"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Run 51117368470: check, secrets and publish"
+    },
+    {
+      "command": "Documentation links and sections",
+      "result": "passed",
+      "notes": "Every new link answers and each section it points to exists"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "The 3 diagrams in PRODUCT and ARCHITECTURE rendered with Mermaid"
+    },
+    {
+      "command": "gitleaks 8.30.1",
+      "result": "passed",
+      "notes": "No leak found"
+    },
+    {
+      "command": "Sandbox on macOS",
+      "result": "not_run",
+      "notes": "No Mac here"
+    },
+    {
+      "command": "Deny rules with Claude Code on Windows",
+      "result": "not_run",
+      "notes": "The PowerShell quoting is tested, not the PowerShell(…) rules in a session"
+    },
+    {
+      "command": "Deny rules in Bypass mode",
+      "result": "not_run",
+      "notes": "Stated by the official docs; not tried in a session"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. Script in docs/usability-test.md"
+    },
+    {
+      "command": "Firefox, Safari and a real phone",
+      "result": "not_run",
+      "notes": "Only Chromium was used; the phone was simulated"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Usability test with a real person, starting from the public link",
+    "Owner: acceptance of loops 001a and 003",
+    "Owner: copyright holder's name in LICENSE",
+    "Owner: confirm or change the proposed decisions, ADR 0007 included",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging",
+    "Owner: pull request 1 from Dependabot",
+    "Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode",
+    "Firefox, Safari, a real phone, a real session with Remote Control on",
+    "A failing check stopping the publication, and the share preview: not checked",
+    "Allow and ask rules, and MCP files"
+  ],
+  "recommendedNextSteps": [
+    "Show the page to two or three people before adding more options",
+    "Then Loop 004 (ready-made profiles): one click for a mode and its guardrails"
+  ],
+  "reportedAt": "2026-12-22",
+  "submittedBy": "Claude Code (Opus 5.6)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}
