@@ -13,6 +13,14 @@
 
 C-Launcher puts some structure in how you start [Claude Code](https://code.claude.com/docs/en/overview). Pick what Claude may do alone, see what it means, copy the command. Nothing to install, no account, and the page never runs anything.
 
+## Why it exists
+
+Permission prompts interrupt, and one flag turns them all off. It also turns off most safety checks, to remove one annoyance.
+
+Most of the time a smaller step is enough: a mode that asks less, a few rules for what must never happen, a sandbox for shell commands. Finding that step takes time. The same choice can be a flag or a settings key, some modes are ignored in a project's settings file, and a rule can look right and never match.
+
+C-Launcher puts those choices on one page. Each one says what it allows and what it leaves open, links to its official page, and ends in a command you can read before you run it.
+
 ## The short version
 
 | Why you skip permissions            | Launch with this instead               |
@@ -26,6 +34,15 @@ C-Launcher puts some structure in how you start [Claude Code](https://code.claud
 Each one keeps a different guardrail. The [guide](docs/guide.md) says which, and where it stops.
 
 ![C-Launcher: the reason “It asks me too often” is picked, Auto mode is marked caution, and the command with four deny rules is ready to copy](devlog/img/loop-006-desktop.png)
+
+## Who it is for
+
+- **You use the flag today.** Pick your reason at the top of the page and see the smaller step that answers it.
+- **You are new to Claude Code.** Start with a command that asks before it changes anything, and know what it allows.
+- **You use it every day.** Get the exact flag, quoted for your terminal, without opening the docs again.
+- **You set it up for others.** Share a command you can explain, with a source for each choice.
+
+The page builds a command and stops there: you run it yourself, in your terminal.
 
 ## What you get
 

@@ -794,6 +794,19 @@ pre[data-empty] {
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
+/* Why the page exists, and for whom: side by side when there is room */
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0 3rem;
+}
+.why p:first-child,
+.why h3 {
+  margin-top: 0;
+}
+.why li + li {
+  margin-top: 0.5rem;
+}
 #catalog-list {
   border-top: 1px solid var(--line);
 }
@@ -852,6 +865,10 @@ footer {
   }
   .prose {
     margin-top: 2rem;
+  }
+  .why {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 }
 /* There, a short bar with the command stays at the bottom while you choose. Not on a short
@@ -945,6 +962,10 @@ footer {
   }
   nav a {
     font-size: 0.8125rem;
+  }
+  /* One line for the menu on a phone: the footer links to the repository too. */
+  nav .repo {
+    display: none;
   }
   h1 {
     margin: 0.75rem 0 0.5rem;

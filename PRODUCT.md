@@ -4,7 +4,7 @@
 
 ## Problem
 
-Prompts interrupt, so people turn them all off with `--dangerously-skip-permissions`. That trades every safety check for one annoyance, when a smaller step often solves it. How many people do this is not known: it is the owner's observation.
+Prompts interrupt, so people turn them all off with `--dangerously-skip-permissions`. That gives up most safety checks to remove one annoyance, when a smaller step often solves it. How many people do this is not known: it is the owner's observation.
 
 Choosing better is not easy either. The same choice can be a flag or a settings key, and the two do not always behave alike. Two examples from the official docs, read on 2026-12-22:
 
@@ -17,11 +17,12 @@ Today people read the docs, copy commands from others, or use a settings generat
 
 | Who                                | Situation                                           | What they need                              |
 | ---------------------------------- | --------------------------------------------------- | ------------------------------------------- |
+| Someone who launches with the flag | Wants fewer prompts, not zero checks                | The smaller step that answers their reason  |
 | Someone new to Claude Code         | Wants to start without giving away too much         | A safe command and what it allows           |
 | A regular user                     | Repeats the same choices, or forgets the exact flag | The right flag, quoted for their shell      |
 | Someone helping others get started | Has to explain a command they share                 | A source to point to, and the risk in words |
 
-These profiles are assumptions: no user has been interviewed yet.
+These profiles are assumptions: no user has been interviewed yet. The page and the README name the same four, under “Who it is for”.
 
 ## Value proposition
 

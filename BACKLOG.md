@@ -41,6 +41,7 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [x] Three steps, risk in colour, the command as the centre, the reasons at the top.
 - [x] A layout for every screen from 320 px wide, with a short command bar on phones and tablets.
 - [x] Forced colours and reduced motion.
+- [x] Why the page exists and who it is for, on the page and in the README.
 
 ## Ideas, not planned
 

@@ -235,6 +235,19 @@ test('each reason to skip permissions leads to a better mode', async ({ app }) =
   await expect(reasons.locator('[aria-pressed="true"]')).toHaveCount(0);
 });
 
+test('says why it exists and who it is for', async ({ app }) => {
+  const nav = app.getByRole('navigation', { name: 'Page' });
+  await nav.getByRole('link', { name: 'Why', exact: true }).click();
+  const why = app.getByRole('region', { name: 'Why this page exists' });
+  await expect(why.getByRole('heading', { level: 2 })).toBeInViewport();
+  // The flag turns off most checks, not all: deny rules still hold.
+  await expect(why).toContainText('turns off most safety checks');
+  await expect(why.getByRole('list', { name: 'Who it is for' }).getByRole('listitem')).toHaveCount(
+    4,
+  );
+  await expect(why).toContainText('you run it yourself');
+});
+
 test('selects the command when the browser refuses to copy', async ({ app }) => {
   await app.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));

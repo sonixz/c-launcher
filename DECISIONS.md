@@ -23,6 +23,7 @@
 
 - **A new look:** the owner saw a working mockup, with before and after pictures, and answered “Oui, clairement”. Three numbered steps, risk in colour, the command as a dark block, the reasons at the top, a short bar on phones. [ADR 0008](docs/adr/0008-design.md)
 - **Every screen:** “fully responsive, let's go”. The owner added that people do not really launch Claude Code from a phone.
+- **Why and for whom, in words:** “un petit peu plus de texte explicatif de pourquoi ça existe […] puis à qui ça s'adresse”. A section on the page and two in the README say it.
 - **Open point:** the mockup uses colour, and the Loop 001 mission said monochrome. The owner approved what they saw, not a change of words. [VISION.md](VISION.md) still says monochrome and waits for the owner.
 
 ## Proposed

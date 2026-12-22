@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7DWp/EgcecreDTZBrSlXMVfOb1S1TbD1JMOTuES3kCk='; style-src 'sha256-vYhewQ1eCbvcRp94UVMxlzvujAH0RmBm1csyTaT6XAg='; img-src data:; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7DWp/EgcecreDTZBrSlXMVfOb1S1TbD1JMOTuES3kCk='; style-src 'sha256-mUf8SCf2iwY6+pTXY//MOKOpECsjwO0ggf1hX4y2j9s='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -826,6 +826,19 @@ pre[data-empty] {
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
+/* Why the page exists, and for whom: side by side when there is room */
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0 3rem;
+}
+.why p:first-child,
+.why h3 {
+  margin-top: 0;
+}
+.why li + li {
+  margin-top: 0.5rem;
+}
 #catalog-list {
   border-top: 1px solid var(--line);
 }
@@ -884,6 +897,10 @@ footer {
   }
   .prose {
     margin-top: 2rem;
+  }
+  .why {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 }
 /* There, a short bar with the command stays at the bottom while you choose. Not on a short
@@ -977,6 +994,10 @@ footer {
   }
   nav a {
     font-size: 0.8125rem;
+  }
+  /* One line for the menu on a phone: the footer links to the repository too. */
+  nav .repo {
+    display: none;
   }
   h1 {
     margin: 0.75rem 0 0.5rem;
@@ -1139,10 +1160,11 @@ footer {
     <header class="top">
       <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
       <nav aria-label="Page">
+        <a href="#why">Why</a>
         <a href="#scope">Limits</a>
         <a href="#catalog">Catalog</a>
         <a href="https://github.com/sonixz/c-launcher/blob/main/docs/guide.md">Guide</a>
-        <a href="https://github.com/sonixz/c-launcher">GitHub</a>
+        <a class="repo" href="https://github.com/sonixz/c-launcher">GitHub</a>
       </nav>
     </header>
 
@@ -1446,6 +1468,52 @@ footer {
           </details>
         </div>
       </div>
+
+      <section id="why" class="prose" tabindex="-1" aria-labelledby="why-title">
+        <h2 id="why-title">Why this page exists</h2>
+        <div class="why">
+          <div>
+            <p>
+              Permission prompts interrupt, and one flag turns them all off:
+              <code>--dangerously-skip-permissions</code>. It also turns off most safety checks, to
+              remove one annoyance.
+            </p>
+            <p>
+              Most of the time a smaller step is enough: a mode that asks less, a few rules for what
+              must never happen, a sandbox for shell commands. Finding that step takes time. The
+              same choice can be a flag or a settings key, some modes are ignored in a project’s
+              settings file, and a rule can look right and never match.
+            </p>
+            <p>
+              C-Launcher puts those choices on one page. Each one says what it allows and what it
+              leaves open, links to its official page, and ends in a command you can read before you
+              run it.
+            </p>
+          </div>
+          <div>
+            <h3 id="who-title">Who it is for</h3>
+            <ul aria-labelledby="who-title">
+              <li>
+                <strong>You use the flag today.</strong> Pick your reason at the top of the page and
+                see the smaller step that answers it.
+              </li>
+              <li>
+                <strong>You are new to Claude Code.</strong> Start with a command that asks before
+                it changes anything, and know what it allows.
+              </li>
+              <li>
+                <strong>You use it every day.</strong> Get the exact flag, quoted for your terminal,
+                without opening the docs again.
+              </li>
+              <li>
+                <strong>You set it up for others.</strong> Share a command you can explain, with a
+                source for each choice.
+              </li>
+            </ul>
+            <p>The page builds a command and stops there: you run it yourself, in your terminal.</p>
+          </div>
+        </div>
+      </section>
 
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>

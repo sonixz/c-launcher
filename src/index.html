@@ -36,10 +36,11 @@
     <header class="top">
       <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
       <nav aria-label="Page">
+        <a href="#why">Why</a>
         <a href="#scope">Limits</a>
         <a href="#catalog">Catalog</a>
         <a href="https://github.com/sonixz/c-launcher/blob/main/docs/guide.md">Guide</a>
-        <a href="https://github.com/sonixz/c-launcher">GitHub</a>
+        <a class="repo" href="https://github.com/sonixz/c-launcher">GitHub</a>
       </nav>
     </header>
 
@@ -343,6 +344,52 @@
           </details>
         </div>
       </div>
+
+      <section id="why" class="prose" tabindex="-1" aria-labelledby="why-title">
+        <h2 id="why-title">Why this page exists</h2>
+        <div class="why">
+          <div>
+            <p>
+              Permission prompts interrupt, and one flag turns them all off:
+              <code>--dangerously-skip-permissions</code>. It also turns off most safety checks, to
+              remove one annoyance.
+            </p>
+            <p>
+              Most of the time a smaller step is enough: a mode that asks less, a few rules for what
+              must never happen, a sandbox for shell commands. Finding that step takes time. The
+              same choice can be a flag or a settings key, some modes are ignored in a project’s
+              settings file, and a rule can look right and never match.
+            </p>
+            <p>
+              C-Launcher puts those choices on one page. Each one says what it allows and what it
+              leaves open, links to its official page, and ends in a command you can read before you
+              run it.
+            </p>
+          </div>
+          <div>
+            <h3 id="who-title">Who it is for</h3>
+            <ul aria-labelledby="who-title">
+              <li>
+                <strong>You use the flag today.</strong> Pick your reason at the top of the page and
+                see the smaller step that answers it.
+              </li>
+              <li>
+                <strong>You are new to Claude Code.</strong> Start with a command that asks before
+                it changes anything, and know what it allows.
+              </li>
+              <li>
+                <strong>You use it every day.</strong> Get the exact flag, quoted for your terminal,
+                without opening the docs again.
+              </li>
+              <li>
+                <strong>You set it up for others.</strong> Share a command you can explain, with a
+                source for each choice.
+              </li>
+            </ul>
+            <p>The page builds a command and stops there: you run it yourself, in your terminal.</p>
+          </div>
+        </div>
+      </section>
 
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>

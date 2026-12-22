@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
+### Added
+
+- “Why this page exists” and “Who it is for”, on the page and in the README.
+
 ## [0.4.0] - 2026-12-22
 
 ### Changed
