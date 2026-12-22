@@ -1,0 +1,16 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-22
+
+### Added
+
+- One offline HTML file that builds a Claude Code launch command and its matching settings JSON.
+- Permission mode (Manual by default), model, and Remote Control for one session.
+- Three ways to apply them: flags, a settings file, inline JSON. Quoting for bash, zsh and PowerShell.
+- A confirmation before Bypass permissions gives a command.
+- A catalog of 12 options with official sources, limits, risk and version notes, and a version check.
+- Unit tests through real shells, browser and accessibility tests, CI and a secret scan.

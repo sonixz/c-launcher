@@ -1,0 +1,24 @@
+# CLAUDE.md
+
+Way of working: [LOOP.md](LOOP.md). Read it first.
+
+C-Launcher is one static HTML file that builds Claude Code launch commands. No backend, no runtime dependency.
+
+## Commands
+
+- Install: `npm ci`, then `npx playwright install chromium`
+- Run: `npm run dev` (http://127.0.0.1:4173/)
+- Build: `npm run build`, writes `dist/c-launcher.html`, which is committed
+- Lint, types, format: `npm run lint`, `npm run typecheck`, `npm run format`
+- Test: `npm test` (unit), `npm run test:e2e` (browser), `npm run check` (all)
+
+## Conventions
+
+- `src/catalog.ts`, `src/shell.ts` and `src/generate.ts` stay pure: no DOM. Only `src/main.ts` touches the page.
+- Every option needs an official source and a check date. Never write a flag from memory.
+- Every free-text value goes through `argProblem` and `quoteArg` or `quotePath`.
+- Never preselect a risky mode. Never say or imply that settings isolate anything.
+- No request, storage or inline handler: the Content Security Policy blocks them and the tests check it.
+- Build DOM nodes with `el()`, never `innerHTML`.
+- Conventional Commits. Public files hold no secret and no private context.
+- On a Windows disk under WSL (`/mnt/c`), `npm ci` is slow. A clone on the Linux disk is much faster.

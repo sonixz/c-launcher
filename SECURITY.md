@@ -1,0 +1,23 @@
+# Security
+
+## What the page can do
+
+- It runs no command and contacts no server. Its Content Security Policy starts from `default-src 'none'` and allows only its own script and style, by hash. The browser tests fail on any request.
+- It stores nothing: no cookie, no local storage.
+- Links to the official docs open only when you click them.
+
+## What a generated command can do
+
+- **It is as strong as the mode you pick.** Bypass permissions gives no command until you confirm you will use a container or VM. No risky mode is preselected.
+- **It is not isolation.** Neither a permission mode nor a settings file limits what a command can reach. Anthropic's docs say the same of [Bash sandboxing](https://code.claude.com/docs/en/sandboxing), and point to a container or VM.
+- **Typed values are quoted for your shell.** Tests pass hostile values through bash, zsh, dash and PowerShell. Values that cannot be passed safely are refused.
+- **Read the command before you run it.** Don't type secrets in the page: a command ends up in your shell history.
+
+## Limits we know
+
+- PowerShell can pass some characters wrongly to `.cmd` programs, so they are refused there, and inline JSON is not offered.
+- cmd.exe and fish are not supported. Don't paste the commands there.
+
+## Report a problem
+
+Open an issue for anything that is not sensitive. A private reporting channel is not set up yet: it is a repository setting for the owner to turn on (see [BACKLOG.md](BACKLOG.md)).
