@@ -7,11 +7,11 @@ It tests the riskiest assumption: that people prefer a builder to editing by han
 ## Before
 
 - Pick someone who has not seen C-Launcher. They need not know Claude Code.
-- Give them only the file `dist/c-launcher.html`.
+- Give them only the link: https://sonixz.github.io/c-launcher/
 
 ## Say this, then stay silent
 
-> Open this file. Get a command that starts Claude Code and asks you before it changes anything. Tell me when you have copied it.
+> Open this link. Get a command that starts Claude Code and asks you before it changes anything. Tell me when you have copied it.
 
 ## Watch
 

@@ -2,7 +2,7 @@
 
 In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one.
 
-## Carried over from Loop 001
+## Carried over from Loops 001 and 001a
 
 - [ ] Run the [usability test](docs/usability-test.md) with a real person.
 - [ ] Owner: put the copyright holder's name in [LICENSE](LICENSE).
@@ -29,10 +29,10 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Ready-made profiles, and saving your own.
 - [ ] Import a settings file, validate it, and explain what it allows.
 
-## Loop 005 · Catalog updates, tests and GitHub Pages
+## Loop 005 · Catalog updates and tests
 
+- [x] Publish on GitHub Pages: done early, in Loop 001a.
 - [ ] Notice when the official docs or the schema change, and re-check the dates.
-- [ ] Publish the same file on GitHub Pages, once the owner agrees.
 
 ## Ideas, not planned
 

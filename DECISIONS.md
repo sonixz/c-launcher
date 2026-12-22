@@ -1,6 +1,6 @@
 # DECISIONS · C-Launcher
 
-> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-001
+> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-001a
 
 **Confirmed** means the owner said so. **Proposed** means the builder chose it and the owner can still change it.
 
@@ -9,6 +9,11 @@
 - **Product:** a terminal-first launch configuration builder, not an embedded terminal.
 - **Delivery:** a public GitHub repository, GitHub Pages as a target, and a standalone offline HTML file.
 - **Appearance:** simple, effective, compact, terminal-inspired and monochrome.
+
+## Confirmed by the owner (2026-12-22, Loop 001a)
+
+- **GitHub Pages, now:** “active ça. Let's go.” [ADR 0006](docs/adr/0006-github-pages.md)
+- **Message:** question the use of `--dangerously-skip-permissions`; bring structure and guardrails.
 
 ## Proposed
 
@@ -24,4 +29,4 @@
 
 ## Deferred
 
-- **Publishing on GitHub Pages:** a later loop, once the owner has accepted it.
+- **A custom domain:** not asked for.

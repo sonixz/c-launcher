@@ -1,10 +1,12 @@
 # PRODUCT · C-Launcher
 
-> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-001
+> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-001a
 
 ## Problem
 
-The same choice can be a flag or a settings key, and the two do not always behave alike. Two examples from the official docs, read on 2026-12-22:
+Prompts interrupt, so people turn them all off with `--dangerously-skip-permissions`. That trades every safety check for one annoyance, when a smaller step often solves it. How many people do this is not known: it is the owner's observation.
+
+Choosing better is not easy either. The same choice can be a flag or a settings key, and the two do not always behave alike. Two examples from the official docs, read on 2026-12-22:
 
 - Since 2.1.283, a bare `claude` starts in auto mode in a terminal. Someone who expects to be asked has to say so.
 - `auto` and `bypassPermissions` are ignored in a project's settings file, but work as flags.
@@ -23,7 +25,7 @@ These profiles are assumptions: no user has been interviewed yet.
 
 ## Value proposition
 
-The launch command first, the JSON second, with each choice explained next to it and linked to its source.
+A better launch command for each reason to skip permissions, from a link, with the guardrail you keep and a link to the official page.
 
 **Similar tools.** Several generators already build the settings file. Seen on 2026-12-22:
 
@@ -41,14 +43,14 @@ So settings JSON alone is not a difference, and neither is naming a version. Wha
 title: User journey — first safe launch command
 ---
 flowchart LR
-  need["Need: start Claude Code<br/>without allowing too much"] --> choose["Action 1: pick a<br/>permission mode"]
+  need["Need: fewer interruptions,<br/>without giving up every check"] --> choose["Action 1: pick a<br/>permission mode"]
   choose --> read["Action 2: read the command<br/>and its warnings"]
   read --> copy["Action 3: copy or download"]
   copy --> result["Result: a valid command<br/>in the user's own terminal"]
   result --> benefit["Benefit: they know<br/>what Claude may do"]
 ```
 
-_Scope: the main use of version 0.1.0. Last reviewed: 2026-12-22._ It starts with a valid safe command already on screen, so nobody faces an empty form. Picking the mode must feel effortless; model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
+_Scope: the main use of version 0.2.0. Last reviewed: 2026-12-22._ It starts from a public link, with a valid safe command already on screen, so nobody installs anything or faces an empty form. Picking the mode must feel effortless; model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
 
 ## Goals
 
@@ -74,4 +76,4 @@ _Scope: the main use of version 0.1.0. Last reviewed: 2026-12-22._ It starts wit
 | ----------------------------------------------------- | ---------- | --------------------------------------------- |
 | People prefer a builder to editing by hand (riskiest) | assumption | The usability test, then ask if they'd return |
 | An explained command is a reason to pick this tool    | assumption | Show it next to a settings generator          |
-| Opening a downloaded HTML file feels normal           | assumption | Watch the first minute of the test            |
+| People will swap the flag for a mode they understand  | assumption | Show the page to someone who uses the flag    |

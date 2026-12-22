@@ -1,41 +1,47 @@
 # INFRASTRUCTURE · C-Launcher
 
-> How the system is built, delivered and run. Last reviewed: 2026-12-22 · Loop: loop-001
+> How the system is built, delivered and run. Last reviewed: 2026-12-22 · Loop: loop-001a
 
-There is no server and nothing is deployed. The product is a file in the repository.
+One static file on GitHub Pages. There is no server of our own.
 
 ## Environments
 
-| Environment  | Where                | Purpose                | URL                                |
-| ------------ | -------------------- | ---------------------- | ---------------------------------- |
-| File         | The user's computer  | Use                    | The file itself                    |
-| Local server | Developer's computer | Development, tests     | http://127.0.0.1:4173/, local only |
-| CI           | GitHub-hosted runner | Checks                 | None                               |
-| GitHub Pages | Planned, not set up  | Use without a download | None                               |
+| Environment  | Where                | Purpose                | URL                                  |
+| ------------ | -------------------- | ---------------------- | ------------------------------------ |
+| Public page  | GitHub Pages         | Use                    | https://sonixz.github.io/c-launcher/ |
+| File         | The user's computer  | Use offline            | The file itself                      |
+| Local server | Developer's computer | Development, tests     | http://127.0.0.1:4173/, local only   |
+| CI           | GitHub-hosted runner | Checks and publication | None                                 |
 
-## Delivery
+## Deployment
 
 ```mermaid
 ---
-title: Delivery — C-Launcher
+title: Deployment — C-Launcher
 ---
 flowchart LR
   dev["Developer<br/>npm run build + check"] -->|"git push"| repo[("GitHub repository<br/>with dist/c-launcher.html")]
-  repo --> ci["GitHub Actions<br/>npm run check, secret scan"]
-  repo -->|"clone or download"| user(["User opens the file"])
-  repo -.->|"planned, later loop"| pages["GitHub Pages"]
+  repo --> check["CI: npm run check"]
+  repo --> secrets["CI: secret scan"]
+  check -->|"passed"| publish["CI: publish<br/>main only"]
+  secrets -->|"passed"| publish
+  publish --> pages["GitHub Pages"]
+  user(["User"]) -->|"HTTPS"| pages
+  user -.->|"or downloads the file"| repo
 ```
 
-_Scope: from a commit to a user. Last reviewed: 2026-12-22._ CI runs the same `npm run check` as a developer, plus a secret scan. It also rebuilds the page and refuses a committed file that differs. CI does not block a push to `main`: that needs a branch rule, which is a repository setting for the owner. The dotted line does not exist yet.
+_Scope: from a commit to a user. Last reviewed: 2026-12-22._ Every push to `main` runs both checks. The publish job waits for both, so a failing check leaves the previous page online. It publishes the committed file as it is, after CI has confirmed it matches the source. Pull requests are checked, never published. CI does not block a push to `main`: that needs a branch rule, which is a repository setting for the owner.
 
 ## Secrets
 
-None, in the product or in CI. `.env.example` lists the two optional local variables, neither of them secret. CI uses GitHub's own token, read-only.
+None, in the product or in CI. `.env.example` lists the optional local variables, none of them secret. CI uses GitHub's own token: read-only, except in the publish job, which may write to Pages and nothing else.
 
 ## Operations
 
-- **Deploy:** not applicable yet. A later loop will publish the same file.
-- **Roll back:** `git revert` the commit; the previous file comes back with it.
-- **Logs and health:** none for the page, by design. CI results are in the repository's Actions tab.
+- **Deploy:** push to `main`.
+- **Check the public page:** `C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npm run test:e2e` runs the browser tests on it.
+- **Roll back:** `git revert` the commit and push. The previous page is published again.
+- **Take offline:** the owner turns Pages off in the repository settings.
+- **Logs and health:** the Actions tab. The page itself logs nothing, by design.
 - **Backups:** git.
-- **Costs:** none expected; standard GitHub-hosted runners are free for public repositories (from memory, not verified).
+- **Costs:** none expected for a public repository (from memory, not verified).

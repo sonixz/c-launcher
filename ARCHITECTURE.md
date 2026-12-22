@@ -1,6 +1,6 @@
 # ARCHITECTURE · C-Launcher
 
-> How the system is built and why. Last reviewed: 2026-12-22 · Loop: loop-001
+> How the system is built and why. Last reviewed: 2026-12-22 · Loop: loop-001a
 
 ## System context
 
@@ -13,17 +13,19 @@ flowchart LR
   subgraph browser["Their browser"]
     page["c-launcher.html<br/>one file, no network"]
   end
+  host["GitHub Pages<br/>or a file on disk"]
   subgraph own["Outside C-Launcher"]
     terminal["Their terminal<br/>and Claude Code"]
     docs["Official docs<br/>code.claude.com"]
   end
+  host -->|"the same file"| page
   user -->|"chooses"| page
   page -->|"command and JSON:<br/>copy or download"| user
   user -->|"pastes and runs"| terminal
   page -.->|"link, only on click"| docs
 ```
 
-_Scope: everything around the page in version 0.1.0. Last reviewed: 2026-12-22._ The important line is the one that is missing: nothing goes from the page to the terminal. A person carries the command across, after reading it. The trust boundary is the browser: the page needs no secret and has no permission. Hosting is left out because there is none yet.
+_Scope: everything around the page in version 0.2.0. Last reviewed: 2026-12-22._ The important line is the one that is missing: nothing goes from the page to the terminal. A person carries the command across, after reading it. The trust boundary is the browser: the page needs no secret and has no permission. GitHub Pages delivers the file and sees visits, but never the choices: the page sends none.
 
 ## Components and data flow
 
@@ -34,6 +36,7 @@ title: Components — C-Launcher
 flowchart LR
   subgraph pure["Pure, no DOM"]
     catalog["catalog.ts<br/>options and sources"]
+    swaps["swaps.ts<br/>reasons and better modes"]
     shell["shell.ts<br/>quoting and refusals"]
     generate["generate.ts<br/>choices to command, JSON, notes"]
   end
@@ -45,6 +48,7 @@ flowchart LR
   shell --> generate
   catalog --> main
   generate --> main
+  swaps --> main
   main --> build
   template --> build
   build --> dist

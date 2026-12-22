@@ -20,5 +20,7 @@ C-Launcher is one static HTML file that builds Claude Code launch commands. No b
 - Never preselect a risky mode. Never say or imply that settings isolate anything.
 - No request, storage or inline handler: the Content Security Policy blocks them and the tests check it.
 - Build DOM nodes with `el()`, never `innerHTML`.
+- A push to `main` publishes the page once CI passes: https://sonixz.github.io/c-launcher/
+- `docs/guide.md` and `src/swaps.ts` suggest the same commands; a test checks it.
 - Conventional Commits. Public files hold no secret and no private context.
 - On a Windows disk under WSL (`/mnt/c`), `npm ci` is slow. A clone on the Linux disk is much faster.

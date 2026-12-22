@@ -1,18 +1,45 @@
-# C-Launcher
+<p align="center">
+  <a href="https://sonixz.github.io/c-launcher/">
+    <img src="assets/social.png" width="720" alt="The command claude --dangerously-skip-permissions crossed out, then claude --permission-mode auto. Launch Claude Code with guardrails.">
+  </a>
+</p>
 
-Build a [Claude Code](https://code.claude.com/docs/en/overview) launch command in your browser, with the matching settings JSON. One HTML file, no account, no network.
+<h3 align="center">Still starting Claude with <code>--dangerously-skip-permissions</code>?</h3>
 
-![C-Launcher: settings on the left, the command and its JSON on the right](devlog/img/loop-001-desktop.png)
+<p align="center">
+  <strong><a href="https://sonixz.github.io/c-launcher/">Open C-Launcher</a></strong> ·
+  <a href="docs/guide.md">Read the guide</a>
+</p>
 
-## Use it
+C-Launcher puts some structure in how you start [Claude Code](https://code.claude.com/docs/en/overview). Pick what Claude may do alone, see what it means, copy the command. Nothing to install, no account, and the page never runs anything.
 
-1. Get [`dist/c-launcher.html`](dist/c-launcher.html): clone this repository, or use GitHub's “Download raw file” button.
-2. Open the file in your browser. It works from disk and offline.
-3. Pick a permission mode, read the command, copy it into your own terminal.
+## The short version
 
-The page never runs anything. It covers permission mode, model and Remote Control, for bash, zsh and PowerShell, as flags, a settings file or inline JSON.
+| Why you skip permissions            | Launch with this instead               |
+| ----------------------------------- | -------------------------------------- |
+| “It asks me too often.”             | `claude --permission-mode auto`        |
+| “Let it edit. I'll read the diff.”  | `claude --permission-mode acceptEdits` |
+| “I don't know this codebase yet.”   | `claude --permission-mode plan`        |
+| “It runs in CI. Nobody can answer.” | `claude --permission-mode dontAsk`     |
+| “I really want no prompts at all.”  | Bypass, but in a container or a VM     |
 
-**A settings file is not a sandbox.** Permission modes decide when Claude asks, not what a command can reach. See [SECURITY.md](SECURITY.md).
+Each one keeps a different guardrail. The [guide](docs/guide.md) says which, and where it stops.
+
+![C-Launcher: the choices on the left, the command, its warnings and the matching JSON on the right](devlog/img/loop-001a-desktop.png)
+
+## What you get
+
+- **A command that says what it does.** The permission mode is always written: since 2.1.283, a bare `claude` starts in auto mode.
+- **The warning before the copy.** What the mode allows, what it does not stop, and a link to the official page for each mode.
+- **The matching settings JSON**, if you prefer a file.
+- **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.
+- **Your choices stay with you.** The page makes no request and stores nothing. GitHub hosts it and sees visits, like any host.
+
+**Guardrails are not walls.** A permission mode decides when Claude asks, not what a command can reach. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).
+
+It covers permission mode, model and Remote Control today. [What comes next](BACKLOG.md).
+
+**Offline?** The whole thing is one file: [download it](dist/c-launcher.html) (“Download raw file”) and open it in your browser.
 
 ## Work on it
 
@@ -37,8 +64,6 @@ npm run check                     # everything CI runs, except the secret scan
 
 On Linux, if Chromium misses system libraries, run `npx playwright install --with-deps chromium`.
 
-## Read more
-
-[Vision](VISION.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Infrastructure](INFRASTRUCTURE.md) · [Decisions](DECISIONS.md) · [Status](STATUS.md) · [Backlog](BACKLOG.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Vision](VISION.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Infrastructure](INFRASTRUCTURE.md) · [Decisions](DECISIONS.md) · [Status](STATUS.md) · [Backlog](BACKLOG.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Devlog](devlog/)
 
 Independent project, not affiliated with Anthropic. [MIT](LICENSE).
