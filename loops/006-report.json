@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-006",
+  "summary": "C-Launcher 0.4.1 is online with a new look that holds from a 320 px phone to a wide monitor, and a section on why it exists and who it is for. The same choices give the same command and JSON as 0.3.0, checked on 300 series of choices, and a command copied from the public page ran in real Claude Code. Only Chromium was used: Firefox, Safari, a real phone and a real person are still untested.",
+  "delivered": [
+    "Three numbered steps instead of seven equal boxes; sans-serif for text, monospace for code",
+    "Risk in colour with the word always written; Bypass turns red once chosen",
+    "The command as a dark block: one large copy button, a summary of the choices, the terminal and method choices on it, and the piece a choice changed lit for a moment, driven by the generator",
+    "The five reasons to skip permissions at the top of the page, one click each",
+    "A layout for every screen from 320 px wide: two columns on wide screens, a short bar on phones and tablets (116 px on a 390 px phone; 133 to 181 px before), the command in the page on short screens",
+    "Forced colours and reduced motion supported",
+    "Browser tests adapted and extended: 14 per target instead of 10, with a sweep over 12 screen sizes",
+    "A section on why the page exists and who it is for, on the page and in the README, asked by the owner during the loop",
+    "A new share image, ADR 0008, a layout diagram in ARCHITECTURE, updated project documents and a devlog page"
+  ],
+  "changedFiles": [
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS.md",
+    "PRODUCT.md",
+    "README.md",
+    "STATUS.md",
+    "assets/social.html",
+    "assets/social.png",
+    "devlog/img/loop-006-before-after.png",
+    "devlog/img/loop-006-bypass.png",
+    "devlog/img/loop-006-desktop.png",
+    "devlog/img/loop-006-phone-open.png",
+    "devlog/img/loop-006-phone.png",
+    "devlog/img/loop-006-tablet.png",
+    "devlog/img/loop-006-why.png",
+    "devlog/index.html",
+    "devlog/loop-006.html",
+    "dist/c-launcher.html",
+    "docs/adr/0008-design.md",
+    "loops/006-mission.md",
+    "loops/006-report.json",
+    "package-lock.json",
+    "package.json",
+    "src/generate.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/styles.css",
+    "tests/e2e/launcher.spec.ts",
+    "tests/unit/generate.test.ts"
+  ],
+  "decisions": [
+    "Confirmed by the owner: the direction of the mockup, fully responsive with phones included, publication through the existing CI",
+    "Confirmed by the owner during the loop: more text on why the page exists and who it is for. It went out as version 0.4.1, since 0.4.0 was already online",
+    "Proposed (ADR 0008): colour only for risk, system fonts only, the reasons at the top in place of the cards, no light and dark switch",
+    "Assumed: loop number 006, outside the roadmap order; on a phone the page is for reading, choosing and copying",
+    "Open: VISION.md still says monochrome. It was not edited: only the owner changes it",
+    "Trade-off kept: on a laptop the first mode starts at 454 px instead of 188, because the question and the reasons come first. Three modes still show on the first screen at 1280 by 720",
+    "Two warnings from the mission renderer were judged false: the items left out of scope (changes to the commands or JSON, a light and dark switch) do not touch the promise"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check, lint, typecheck, check:dist",
+      "result": "passed",
+      "notes": "Zero warnings; the committed file matches the source"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "35 tests. On the build computer 33 passed with Windows PowerShell 5.1; the 2 skipped there run in CI. The earlier generator tests pass unchanged; one test was added for the command cut at each option"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "28 of 28 in Chromium: 14 from disk with the network off, 14 on a local server. Keyboard only, 12 screen sizes, short screens, forced colours, reduced motion and accessibility included"
+    },
+    {
+      "command": "C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test",
+      "result": "passed",
+      "notes": "14 of 14 on the public page, which is byte for byte the repository's file"
+    },
+    {
+      "command": "Old page against new page, same choices",
+      "result": "passed",
+      "notes": "300 seeded series of choices on the 0.3.0 page and the final one: 300 identical for command, JSON, errors and notes (112 with a command, 188 refused by both)"
+    },
+    {
+      "command": "Screenshot sweep, 15 sizes, light and dark",
+      "result": "passed",
+      "notes": "320x640 to 2560x1440, and 844x390, 640x360, 320x180: no sideways scrolling, nothing sticking out, no target under 24 px, no console error, at rest, with many choices and with the bar open. The bar takes 11 to 19% of the screen"
+    },
+    {
+      "command": "Screenshots looked at one by one",
+      "result": "passed",
+      "notes": "Contact sheets for phones, tablets, short screens and desktops, in both themes; defects found this way were fixed before the final sweep"
+    },
+    {
+      "command": "First screen at 1280x720 and 390x844",
+      "result": "passed",
+      "notes": "Headline, three modes and Copy visible without scrolling at both sizes. At 320x640 the first mode is partly under the bar"
+    },
+    {
+      "command": "200% zoom, by equivalent screen",
+      "result": "passed",
+      "notes": "640x360 stands for a 1280x720 screen at 200%: one column, nothing cut. Not tried with a real browser zoom"
+    },
+    {
+      "command": "Contrast of risk labels",
+      "result": "passed",
+      "notes": "Measured in the page: 5.85 to 7.12 to 1 in light and dark, above the 4.5 that AA asks. axe finds no contrast problem"
+    },
+    {
+      "command": "axe accessibility scans",
+      "result": "passed",
+      "notes": "Light and dark, every conditional field open, at 1280, 768 and 360 px, with the bar folded and open: no violation"
+    },
+    {
+      "command": "Forced colours and reduced motion, emulated",
+      "result": "passed",
+      "notes": "Chosen rows, segments and chips keep an outline; no animation runs. Screenshots looked at"
+    },
+    {
+      "command": "No request, same Content Security Policy",
+      "result": "passed",
+      "notes": "Same directives as 0.3.0, only the hashes differ. Opening the public page makes one request, the page itself. File size: 87.2 KiB, 66.2 before"
+    },
+    {
+      "command": "Real use: command copied from the public page, run as is",
+      "result": "passed",
+      "notes": "In Chromium: one click on a reason, one deny rule, Copy. The clipboard text was run in Claude Code 2.1.356: rm was refused by the rule and the file was still there. That run used the 0.4.0 page; the same clicks on the 0.4.1 page put the same text in the clipboard"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Runs 51145878138 (0.4.0) and 51148215792 (0.4.1): check, secrets and publish"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "The 4 diagrams in PRODUCT and ARCHITECTURE rendered with Mermaid; the 2 changed ones pass lint_diagrams"
+    },
+    {
+      "command": "Documentation links",
+      "result": "passed",
+      "notes": "Every local link in the Markdown files points to a file that exists"
+    },
+    {
+      "command": "gitleaks 8.30.1",
+      "result": "passed",
+      "notes": "No leak found"
+    },
+    {
+      "command": "Firefox and Safari",
+      "result": "not_run",
+      "notes": "Only Chromium is installed here"
+    },
+    {
+      "command": "A real phone and tablet",
+      "result": "not_run",
+      "notes": "Sizes and touch were simulated. The bar with a real on-screen keyboard was not seen"
+    },
+    {
+      "command": "Windows high-contrast mode, for real",
+      "result": "not_run",
+      "notes": "Forced colours were emulated in Chromium"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. Script in docs/usability-test.md"
+    },
+    {
+      "command": "Share preview on a real network",
+      "result": "not_run",
+      "notes": "The image is online; no network was asked to render it"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Usability test with a real person, starting from the public link",
+    "Owner: acceptance of loops 001a, 003 and 006",
+    "Owner: say whether monochrome in VISION.md becomes colour only for risk",
+    "Owner: confirm or change the proposed decisions, ADR 0007 and ADR 0008 included",
+    "Owner: copyright holder's name in LICENSE",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging",
+    "Owner: pull request 1 from Dependabot",
+    "Firefox, Safari, a real phone and tablet with the on-screen keyboard, Windows high-contrast mode",
+    "Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on",
+    "A failing check stopping the publication, and the share preview: not checked",
+    "The catalog was checked against Claude Code 2.1.355; 2.1.356 is installed now",
+    "Allow and ask rules, and MCP files"
+  ],
+  "recommendedNextSteps": [
+    "Show the page to two or three people, one of them on a phone, before adding more options",
+    "Then Loop 004 (ready-made profiles): one click for a mode and its guardrails"
+  ],
+  "reportedAt": "2026-12-22",
+  "submittedBy": "Claude Code (Fable 5.2)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}

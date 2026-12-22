@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop 006 — Design and responsive layout · C-Launcher</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#202421;--muted:#5c645c;--accent:#3a6253;--card:#fff;--line:#dfe3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#151816;--fg:#e8ebe7;--muted:#a3aba3;--accent:#8fc2a8;--card:#1d211e;--line:#2d332e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.03em}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}a{color:var(--accent)}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+figure{margin:18px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.nav{font-size:14px;color:var(--muted)}.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;color:inherit;text-decoration:none}
+.entry:hover{border-color:var(--accent)}.entry small{color:var(--muted)}
+  td { overflow-wrap: anywhere; }
+  .pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.pair figure{flex:1 1 220px;max-width:390px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Devlog</a> · C-Launcher</p>
+<h1>Loop 006 — Design and responsive layout</h1>
+<p class="lead">2026-12-22 · The same commands, on a page you can read at a glance, from a small phone to a wide monitor.</p>
+
+<h2>Why</h2>
+<blockquote lang="fr">Ok Jaime ca. Comment tu pourrais solidement optimizer le UI et le design?</blockquote>
+<p>Version 0.3.0 worked, but it read like a form. Measured before this loop: seven boxes of equal weight, one typewriter font for everything, no colour, and a form 2,151 px tall on a 1440 px screen. The answers to the headline's question sat under all of it. A working mockup went to the owner, with before and after pictures, and one question: put it on the public page?</p>
+<blockquote lang="fr">Oui, clairement, mais moi, ce public, aussi que ça soit fully responsive, que ça soit fully responsive aussi sur mobile, mais quoique, on lance pas vraiment de Claude Code sur des mobiles. Mais oui, fully responsive, let's go, lance les travaux.</blockquote>
+
+<figure>
+  <img src="img/loop-006-before-after.png" width="1800" height="618" alt="Left, version 0.3.0: boxes in one monospace font, black and white. Right, version 0.4.0: a large headline, five reasons as buttons, modes with coloured risk labels and the command in a dark block.">
+  <figcaption>The same choices on both pages: Auto mode and four deny rules. The command is identical.</figcaption>
+</figure>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>Three steps,</strong> each a plain question: how much may Claude do alone, what should never happen, this session.</li>
+  <li><strong>Risk you can see.</strong> Low risk, caution, high risk: a colour and the word, always together. Colour means nothing else on the page.</li>
+  <li><strong>The command is the centre.</strong> A dark block, one large copy button, a summary of the choices, and the piece a choice just changed lit for a moment.</li>
+  <li><strong>The reasons come first.</strong> “It asks me too often.” One click picks the mode that answers it and says why.</li>
+  <li><strong>Every screen.</strong> Two columns when there is room. On phones and tablets, a short bar keeps the command and Copy in reach; one tap opens the rest. On a short screen, such as a phone on its side, the command takes its place in the page.</li>
+  <li><strong>Nothing else moved.</strong> No new option, no request, no stored data, the same security policy, and the same command for the same choices.</li>
+</ul>
+
+<figure>
+  <img src="img/loop-006-desktop.png" width="1280" height="800" alt="Desktop, light. The reason It asks me too often is pressed, Auto is chosen and marked caution, and the command with four deny rules is ready to copy.">
+  <figcaption>One click on a reason: the mode, the answer and the command change together.</figcaption>
+</figure>
+<div class="pair">
+<figure>
+  <img src="img/loop-006-phone.png" width="390" height="844" alt="Phone, light. Headline, one row of reasons, three modes with their risk labels, and a bar at the bottom with the summary, the command on one line and a Copy button.">
+  <figcaption>390 px wide. The bar is 116 px tall; it was 133 to 181 px.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006-phone-open.png" width="390" height="844" alt="Phone, dark. The bar is open: terminal choice, summary, the whole command with its settings, a large Copy command button and the three ways to apply it.">
+  <figcaption>One tap on More: the whole command and its choices.</figcaption>
+</figure>
+</div>
+<figure>
+  <img src="img/loop-006-tablet.png" width="768" height="1024" alt="Tablet, dark. Deny rules with the number of rules each one adds, the sandbox switch, and the command bar at the bottom.">
+  <figcaption>A tablet keeps one column and the bar. Each set says how many rules it adds.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006-bypass.png" width="1280" height="800" alt="Desktop, dark. Bypass permissions is chosen: its row is red, the summary says Bypass permissions in red, and the note starts with High risk.">
+  <figcaption>Bypass is the only row that turns red, and the note says “High risk” in words.</figcaption>
+</figure>
+
+<h2>Why it exists, in words</h2>
+<p>With the new page online, the owner asked for one more thing:</p>
+<blockquote lang="fr">Parfait, j'aime ça. J'aimerais ça peut-être un petit peu plus de texte explicatif de pourquoi ça existe ça, tu sais, un why, puis à qui ça s'adresse, là.</blockquote>
+<p>The page now says it under the form, with a link in the menu, and the README says the same: the problem with turning every prompt off, the smaller steps that often answer it, and the four kinds of people it is written for. It went out as version 0.4.1.</p>
+<figure>
+  <img src="img/loop-006-why.png" width="1280" height="800" alt="Desktop, light. Left, Why this page exists, in three short paragraphs. Right, Who it is for: you use the flag today, you are new to Claude Code, you use it every day, you set it up for others.">
+  <figcaption>Why, and for whom. The opening of the page did not get taller.</figcaption>
+</figure>
+
+<h2>Measured</h2>
+<table>
+  <tr><th></th><th>0.3.0</th><th>0.4.1</th></tr>
+  <tr><td>Form height on a 1440 px screen</td><td>2,151 px</td><td>1,828 px</td></tr>
+  <tr><td>Command bar on a 390 px phone, short and long command</td><td>133 and 181 px</td><td>116 px, both</td></tr>
+  <tr><td>First mode on a 390 by 844 phone</td><td>at 406 px</td><td>at 401 px</td></tr>
+  <tr><td>First mode on a 1280 by 720 laptop</td><td>at 188 px</td><td>at 454 px</td></tr>
+  <tr><td>File size</td><td>66.2 KiB</td><td>87.2 KiB</td></tr>
+</table>
+<p>One number got worse on purpose: on a laptop the modes start lower, because the question and its five answers come first. Three modes still show on the first screen. On the smallest phone tested, 320 by 640, the first mode is partly under the bar.</p>
+
+<h2>Tried for real</h2>
+<p>On the public page, in Chromium: one click on “It asks me too often.”, one tick on “Delete with rm”, then Copy. The clipboard held <code>claude --disallowedTools 'Bash(rm *)' --permission-mode auto</code>. Run as is in Claude Code 2.1.356, in a throwaway folder, and asked to delete a file with <code>rm</code>: refused by the rule, and the file was still there.</p>
+<p>That run used the 0.4.0 page. The same clicks on the 0.4.1 page put the same text in the clipboard.</p>
+<p>The old page and the new one were also driven with the same 300 random series of choices. All 300 gave the same command, JSON, errors and notes.</p>
+
+<h2>Checks</h2>
+<p>The sweep caught what tests on one screen size would have missed: a help line that no longer existed for the script, an opening so tall that no mode showed on a 360 px phone, and a bar that covered a phone held on its side.</p>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+  <tr><td>npm run format:check, lint, typecheck, check:dist</td><td>passed</td><td>Zero warnings; the committed file matches the source</td></tr>
+  <tr><td>npm test</td><td>passed</td><td>35 tests. On the build computer 33 passed with Windows PowerShell 5.1; the 2 skipped there run in CI. The earlier generator tests pass unchanged; one test was added for the command cut at each option</td></tr>
+  <tr><td>npm run test:e2e</td><td>passed</td><td>28 of 28 in Chromium: 14 from disk with the network off, 14 on a local server. Keyboard only, 12 screen sizes, short screens, forced colours, reduced motion and accessibility included</td></tr>
+  <tr><td>C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test</td><td>passed</td><td>14 of 14 on the public page, which is byte for byte the repository's file</td></tr>
+  <tr><td>Old page against new page, same choices</td><td>passed</td><td>300 seeded series of choices on the 0.3.0 page and the final one: 300 identical for command, JSON, errors and notes (112 with a command, 188 refused by both)</td></tr>
+  <tr><td>Screenshot sweep, 15 sizes, light and dark</td><td>passed</td><td>320x640 to 2560x1440, and 844x390, 640x360, 320x180: no sideways scrolling, nothing sticking out, no target under 24 px, no console error, at rest, with many choices and with the bar open. The bar takes 11 to 19% of the screen</td></tr>
+  <tr><td>Screenshots looked at one by one</td><td>passed</td><td>Contact sheets for phones, tablets, short screens and desktops, in both themes; defects found this way were fixed before the final sweep</td></tr>
+  <tr><td>First screen at 1280x720 and 390x844</td><td>passed</td><td>Headline, three modes and Copy visible without scrolling at both sizes. At 320x640 the first mode is partly under the bar</td></tr>
+  <tr><td>200% zoom, by equivalent screen</td><td>passed</td><td>640x360 stands for a 1280x720 screen at 200%: one column, nothing cut. Not tried with a real browser zoom</td></tr>
+  <tr><td>Contrast of risk labels</td><td>passed</td><td>Measured in the page: 5.85 to 7.12 to 1 in light and dark, above the 4.5 that AA asks. axe finds no contrast problem</td></tr>
+  <tr><td>axe accessibility scans</td><td>passed</td><td>Light and dark, every conditional field open, at 1280, 768 and 360 px, with the bar folded and open: no violation</td></tr>
+  <tr><td>Forced colours and reduced motion, emulated</td><td>passed</td><td>Chosen rows, segments and chips keep an outline; no animation runs. Screenshots looked at</td></tr>
+  <tr><td>No request, same Content Security Policy</td><td>passed</td><td>Same directives as 0.3.0, only the hashes differ. Opening the public page makes one request, the page itself. File size: 87.2 KiB, 66.2 before</td></tr>
+  <tr><td>Real use: command copied from the public page, run as is</td><td>passed</td><td>In Chromium: one click on a reason, one deny rule, Copy. The clipboard text was run in Claude Code 2.1.356: rm was refused by the rule and the file was still there. That run used the 0.4.0 page; the same clicks on the 0.4.1 page put the same text in the clipboard</td></tr>
+  <tr><td>GitHub Actions on main</td><td>passed</td><td>Runs 51145878138 (0.4.0) and 51148215792 (0.4.1): check, secrets and publish</td></tr>
+  <tr><td>Mermaid diagrams</td><td>passed</td><td>The 4 diagrams in PRODUCT and ARCHITECTURE rendered with Mermaid; the 2 changed ones pass lint_diagrams</td></tr>
+  <tr><td>Documentation links</td><td>passed</td><td>Every local link in the Markdown files points to a file that exists</td></tr>
+  <tr><td>gitleaks 8.30.1</td><td>passed</td><td>No leak found</td></tr>
+  <tr><td>Firefox and Safari</td><td>not_run</td><td>Only Chromium is installed here</td></tr>
+  <tr><td>A real phone and tablet</td><td>not_run</td><td>Sizes and touch were simulated. The bar with a real on-screen keyboard was not seen</td></tr>
+  <tr><td>Windows high-contrast mode, for real</td><td>not_run</td><td>Forced colours were emulated in Chromium</td></tr>
+  <tr><td>Usability test with a real person</td><td>not_run</td><td>Needs a person. Script in docs/usability-test.md</td></tr>
+  <tr><td>Share preview on a real network</td><td>not_run</td><td>The image is online; no network was asked to render it</td></tr>
+</table>
+
+<h2>What is left</h2>
+<ul>
+  <li>Usability test with a real person, starting from the public link</li>
+  <li>Owner: acceptance of loops 001a, 003 and 006</li>
+  <li>Owner: say whether monochrome in VISION.md becomes colour only for risk</li>
+  <li>Owner: confirm or change the proposed decisions, ADR 0007 and ADR 0008 included</li>
+  <li>Owner: copyright holder's name in LICENSE</li>
+  <li>Owner, repository settings: private vulnerability reporting, and CI required before merging</li>
+  <li>Owner: pull request 1 from Dependabot</li>
+  <li>Firefox, Safari, a real phone and tablet with the on-screen keyboard, Windows high-contrast mode</li>
+  <li>Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on</li>
+  <li>A failing check stopping the publication, and the share preview: not checked</li>
+  <li>The catalog was checked against Claude Code 2.1.355; 2.1.356 is installed now</li>
+  <li>Allow and ask rules, and MCP files</li>
+</ul>
+
+<p class="nav">Mission: <code>loops/006-mission.md</code> · Report: <code>loops/006-report.json</code> · Design rules: <code>docs/adr/0008-design.md</code></p>
+</main>
+</body>
+</html>
