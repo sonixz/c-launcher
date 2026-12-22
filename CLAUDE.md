@@ -14,9 +14,10 @@ C-Launcher is one static HTML file that builds Claude Code launch commands. No b
 
 ## Conventions
 
-- `src/catalog.ts`, `src/shell.ts` and `src/generate.ts` stay pure: no DOM. Only `src/main.ts` touches the page.
+- `src/catalog.ts`, `src/rules.ts`, `src/shell.ts` and `src/generate.ts` stay pure: no DOM. Only `src/main.ts` touches the page.
 - Every option needs an official source and a check date. Never write a flag from memory.
 - Every free-text value goes through `argProblem` and `quoteArg` or `quotePath`.
+- A deny rule or setting that Claude Code would ignore is refused, with what to write. Every guardrail says what it leaves open.
 - Never preselect a risky mode. Never say or imply that settings isolate anything.
 - No request, storage or inline handler: the Content Security Policy blocks them and the tests check it.
 - Build DOM nodes with `el()`, never `innerHTML`.

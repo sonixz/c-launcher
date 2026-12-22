@@ -9,7 +9,7 @@
 ## What a generated command can do
 
 - **It is as strong as the mode you pick.** Bypass permissions gives no command until you confirm you will use a container or VM. No risky mode is preselected.
-- **It is not isolation.** Neither a permission mode nor a settings file limits what a command can reach. Anthropic's docs say the same of [Bash sandboxing](https://code.claude.com/docs/en/sandboxing), and point to a container or VM.
+- **It is not isolation.** A permission mode decides when Claude asks. A deny rule matches what Claude writes, not every way to do the same thing. [Bash sandboxing](https://code.claude.com/docs/en/sandboxing) limits shell commands only, and Anthropic's docs say it is not a security boundary. They point to a container or VM.
 - **Typed values are quoted for your shell.** Tests pass hostile values through bash, zsh, dash and PowerShell. Values that cannot be passed safely are refused.
 - **Read the command before you run it.** Don't type secrets in the page: a command ends up in your shell history.
 

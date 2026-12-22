@@ -25,19 +25,21 @@ C-Launcher puts some structure in how you start [Claude Code](https://code.claud
 
 Each one keeps a different guardrail. The [guide](docs/guide.md) says which, and where it stops.
 
-![C-Launcher: the choices on the left, the command, its warnings and the matching JSON on the right](devlog/img/loop-001a-desktop.png)
+![C-Launcher: two deny rules checked on the left; the command, its warnings and the matching JSON on the right](devlog/img/loop-003-rules.png)
 
 ## What you get
 
 - **A command that says what it does.** The permission mode is always written: since 2.1.283, a bare `claude` starts in auto mode.
 - **The warning before the copy.** What the mode allows, what it does not stop, and a link to the official page for each mode.
+- **Deny rules in one click:** keep Claude away from `.env` files and credentials, or from `git push`, `rm` and the web. Write your own too: a rule Claude Code would ignore is refused, with the right one to write.
+- **The Bash sandbox**, with strict choices already made. If it cannot run, Claude Code refuses to start instead of going without.
 - **The matching settings JSON**, if you prefer a file.
 - **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.
 - **Your choices stay with you.** The page makes no request and stores nothing. GitHub hosts it and sees visits, like any host.
 
-**Guardrails are not walls.** A permission mode decides when Claude asks, not what a command can reach. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).
+**Guardrails are not walls.** A mode decides when Claude asks. A deny rule stops the command as Claude writes it, not every way around. The sandbox covers shell commands only. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).
 
-It covers permission mode, model and Remote Control today. [What comes next](BACKLOG.md).
+It covers permission mode, deny rules, the Bash sandbox, model and Remote Control today. [What comes next](BACKLOG.md).
 
 **Offline?** The whole thing is one file: [download it](dist/c-launcher.html) (“Download raw file”) and open it in your browser.
 

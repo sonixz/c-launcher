@@ -1,6 +1,6 @@
 # PRODUCT · C-Launcher
 
-> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-001a
+> The problem, the users and how the product serves them. [VISION.md](VISION.md) says why it exists. Last reviewed: 2026-12-22 · Loop: loop-003
 
 ## Problem
 
@@ -25,7 +25,7 @@ These profiles are assumptions: no user has been interviewed yet.
 
 ## Value proposition
 
-A better launch command for each reason to skip permissions, from a link, with the guardrail you keep and a link to the official page.
+A better launch command for each reason to skip permissions, from a link, with the guardrail you keep, stronger ones a click away, and a link to the official page.
 
 **Similar tools.** Several generators already build the settings file. Seen on 2026-12-22:
 
@@ -44,13 +44,14 @@ title: User journey — first safe launch command
 ---
 flowchart LR
   need["Need: fewer interruptions,<br/>without giving up every check"] --> choose["Action 1: pick a<br/>permission mode"]
-  choose --> read["Action 2: read the command<br/>and its warnings"]
-  read --> copy["Action 3: copy or download"]
+  choose --> guard["Action 2, optional: add deny rules<br/>or the sandbox"]
+  guard --> read["Action 3: read the command<br/>and its warnings"]
+  read --> copy["Action 4: copy or download"]
   copy --> result["Result: a valid command<br/>in the user's own terminal"]
   result --> benefit["Benefit: they know<br/>what Claude may do"]
 ```
 
-_Scope: the main use of version 0.2.0. Last reviewed: 2026-12-22._ It starts from a public link, with a valid safe command already on screen, so nobody installs anything or faces an empty form. Picking the mode must feel effortless; model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
+_Scope: the main use of version 0.3.0. Last reviewed: 2026-12-22._ It starts from a public link, with a valid safe command already on screen, so nobody installs anything or faces an empty form. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
 
 ## Goals
 
@@ -68,6 +69,7 @@ _Scope: the main use of version 0.2.0. Last reviewed: 2026-12-22._ It starts fro
 ## Principles
 
 - Always show a valid command, or say what to fix. Never a half-valid one.
+- Refuse a rule that would do nothing, and say what to write. A false guardrail is worse than none.
 - Announce what is missing in words, not with inert buttons.
 
 ## Assumptions and risks

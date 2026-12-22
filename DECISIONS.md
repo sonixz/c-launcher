@@ -1,6 +1,6 @@
 # DECISIONS · C-Launcher
 
-> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-001a
+> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-003
 
 **Confirmed** means the owner said so. **Proposed** means the builder chose it and the owner can still change it.
 
@@ -15,6 +15,10 @@
 - **GitHub Pages, now:** “active ça. Let's go.” [ADR 0006](docs/adr/0006-github-pages.md)
 - **Message:** question the use of `--dangerously-skip-permissions`; bring structure and guardrails.
 
+## Confirmed by the owner (2026-12-22, Loop 003)
+
+- **Deny rules and the sandbox, before more flags:** “go pour la loop 003, les règles deny pis le sandbox”.
+
 ## Proposed
 
 | Choice                                                             | Detail                                           |
@@ -24,9 +28,11 @@
 | The mode is always written; Manual by default; Bypass is confirmed | [ADR 0003](docs/adr/0003-explicit-safe-mode.md)  |
 | Remote Control stays a flag                                        | [ADR 0004](docs/adr/0004-remote-control-flag.md) |
 | POSIX shells and PowerShell, with refusals in PowerShell           | [ADR 0005](docs/adr/0005-shell-support.md)       |
+| Nothing preselected; a required, strict sandbox once it is on      | [ADR 0007](docs/adr/0007-guardrails.md)          |
 | MIT license                                                        | Assumed in the mission; holder's name missing    |
 | English for the interface and the repository                       | Assumed in the mission                           |
 
 ## Deferred
 
 - **A custom domain:** not asked for.
+- **Allow and ask rules, and MCP servers:** planned with Loop 003, left out of the owner's go.

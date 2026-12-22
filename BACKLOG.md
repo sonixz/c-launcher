@@ -2,7 +2,7 @@
 
 In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one.
 
-## Carried over from Loops 001 and 001a
+## Carried over from earlier loops
 
 - [ ] Run the [usability test](docs/usability-test.md) with a real person.
 - [ ] Owner: put the copyright holder's name in [LICENSE](LICENSE).
@@ -18,11 +18,12 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Print mode (`-p`) and which options only work with it.
 - [ ] Which options conflict, and a minimum version wherever a source gives one.
 
-## Loop 003 · Permissions, sandbox and MCP
+## Loop 003 · Deny rules and sandbox
 
-- [ ] Allow, ask and deny rules, with the official syntax.
-- [ ] Sandbox settings, with their limits stated.
-- [ ] MCP configuration files, without ever asking for a secret.
+- [x] Deny rules, with the official syntax and its traps.
+- [x] Sandbox settings, with their limits stated.
+- [ ] Moved out by the owner's go, no loop yet: allow and ask rules; MCP configuration files, without ever asking for a secret.
+- [ ] Try the sandbox on macOS.
 
 ## Loop 004 · Profiles, import, export and validation
 
@@ -36,5 +37,6 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 
 ## Ideas, not planned
 
+- Sandbox: hide more credentials, add write folders, exclude a command.
 - fish and cmd.exe.
 - Turning Remote Control off for one session.
