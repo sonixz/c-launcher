@@ -213,6 +213,10 @@ function buildNotes(config: LaunchConfig): Note[] {
   if (mode !== undefined && mode.risk.level !== 'low') {
     notes.push({ level: mode.risk.level, text: `${mode.label}: ${mode.risk.why}` });
   }
+  // Low risk is not “no surprise”: Plan and Don't ask each have one to know about.
+  if (mode?.risk.level === 'low' && config.mode !== 'default') {
+    notes.push({ level: 'info', text: `${mode.label}: ${mode.constraints[0]}` });
+  }
   if (config.mode === 'default') {
     notes.push({
       level: 'info',

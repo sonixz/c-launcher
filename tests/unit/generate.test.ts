@@ -141,3 +141,8 @@ test('an old version is told what it lacks, without blocking the command', () =>
   assert.match(text({ version: 'abc' }), /not recognized/);
   assert.ok(output({ model: 'fable', version: '2.1.99' }));
 });
+
+test('every mode comes with something to know before running it', () => {
+  for (const { value: mode } of PERMISSION_MODES) assert.ok(run({ mode }).notes.length > 0, mode);
+  assert.match(run({ mode: 'plan' }).notes[0]?.text ?? '', /Not strictly read-only/);
+});

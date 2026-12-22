@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tuL6LOHd/yS/iMy+/p5i0zihI8Tnww+4hVz8JTJN8B0='; style-src 'sha256-8I27xXPSdz4Rd0BII7cWEBZMSMYqVd5kDm4JSd5D42Q='; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IVza7LjdcCw1G7cJQYVw6lxts2cTpsByjaQ+FEekv7o='; style-src 'sha256-8I27xXPSdz4Rd0BII7cWEBZMSMYqVd5kDm4JSd5D42Q='; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -1013,6 +1013,9 @@ footer {
     const mode2 = PERMISSION_MODES.find((entry) => entry.value === config.mode);
     if (mode2 !== void 0 && mode2.risk.level !== "low") {
       notes.push({ level: mode2.risk.level, text: `${mode2.label}: ${mode2.risk.why}` });
+    }
+    if (mode2?.risk.level === "low" && config.mode !== "default") {
+      notes.push({ level: "info", text: `${mode2.label}: ${mode2.constraints[0]}` });
     }
     if (config.mode === "default") {
       notes.push({
