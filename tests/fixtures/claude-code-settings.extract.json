@@ -1,0 +1,32 @@
+{
+  "$comment": "Extract of https://json.schemastore.org/claude-code-settings.json, read 2026-12-22: only the keys C-Launcher writes. Unlike the original, other top-level keys are refused, so a stray key fails the test.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "defaultMode": {
+          "type": "string",
+          "enum": [
+            "acceptEdits",
+            "bypassPermissions",
+            "default",
+            "delegate",
+            "dontAsk",
+            "plan",
+            "auto",
+            "manual"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
