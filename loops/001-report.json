@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-001",
+  "summary": "C-Launcher 0.1.0 is one offline HTML file that builds a Claude Code launch command and its matching settings JSON, with Manual mode by default and a source for every option. Local checks pass and seven generated commands were honored by the real CLI. No user has tried it yet, and nothing is deployed.",
+  "delivered": [
+    "dist/c-launcher.html: permission mode, model and Remote Control, as flags, a settings file or inline JSON, for bash, zsh and PowerShell",
+    "Safe defaults: the mode is always written, Manual is preselected, Bypass permissions gives no command until confirmed",
+    "Typed catalog of 12 options with official sources, check date, risk, limits and version notes, plus a version check",
+    "Unit tests through real shells, browser and accessibility tests on the file from disk and served, CI with a secret scan",
+    "Project documents with rendered diagrams, five decision records, security notes, a usability test script and a backlog for loops 002 to 005"
+  ],
+  "changedFiles": [
+    ".editorconfig",
+    ".env.example",
+    ".gitattributes",
+    ".github/dependabot.yml",
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    ".prettierignore",
+    ".prettierrc.json",
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "DECISIONS.md",
+    "INFRASTRUCTURE.md",
+    "LICENSE",
+    "LOOP.md",
+    "PRODUCT.md",
+    "README.md",
+    "SECURITY.md",
+    "STATUS.md",
+    "VISION.md",
+    "devlog/img/loop-001-bypass.png",
+    "devlog/img/loop-001-desktop.png",
+    "devlog/img/loop-001-phone.png",
+    "devlog/index.html",
+    "devlog/loop-001.html",
+    "dist/c-launcher.html",
+    "docs/adr/0001-stack.md",
+    "docs/adr/0002-single-file.md",
+    "docs/adr/0003-explicit-safe-mode.md",
+    "docs/adr/0004-remote-control-flag.md",
+    "docs/adr/0005-shell-support.md",
+    "docs/usability-test.md",
+    "eslint.config.mjs",
+    "loops/001-mission.md",
+    "loops/001-report.json",
+    "package-lock.json",
+    "package.json",
+    "playwright.config.ts",
+    "scripts/build.mjs",
+    "scripts/serve.mjs",
+    "scripts/test-unit.mjs",
+    "src/catalog.ts",
+    "src/generate.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/shell.ts",
+    "src/styles.css",
+    "tests/e2e/launcher.spec.ts",
+    "tests/fixtures/claude-code-settings.extract.json",
+    "tests/unit/catalog.test.ts",
+    "tests/unit/generate.test.ts",
+    "tests/unit/shell.test.ts",
+    "tsconfig.json"
+  ],
+  "decisions": [
+    "Confirmed by the owner in the mission: product, delivery and appearance",
+    "Proposed: TypeScript without a framework, esbuild, Node's test runner (ADR 0001)",
+    "Proposed: one committed file locked by a Content Security Policy (ADR 0002)",
+    "Proposed: the mode is always written, because a bare claude starts in auto since 2.1.283 (ADR 0003)",
+    "Proposed: Remote Control stays a flag and is not in the JSON (ADR 0004)",
+    "Proposed: some values and inline JSON are refused in PowerShell (ADR 0005)",
+    "Deviation: the repository already existed, so gh repo create was not run",
+    "Deviation: Tecyfy, named in the mission, was not found by our search, and InventiveHQ's site refused our automated visit; PRODUCT.md says so"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check",
+      "result": "passed",
+      "notes": "Prettier"
+    },
+    {
+      "command": "npm run lint",
+      "result": "passed",
+      "notes": "ESLint strict, zero warnings"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "passed",
+      "notes": "TypeScript strict"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "23 tests. On the build computer 21 passed with Windows PowerShell 5.1, bash and dash; 2 skipped there: zsh, and PowerShell passing values to a program. See CI for those two"
+    },
+    {
+      "command": "npm run check:dist",
+      "result": "passed",
+      "notes": "The committed file matches the source"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "16 of 16 in Chromium: 8 tests on the file from disk with the network off, the same 8 served. Every field, copy and paste, downloads, errors, keyboard only, 360 px phone width, axe in light and dark"
+    },
+    {
+      "command": "README steps in a fresh clone",
+      "result": "passed",
+      "notes": "npm ci, build and check, in 27 s"
+    },
+    {
+      "command": "Generated commands run with Claude Code 2.1.355",
+      "result": "passed",
+      "notes": "7 commands over the three methods. The session reported the expected mode and model each time. Only the startup message was read, not the answer"
+    },
+    {
+      "command": "Remote Control command with Claude Code 2.1.355",
+      "result": "passed",
+      "notes": "Parsing only, with --version added. No remote session was opened"
+    },
+    {
+      "command": "Open dist/c-launcher.html in Microsoft Edge on Windows",
+      "result": "passed",
+      "notes": "Headless, from disk: the default command appears. No clicking there"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "4 diagrams linted by loop0 and rendered with Mermaid"
+    },
+    {
+      "command": "gitleaks 8.30.1 on files and history",
+      "result": "passed",
+      "notes": "No leak found"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Run 51107723731: all 23 unit tests, with zsh and PowerShell 7, 16 browser tests, and the secret scan"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. Script in docs/usability-test.md"
+    },
+    {
+      "command": "Firefox, Safari and a real phone",
+      "result": "not_run",
+      "notes": "Only Chromium and Edge were used; the phone was a window size"
+    },
+    {
+      "command": "Generated PowerShell command with Claude Code on Windows",
+      "result": "not_run",
+      "notes": "Quoting is tested in PowerShell, not the final launch"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Usability test with a real person, to check the riskiest assumption",
+    "Owner: copyright holder's name in LICENSE",
+    "Owner: confirm or change the proposed decisions",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging",
+    "Try Firefox, Safari, a real phone, and a PowerShell command with Claude Code on Windows",
+    "Open a real session with Remote Control on"
+  ],
+  "recommendedNextSteps": [
+    "Run the usability test before starting Loop 002",
+    "Loop 002: more CLI flags and which ones conflict"
+  ],
+  "reportedAt": "2026-12-22",
+  "submittedBy": "Claude Code (Opus 5.6)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}
