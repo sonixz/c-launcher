@@ -1,6 +1,6 @@
 {
   "name": "c-launcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Build a Claude Code launch command and its matching settings JSON, offline, in one HTML file.",
   "license": "MIT",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "site": "node scripts/site.mjs",
     "dev": "node scripts/serve.mjs --watch",
     "serve": "node scripts/serve.mjs",
     "format": "prettier --write .",

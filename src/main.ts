@@ -7,8 +7,10 @@ import {
   MODEL_CHOICES,
   PERMISSION_MODES,
   type CatalogEntry,
+  type PermissionMode,
   type RiskLevel,
 } from './catalog';
+import { SWAPS } from './swaps';
 import {
   DEFAULT_CONFIG,
   generate,
@@ -59,25 +61,66 @@ function renderModes(): void {
   byId('modes', HTMLDivElement).append(
     ...PERMISSION_MODES.map((entry) =>
       el(
-        'label',
+        'div',
         { className: 'option' },
-        el('input', {
-          type: 'radio',
-          name: 'mode',
-          value: entry.value,
-          defaultChecked: entry.value === DEFAULT_CONFIG.mode,
-        }),
         el(
-          'span',
+          'label',
           {},
-          el('strong', {}, entry.label),
-          ' ',
-          riskTag(entry.risk.level),
-          el('span', { className: 'text' }, entry.summary),
+          el('input', {
+            type: 'radio',
+            name: 'mode',
+            value: entry.value,
+            defaultChecked: entry.value === DEFAULT_CONFIG.mode,
+          }),
+          el(
+            'span',
+            {},
+            el('strong', {}, entry.label),
+            ' ',
+            riskTag(entry.risk.level),
+            el('span', { className: 'text' }, entry.summary),
+          ),
         ),
+        docsLink(entry),
       ),
     ),
   );
+}
+
+function docsLink(entry: CatalogEntry): HTMLElement {
+  const link = el('a', { href: entry.sources[0].url }, 'docs');
+  link.setAttribute('aria-label', `docs: ${entry.label}`);
+  return link;
+}
+
+function renderSwaps(): void {
+  byId('swaps', HTMLUListElement).append(
+    ...SWAPS.map((swap) => {
+      const entry = PERMISSION_MODES.find(({ value }) => value === swap.mode);
+      const button = el('button', { type: 'button' }, `Use ${entry?.label ?? swap.mode}`);
+      button.addEventListener('click', () => {
+        chooseMode(swap.mode);
+      });
+      // Bypass shows no command here: it has to be confirmed in the form.
+      const { output } = generate({ ...DEFAULT_CONFIG, mode: swap.mode });
+      return el(
+        'li',
+        {},
+        el('h3', {}, `“${swap.reason}”`),
+        ...(output ? [el('p', {}, el('code', {}, ...unbrokenFlags(output.command)))] : []),
+        el('p', { className: 'text' }, swap.guardrail),
+        button,
+      );
+    }),
+  );
+}
+
+function chooseMode(mode: PermissionMode): void {
+  const radio = form.querySelector(`input[name="mode"][value="${mode}"]`);
+  if (!(radio instanceof HTMLInputElement)) return;
+  radio.checked = true;
+  update();
+  radio.focus();
 }
 
 function renderModels(): void {
@@ -256,6 +299,7 @@ function settingsFilename(): string {
 renderModes();
 renderModels();
 renderCatalog();
+renderSwaps();
 input('filePath').value = DEFAULT_CONFIG.filePath;
 form.addEventListener('input', update);
 form.addEventListener('submit', (event) => {

@@ -86,9 +86,14 @@ nav a {
   padding: 0.25rem 0;
 }
 h1 {
-  font-size: 1.375rem;
-  line-height: 1.25;
-  margin: 1.25rem 0 0.25rem;
+  font-size: clamp(1.375rem, 2.6vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 1.5rem 0 0.5rem;
+}
+h1 s {
+  color: var(--soft);
+  text-decoration-thickness: 2px;
 }
 h2 {
   font-size: 1rem;
@@ -176,7 +181,8 @@ input[type='checkbox'] {
   outline: 2px solid var(--ink);
 }
 .check,
-.option {
+.option,
+.option > label {
   display: flex;
   gap: 0.625rem;
   cursor: pointer;
@@ -190,6 +196,19 @@ input[type='checkbox'] {
 }
 .option {
   padding: 0.5rem 0.625rem;
+}
+.option > label {
+  flex: 1;
+  min-width: 0;
+}
+.option > a,
+.help a {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.option > a {
+  align-self: start;
+  padding: 0.125rem 0.25rem;
 }
 .option + .option {
   border-top: 1px solid var(--line);
@@ -315,6 +334,34 @@ button:disabled {
 .help code {
   overflow-wrap: anywhere;
 }
+.swaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.prose > .swaps {
+  max-width: none;
+}
+.swaps li {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 1rem;
+}
+.swaps h3,
+.swaps p {
+  margin: 0 0 0.5rem;
+}
+.swaps .text {
+  color: var(--soft);
+}
+.swaps button {
+  margin-top: auto;
+}
 #catalog-list {
   border-top: 1px solid var(--line);
 }
@@ -337,6 +384,9 @@ dt {
 dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+footer p {
+  max-width: 50rem;
 }
 footer {
   margin-top: 2.5rem;

@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Source of social.png: open at 1200 x 630 and take a screenshot. -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Launch Claude Code with guardrails</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      padding: 64px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #0c0c0c;
+      color: #ededed;
+      font:
+        34px/1.5 ui-monospace,
+        'Cascadia Mono',
+        Menlo,
+        Consolas,
+        'DejaVu Sans Mono',
+        monospace;
+    }
+    p {
+      margin: 0;
+    }
+    .old {
+      color: #8a8a8a;
+      text-decoration: line-through 3px;
+    }
+    .new::after {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 36px;
+      margin-left: 10px;
+      background: #ededed;
+      vertical-align: -6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 62px;
+      line-height: 1.15;
+    }
+  </style>
+  <p><strong>&gt;_ c-launcher</strong></p>
+  <div>
+    <p class="old">$ claude --dangerously-skip-permissions</p>
+    <p class="new">$ claude --permission-mode auto</p>
+  </div>
+  <h1>Launch Claude Code<br />with guardrails.</h1>
+</html>

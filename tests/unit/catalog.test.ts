@@ -8,7 +8,11 @@ import { DEFAULT_CONFIG, buildSettings, parseVersion } from '../../src/generate'
 test('every entry has an official source, a date and an explained risk', () => {
   for (const entry of CATALOG) {
     for (const source of entry.sources) {
-      assert.match(source.url, /^https:\/\/code\.claude\.com\/docs\/en\/[a-z-]+$/, entry.id);
+      assert.match(
+        source.url,
+        /^https:\/\/code\.claude\.com\/docs\/en\/[a-z-]+(#[a-z-]+)?$/,
+        entry.id,
+      );
     }
     assert.match(entry.verifiedOn, /^\d{4}-\d{2}-\d{2}$/, entry.id);
     assert.ok(entry.risk.why && entry.versions.note && entry.constraints.length > 0, entry.id);

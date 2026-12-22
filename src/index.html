@@ -8,9 +8,27 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Build a Claude Code launch command and its matching settings JSON. Works offline, runs nothing."
+      content="Still starting Claude with --dangerously-skip-permissions? Pick your guardrails and copy a better launch command. Free, no account."
     />
-    <title>C-Launcher · Build a Claude Code launch command</title>
+    <title>C-Launcher · Launch Claude Code with guardrails</title>
+    <link rel="canonical" href="https://sonixz.github.io/c-launcher/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M7 9l7 7-7 7M17 23h8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sonixz.github.io/c-launcher/" />
+    <meta
+      property="og:title"
+      content="Still starting Claude with --dangerously-skip-permissions?"
+    />
+    <meta
+      property="og:description"
+      content="Pick your guardrails and copy a better launch command. Free, no account."
+    />
+    <meta property="og:image" content="https://sonixz.github.io/c-launcher/social.png" />
+    <meta property="og:image:alt" content="Launch Claude Code with guardrails" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- styles -->
   </head>
   <body>
@@ -18,25 +36,30 @@
     <header class="top">
       <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
       <nav aria-label="Page">
-        <a href="#configure">Configure</a>
-        <a href="#output">Output</a>
+        <a href="#instead">Alternatives</a>
         <a href="#scope">Limits</a>
         <a href="#catalog">Catalog</a>
+        <a href="https://github.com/sonixz/c-launcher">GitHub</a>
       </nav>
     </header>
 
     <main>
       <div class="intro">
-        <h1>Build a Claude Code launch command</h1>
+        <h1>
+          Still starting Claude with
+          <s
+            ><span class="flag">--dangerously-</span><wbr /><span class="flag"
+              >skip-permissions</span
+            ></s
+          >?
+        </h1>
         <p>
-          Pick how much Claude may do without asking, check the command, then copy it into your own
-          terminal. This page runs nothing and sends nothing.
+          That is a shortcut, not a plan. Pick what Claude may do alone, see what it means, and copy
+          a launch command with guardrails.
         </p>
       </div>
       <noscript>
-        <p class="note" data-level="high">
-          This page needs JavaScript to build a command. It still works offline.
-        </p>
+        <p class="note" data-level="high">This page needs JavaScript to build a command.</p>
       </noscript>
 
       <div class="workspace">
@@ -64,6 +87,9 @@
             <label for="model">Model for this session</label>
             <select id="model" name="model" aria-describedby="model-help"></select>
             <p class="help" id="model-help"></p>
+            <p class="help">
+              <a href="https://code.claude.com/docs/en/model-config">docs on models</a>
+            </p>
             <div id="custom-row" hidden>
               <label for="customModel">Full model name</label>
               <input
@@ -90,6 +116,7 @@
               Follow and steer the session from claude.ai or the Claude app. Needs a claude.ai
               sign-in on a paid plan. If your user settings already turn it on for every session,
               leaving this off does not turn it off.
+              <a href="https://code.claude.com/docs/en/remote-control">docs</a>
             </p>
             <div id="remote-row" hidden>
               <label for="remoteName">Session name (optional)</label>
@@ -192,13 +219,23 @@
         </div>
       </div>
 
+      <section id="instead" class="prose" tabindex="-1" aria-labelledby="instead-title">
+        <h2 id="instead-title">What to use instead</h2>
+        <p>
+          <code>--dangerously-skip-permissions</code> starts Claude Code in Bypass mode: most
+          prompts and safety checks are gone. The reason you reach for it usually has a better
+          answer.
+        </p>
+        <ul id="swaps" class="swaps"></ul>
+      </section>
+
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>
         <p>
-          <strong>A settings file is not a sandbox.</strong> Permission modes decide when Claude
-          asks. They do not limit what a command can reach once it runs. Claude Code’s own docs say
-          its Bash sandboxing is not a security boundary either. To limit what Claude Code itself
-          can reach, run it in a
+          <strong>Guardrails are not walls, and a settings file is not a sandbox.</strong>
+          Permission modes decide when Claude asks. They do not limit what a command can reach once
+          it runs. Claude Code’s own docs say its Bash sandboxing is not a security boundary either.
+          To limit what Claude Code itself can reach, run it in a
           <a href="https://code.claude.com/docs/en/sandbox-environments">container or VM</a>.
         </p>
         <h3>Where the JSON can live</h3>
@@ -236,8 +273,17 @@
 
     <footer>
       <p>
-        C-Launcher is an independent open-source project (MIT), not affiliated with Anthropic. No
-        account, no tracking, no storage: your choices disappear when you close the page.
+        Your choices stay in this page and disappear when you close it. No account, no tracking, no
+        request of its own. Online, GitHub hosts it and sees visits, like any host. To use it
+        offline,
+        <a href="https://github.com/sonixz/c-launcher/blob/main/dist/c-launcher.html"
+          >download the file</a
+        >.
+      </p>
+      <p>
+        <a href="https://github.com/sonixz/c-launcher">Open source</a> (MIT). Independent project,
+        not affiliated with Anthropic. Read the
+        <a href="https://github.com/sonixz/c-launcher/blob/main/docs/guide.md">guide</a>.
       </p>
     </footer>
     <!-- script -->

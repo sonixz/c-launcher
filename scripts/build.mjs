@@ -36,6 +36,7 @@ export async function render() {
     "default-src 'none'",
     `script-src ${hash(script)}`,
     `style-src ${hash(styles)}`,
+    'img-src data:',
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');

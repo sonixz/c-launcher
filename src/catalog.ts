@@ -37,6 +37,10 @@ export const AUTO_IS_BUILT_IN_DEFAULT_SINCE = '2.1.283';
 
 const DOCS = 'https://code.claude.com/docs/en';
 const MODES: CatalogSource = { title: 'Permission modes', url: `${DOCS}/permission-modes` };
+const modeSource = (anchor: string): CatalogSource => ({
+  title: MODES.title,
+  url: `${MODES.url}#${anchor}`,
+});
 const CLI: CatalogSource = { title: 'CLI reference', url: `${DOCS}/cli-reference` };
 const MODELS: CatalogSource = { title: 'Model configuration', url: `${DOCS}/model-config` };
 const REMOTE: CatalogSource = { title: 'Remote Control', url: `${DOCS}/remote-control` };
@@ -71,7 +75,7 @@ export const PERMISSION_MODES = [
     versions: {
       note: 'The “manual” alias needs 2.1.200. C-Launcher writes “default”, which older versions accept too.',
     },
-    sources: [MODES, CLI],
+    sources: [modeSource('available-modes'), CLI],
   },
   {
     ...mode,
@@ -84,7 +88,7 @@ export const PERMISSION_MODES = [
       'Not strictly read-only: a shell command run while planning can still change files.',
     ],
     versions: { note: NO_MIN },
-    sources: [MODES, CLI],
+    sources: [modeSource('analyze-before-you-edit-with-plan-mode'), CLI],
   },
   {
     ...mode,
@@ -95,7 +99,7 @@ export const PERMISSION_MODES = [
     risk: { level: 'caution', why: 'Files change, move or get deleted before you review them.' },
     constraints: ['Also approves mkdir, touch, mv, cp, sed, rm and rmdir inside the folder.'],
     versions: { note: NO_MIN },
-    sources: [MODES, CLI],
+    sources: [modeSource('auto-approve-file-edits-with-acceptedits-mode'), CLI],
   },
   {
     ...mode,
@@ -112,7 +116,7 @@ export const PERMISSION_MODES = [
       'Ignored in project and local settings files.',
     ],
     versions: { note: 'Built-in starting mode in a terminal since 2.1.283.' },
-    sources: [MODES, CLI, CHANGELOG],
+    sources: [modeSource('eliminate-prompts-with-auto-mode'), CLI, CHANGELOG],
   },
   {
     ...mode,
@@ -123,7 +127,7 @@ export const PERMISSION_MODES = [
     risk: { level: 'low', why: 'Refuses instead of asking, but your allow rules still run.' },
     constraints: ['Without allow rules, Claude can do little more than read.'],
     versions: { note: NO_MIN },
-    sources: [MODES, CLI],
+    sources: [modeSource('allow-only-pre-approved-tools-with-dontask-mode'), CLI],
   },
   {
     ...mode,
@@ -140,7 +144,7 @@ export const PERMISSION_MODES = [
       'Ignored in project and local settings files since 2.1.257.',
     ],
     versions: { note: NO_MIN },
-    sources: [MODES, CLI],
+    sources: [modeSource('skip-all-checks-with-bypasspermissions-mode'), CLI],
   },
 ] as const satisfies readonly CatalogEntry[];
 

@@ -2,15 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IVza7LjdcCw1G7cJQYVw6lxts2cTpsByjaQ+FEekv7o='; style-src 'sha256-8I27xXPSdz4Rd0BII7cWEBZMSMYqVd5kDm4JSd5D42Q='; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzvofRsyG8MgQIWNsDtWFn2Sz79zUBLsqZSV/c1BLBU='; style-src 'sha256-d8j2wWg9RBcZA5gg/h+0WE2gOEpET/AY4KIxMFoHUak='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Build a Claude Code launch command and its matching settings JSON. Works offline, runs nothing."
+      content="Still starting Claude with --dangerously-skip-permissions? Pick your guardrails and copy a better launch command. Free, no account."
     />
-    <title>C-Launcher · Build a Claude Code launch command</title>
+    <title>C-Launcher · Launch Claude Code with guardrails</title>
+    <link rel="canonical" href="https://sonixz.github.io/c-launcher/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Cpath d='M7 9l7 7-7 7M17 23h8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sonixz.github.io/c-launcher/" />
+    <meta
+      property="og:title"
+      content="Still starting Claude with --dangerously-skip-permissions?"
+    />
+    <meta
+      property="og:description"
+      content="Pick your guardrails and copy a better launch command. Free, no account."
+    />
+    <meta property="og:image" content="https://sonixz.github.io/c-launcher/social.png" />
+    <meta property="og:image:alt" content="Launch Claude Code with guardrails" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
 :root {
   color-scheme: light dark;
@@ -100,9 +118,14 @@ nav a {
   padding: 0.25rem 0;
 }
 h1 {
-  font-size: 1.375rem;
-  line-height: 1.25;
-  margin: 1.25rem 0 0.25rem;
+  font-size: clamp(1.375rem, 2.6vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 1.5rem 0 0.5rem;
+}
+h1 s {
+  color: var(--soft);
+  text-decoration-thickness: 2px;
 }
 h2 {
   font-size: 1rem;
@@ -190,7 +213,8 @@ input[type='checkbox'] {
   outline: 2px solid var(--ink);
 }
 .check,
-.option {
+.option,
+.option > label {
   display: flex;
   gap: 0.625rem;
   cursor: pointer;
@@ -204,6 +228,19 @@ input[type='checkbox'] {
 }
 .option {
   padding: 0.5rem 0.625rem;
+}
+.option > label {
+  flex: 1;
+  min-width: 0;
+}
+.option > a,
+.help a {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.option > a {
+  align-self: start;
+  padding: 0.125rem 0.25rem;
 }
 .option + .option {
   border-top: 1px solid var(--line);
@@ -329,6 +366,34 @@ button:disabled {
 .help code {
   overflow-wrap: anywhere;
 }
+.swaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.prose > .swaps {
+  max-width: none;
+}
+.swaps li {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 1rem;
+}
+.swaps h3,
+.swaps p {
+  margin: 0 0 0.5rem;
+}
+.swaps .text {
+  color: var(--soft);
+}
+.swaps button {
+  margin-top: auto;
+}
 #catalog-list {
   border-top: 1px solid var(--line);
 }
@@ -351,6 +416,9 @@ dt {
 dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+footer p {
+  max-width: 50rem;
 }
 footer {
   margin-top: 2.5rem;
@@ -414,25 +482,30 @@ footer {
     <header class="top">
       <p class="brand"><span aria-hidden="true">&gt;_ </span>c-launcher</p>
       <nav aria-label="Page">
-        <a href="#configure">Configure</a>
-        <a href="#output">Output</a>
+        <a href="#instead">Alternatives</a>
         <a href="#scope">Limits</a>
         <a href="#catalog">Catalog</a>
+        <a href="https://github.com/sonixz/c-launcher">GitHub</a>
       </nav>
     </header>
 
     <main>
       <div class="intro">
-        <h1>Build a Claude Code launch command</h1>
+        <h1>
+          Still starting Claude with
+          <s
+            ><span class="flag">--dangerously-</span><wbr /><span class="flag"
+              >skip-permissions</span
+            ></s
+          >?
+        </h1>
         <p>
-          Pick how much Claude may do without asking, check the command, then copy it into your own
-          terminal. This page runs nothing and sends nothing.
+          That is a shortcut, not a plan. Pick what Claude may do alone, see what it means, and copy
+          a launch command with guardrails.
         </p>
       </div>
       <noscript>
-        <p class="note" data-level="high">
-          This page needs JavaScript to build a command. It still works offline.
-        </p>
+        <p class="note" data-level="high">This page needs JavaScript to build a command.</p>
       </noscript>
 
       <div class="workspace">
@@ -460,6 +533,9 @@ footer {
             <label for="model">Model for this session</label>
             <select id="model" name="model" aria-describedby="model-help"></select>
             <p class="help" id="model-help"></p>
+            <p class="help">
+              <a href="https://code.claude.com/docs/en/model-config">docs on models</a>
+            </p>
             <div id="custom-row" hidden>
               <label for="customModel">Full model name</label>
               <input
@@ -486,6 +562,7 @@ footer {
               Follow and steer the session from claude.ai or the Claude app. Needs a claude.ai
               sign-in on a paid plan. If your user settings already turn it on for every session,
               leaving this off does not turn it off.
+              <a href="https://code.claude.com/docs/en/remote-control">docs</a>
             </p>
             <div id="remote-row" hidden>
               <label for="remoteName">Session name (optional)</label>
@@ -588,13 +665,23 @@ footer {
         </div>
       </div>
 
+      <section id="instead" class="prose" tabindex="-1" aria-labelledby="instead-title">
+        <h2 id="instead-title">What to use instead</h2>
+        <p>
+          <code>--dangerously-skip-permissions</code> starts Claude Code in Bypass mode: most
+          prompts and safety checks are gone. The reason you reach for it usually has a better
+          answer.
+        </p>
+        <ul id="swaps" class="swaps"></ul>
+      </section>
+
       <section id="scope" class="prose" tabindex="-1" aria-labelledby="scope-title">
         <h2 id="scope-title">What these settings do not do</h2>
         <p>
-          <strong>A settings file is not a sandbox.</strong> Permission modes decide when Claude
-          asks. They do not limit what a command can reach once it runs. Claude Code’s own docs say
-          its Bash sandboxing is not a security boundary either. To limit what Claude Code itself
-          can reach, run it in a
+          <strong>Guardrails are not walls, and a settings file is not a sandbox.</strong>
+          Permission modes decide when Claude asks. They do not limit what a command can reach once
+          it runs. Claude Code’s own docs say its Bash sandboxing is not a security boundary either.
+          To limit what Claude Code itself can reach, run it in a
           <a href="https://code.claude.com/docs/en/sandbox-environments">container or VM</a>.
         </p>
         <h3>Where the JSON can live</h3>
@@ -632,8 +719,17 @@ footer {
 
     <footer>
       <p>
-        C-Launcher is an independent open-source project (MIT), not affiliated with Anthropic. No
-        account, no tracking, no storage: your choices disappear when you close the page.
+        Your choices stay in this page and disappear when you close it. No account, no tracking, no
+        request of its own. Online, GitHub hosts it and sees visits, like any host. To use it
+        offline,
+        <a href="https://github.com/sonixz/c-launcher/blob/main/dist/c-launcher.html"
+          >download the file</a
+        >.
+      </p>
+      <p>
+        <a href="https://github.com/sonixz/c-launcher">Open source</a> (MIT). Independent project,
+        not affiliated with Anthropic. Read the
+        <a href="https://github.com/sonixz/c-launcher/blob/main/docs/guide.md">guide</a>.
       </p>
     </footer>
     <script>
@@ -645,6 +741,10 @@ footer {
   var AUTO_IS_BUILT_IN_DEFAULT_SINCE = "2.1.283";
   var DOCS = "https://code.claude.com/docs/en";
   var MODES = { title: "Permission modes", url: `${DOCS}/permission-modes` };
+  var modeSource = (anchor) => ({
+    title: MODES.title,
+    url: `${MODES.url}#${anchor}`
+  });
   var CLI = { title: "CLI reference", url: `${DOCS}/cli-reference` };
   var MODELS = { title: "Model configuration", url: `${DOCS}/model-config` };
   var REMOTE = { title: "Remote Control", url: `${DOCS}/remote-control` };
@@ -675,7 +775,7 @@ footer {
       versions: {
         note: "The “manual” alias needs 2.1.200. C-Launcher writes “default”, which older versions accept too."
       },
-      sources: [MODES, CLI]
+      sources: [modeSource("available-modes"), CLI]
     },
     {
       ...mode,
@@ -688,7 +788,7 @@ footer {
         "Not strictly read-only: a shell command run while planning can still change files."
       ],
       versions: { note: NO_MIN },
-      sources: [MODES, CLI]
+      sources: [modeSource("analyze-before-you-edit-with-plan-mode"), CLI]
     },
     {
       ...mode,
@@ -699,7 +799,7 @@ footer {
       risk: { level: "caution", why: "Files change, move or get deleted before you review them." },
       constraints: ["Also approves mkdir, touch, mv, cp, sed, rm and rmdir inside the folder."],
       versions: { note: NO_MIN },
-      sources: [MODES, CLI]
+      sources: [modeSource("auto-approve-file-edits-with-acceptedits-mode"), CLI]
     },
     {
       ...mode,
@@ -716,7 +816,7 @@ footer {
         "Ignored in project and local settings files."
       ],
       versions: { note: "Built-in starting mode in a terminal since 2.1.283." },
-      sources: [MODES, CLI, CHANGELOG]
+      sources: [modeSource("eliminate-prompts-with-auto-mode"), CLI, CHANGELOG]
     },
     {
       ...mode,
@@ -727,7 +827,7 @@ footer {
       risk: { level: "low", why: "Refuses instead of asking, but your allow rules still run." },
       constraints: ["Without allow rules, Claude can do little more than read."],
       versions: { note: NO_MIN },
-      sources: [MODES, CLI]
+      sources: [modeSource("allow-only-pre-approved-tools-with-dontask-mode"), CLI]
     },
     {
       ...mode,
@@ -744,7 +844,7 @@ footer {
         "Ignored in project and local settings files since 2.1.257."
       ],
       versions: { note: NO_MIN },
-      sources: [MODES, CLI]
+      sources: [modeSource("skip-all-checks-with-bypasspermissions-mode"), CLI]
     }
   ];
   var MODEL_CHOICES = [
@@ -833,6 +933,35 @@ footer {
     ...MODEL_CHOICES,
     REMOTE_CONTROL,
     SETTINGS_FLAG
+  ];
+
+  // src/swaps.ts
+  var SWAPS = [
+    {
+      reason: "It asks me too often.",
+      mode: "auto",
+      guardrail: "A classifier reviews actions before they run and blocks the ones it judges risky. Fewer prompts, not zero risk."
+    },
+    {
+      reason: "Let it edit. I’ll read the diff.",
+      mode: "acceptEdits",
+      guardrail: "Edits and basic file commands go through in your folder. Most of the rest still asks."
+    },
+    {
+      reason: "I don’t know this codebase yet.",
+      mode: "plan",
+      guardrail: "Claude reads and proposes. You approve the plan before it edits."
+    },
+    {
+      reason: "It runs in CI. Nobody can answer.",
+      mode: "dontAsk",
+      guardrail: "Whatever you did not approve beforehand is refused, not run."
+    },
+    {
+      reason: "I really want no prompts at all.",
+      mode: "bypassPermissions",
+      guardrail: "Then the guardrail is the box around it: a container or a VM, not your own machine."
+    }
   ];
 
   // src/shell.ts
@@ -1094,25 +1223,62 @@ footer {
     byId("modes", HTMLDivElement).append(
       ...PERMISSION_MODES.map(
         (entry) => el(
-          "label",
+          "div",
           { className: "option" },
-          el("input", {
-            type: "radio",
-            name: "mode",
-            value: entry.value,
-            defaultChecked: entry.value === DEFAULT_CONFIG.mode
-          }),
           el(
-            "span",
+            "label",
             {},
-            el("strong", {}, entry.label),
-            " ",
-            riskTag(entry.risk.level),
-            el("span", { className: "text" }, entry.summary)
-          )
+            el("input", {
+              type: "radio",
+              name: "mode",
+              value: entry.value,
+              defaultChecked: entry.value === DEFAULT_CONFIG.mode
+            }),
+            el(
+              "span",
+              {},
+              el("strong", {}, entry.label),
+              " ",
+              riskTag(entry.risk.level),
+              el("span", { className: "text" }, entry.summary)
+            )
+          ),
+          docsLink(entry)
         )
       )
     );
+  }
+  function docsLink(entry) {
+    const link = el("a", { href: entry.sources[0].url }, "docs");
+    link.setAttribute("aria-label", `docs: ${entry.label}`);
+    return link;
+  }
+  function renderSwaps() {
+    byId("swaps", HTMLUListElement).append(
+      ...SWAPS.map((swap) => {
+        const entry = PERMISSION_MODES.find(({ value }) => value === swap.mode);
+        const button = el("button", { type: "button" }, `Use ${entry?.label ?? swap.mode}`);
+        button.addEventListener("click", () => {
+          chooseMode(swap.mode);
+        });
+        const { output } = generate({ ...DEFAULT_CONFIG, mode: swap.mode });
+        return el(
+          "li",
+          {},
+          el("h3", {}, `“${swap.reason}”`),
+          ...output ? [el("p", {}, el("code", {}, ...unbrokenFlags(output.command)))] : [],
+          el("p", { className: "text" }, swap.guardrail),
+          button
+        );
+      })
+    );
+  }
+  function chooseMode(mode2) {
+    const radio = form.querySelector(`input[name="mode"][value="${mode2}"]`);
+    if (!(radio instanceof HTMLInputElement)) return;
+    radio.checked = true;
+    update();
+    radio.focus();
   }
   function renderModels() {
     select("model").append(
@@ -1255,6 +1421,7 @@ footer {
   renderModes();
   renderModels();
   renderCatalog();
+  renderSwaps();
   input("filePath").value = DEFAULT_CONFIG.filePath;
   form.addEventListener("input", update);
   form.addEventListener("submit", (event) => {

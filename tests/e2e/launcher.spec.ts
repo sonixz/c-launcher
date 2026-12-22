@@ -115,13 +115,31 @@ test('works with the keyboard alone', async ({ app }) => {
   await app.keyboard.press('ArrowDown');
   await expect(command(app)).toHaveText('claude --permission-mode plan');
   const copy = app.getByRole('button', { name: 'Copy command' });
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 30; i++) {
     if (await copy.evaluate((button) => button === document.activeElement)) break;
     await app.keyboard.press('Tab');
   }
   await expect(copy).toBeFocused();
   await app.keyboard.press('Enter');
   await expect(app.getByRole('status')).toHaveText('Command copied.');
+});
+
+test('each reason to skip permissions leads to a better mode', async ({ app }) => {
+  await expect(app.getByRole('heading', { level: 1 })).toContainText('Still starting Claude');
+  await expect(app.locator('#swaps')).not.toContainText('bypassPermissions');
+  for (const [name, mode] of [
+    ['Use Auto', 'auto'],
+    ['Use Accept edits', 'acceptEdits'],
+    ['Use Plan', 'plan'],
+    ['Use Don’t ask', 'dontAsk'],
+  ] as const) {
+    await app.getByRole('button', { name }).click();
+    await expect(command(app)).toHaveText(`claude --permission-mode ${mode}`);
+    await expect(command(app)).toBeInViewport();
+  }
+  await app.getByRole('button', { name: 'Use Bypass permissions' }).click();
+  await expect(command(app)).not.toContainText('claude');
+  await expect(app.getByLabel(/isolated container or VM/)).toBeInViewport();
 });
 
 test('selects the command when the browser refuses to copy', async ({ app }) => {
@@ -137,6 +155,15 @@ test('selects the command when the browser refuses to copy', async ({ app }) => 
 });
 
 test('fits a phone, with the command in view while choosing', async ({ app }) => {
+  await app.setViewportSize({ width: 390, height: 844 });
+  for (const item of [
+    app.getByRole('heading', { level: 1 }),
+    app.getByRole('radio', { name: /^Manual/ }),
+    app.getByRole('radio', { name: /^Plan/ }),
+    app.getByRole('button', { name: 'Copy command' }),
+  ]) {
+    await expect(item).toBeInViewport({ ratio: 1 });
+  }
   await app.setViewportSize({ width: 360, height: 740 });
   for (const mode of [/^Manual/, /^Bypass/]) {
     await app.getByRole('radio', { name: mode }).focus();
