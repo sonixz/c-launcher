@@ -67,6 +67,7 @@
     "Deviation: the mission asked that paths reach a real program unchanged from PowerShell too. With a limit, PowerShell never carries a folder on its command line, since it must use the settings file; the test checks instead that Windows paths come back from the JSON as typed",
     "Deviation: the mission listed the docs' user and managed settings as the places where an added folder counts. A file passed to --settings counted too in the runs, which the docs do not spell out; the page relies on it for the settings-file and inline methods, and ADR 0010 says so",
     "Trade-offs kept: step 2 is 768 px tall on a 1280 px laptop (550 before) and 1,614 px on a 390 px phone (1,124 before); the page has 118 more words; the file is 114.5 KiB (101.5 before)",
+    "Deviation: one empty commit was pushed to main to run the publication again, after the publish job of run 16 failed on GitHub's side. It was the only way to retry from here, and it changes no file",
     "One warning from the mission renderer was judged false: leaving a folder picker out of scope agrees with the promise that the page never reads the disk"
   ],
   "tests": [
@@ -193,7 +194,7 @@
     {
       "command": "GitHub Actions on main",
       "result": "passed",
-      "notes": "Run 51361896140, number 15, on commit 9a5774e: completed successfully, and the page was published. Its jobs were read on the public page of the run, not in the logs"
+      "notes": "Run 51361896140, number 15, on commit 9a5774e, which holds the feature: checks passed and the page was published. Run 51363037367, number 16, on the commit of this report: checks passed, then the publish job failed, because deploy-pages did not find the artifact that the step before it had uploaded; its message says to run the deployment again later. Nothing online changed: that commit touches no published file. An empty commit ran it again: run 51363864286, number 17, passed, publication included. Jobs and messages were read through the public pages and annotations, not the logs"
     },
     {
       "command": "Mermaid diagrams",
