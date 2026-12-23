@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop 007a — Launch folder and scope · C-Launcher</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#202421;--muted:#5c645c;--accent:#3a6253;--card:#fff;--line:#dfe3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#151816;--fg:#e8ebe7;--muted:#a3aba3;--accent:#8fc2a8;--card:#1d211e;--line:#2d332e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.03em}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}a{color:var(--accent)}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+figure{margin:18px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.nav{font-size:14px;color:var(--muted)}.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;color:inherit;text-decoration:none}
+.entry:hover{border-color:var(--accent)}.entry small{color:var(--muted)}
+  td { overflow-wrap: anywhere; }
+  .pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.pair figure{flex:1 1 220px;max-width:390px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Devlog</a> · C-Launcher</p>
+<h1>Loop 007a — Launch folder and scope</h1>
+<p class="lead">2026-12-23 · Paste the folder Claude starts in: the command goes there first, and a small tree shows what its file tools can reach.</p>
+
+<h2>Why</h2>
+<p>The folder limit of Loop 007 keeps Claude's file tools “here”, in the folder the command is run in. But nothing in the command said which folder that was. The owner asked:</p>
+<blockquote lang="fr">Est-ce que ça serait intéressant de faire un Open Local Folder juste pour aller sélectionner les chemins complets? […] C'est juste pour s'assurer que, tu sais, d'où est-ce qu'on lance Claude, puis c'est quoi sa portée</blockquote>
+<p>A button like that cannot do it. Checked in Chromium: a folder picker hands a page the folder's name and access to what is inside, never its full path. And this page promises not to read the disk. The need was right, though: know where Claude starts, and what it can reach. The owner chose the other way, and added a wish:</p>
+<blockquote lang="fr">Ouais, ajoute launch folder directement. Let's go. J'aimerais ça peut-être même visualiser les permissions, visualiser peut-être le tree</blockquote>
+
+<figure>
+  <img src="img/loop-007a-tree.png" width="984" height="513" alt="The folder part of step 2. Left: a Launch folder field holding a path, and a field for other folders. Right: a tree named What Claude’s file tools can reach, with five rows: the launch folder, open for reading and writing; under it, .env files and secrets, refused; another folder, open; credentials in the home folder, refused; everywhere else, reading open and writing refused.">
+  <figcaption>The launch folder, another folder and two ready-made rules, with “Write only here” chosen.</figcaption>
+</figure>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>A launch folder.</strong> Paste the folder you start Claude in. The command then goes there first, so it works the same wherever you paste it. If the folder does not exist, Claude does not start.</li>
+  <li><strong>A tree of the scope.</strong> The launch folder, the other folders, the files that ready-made rules close, and everywhere else. For each: reading and writing, open or refused.</li>
+  <li><strong>It is a picture of your choices.</strong> The page does not look at your disk, and says so under the tree. It also says what shell commands can still do, and that “open” leaves the mode to decide when Claude asks.</li>
+  <li><strong>No colour for open and refused.</strong> Green, amber and red stay for risk. Open is not “safe”.</li>
+  <li><strong>Quotes are forgiven.</strong> A path copied from Windows Explorer comes with quotes around it. The page removes them; before, it kept them, and Claude Code would not have found the folder.</li>
+</ul>
+
+<figure>
+  <img src="img/loop-007a-rest.png" width="984" height="368" alt="The same part with nothing chosen: the tree has two rows, the folder you run the command in and everywhere else, both open for reading and writing.">
+  <figcaption>With no limit, the tree says it plainly: everything is open.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007a-command.png" width="1280" height="720" alt="Step 3. The command starts with cd and the launch folder, then two ampersands, then claude and its options.">
+  <figcaption>The command now says where it starts.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007a-refused.png" width="984" height="533" alt="The launch folder field holds a relative path. Under it, in red: Type the full path, starting with a slash, a tilde and a slash, or a drive letter, so the command works from anywhere. The tree does not name that folder.">
+  <figcaption>A path that depends on where the terminal is, is refused, and the tree does not draw it.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007a-dark.png" width="984" height="533" alt="The same part in dark, with the strictest card and the sandbox on: everywhere else is refused for reading and writing, and the sentence under the tree is about sandboxed commands.">
+  <figcaption>Dark, with the strictest card and the sandbox.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007a-phone.png" width="358" height="1210" alt="On a phone the cards, the two fields and the tree are stacked, and each row of the tree puts its two marks under its name.">
+  <figcaption>On a phone the fields and the tree stack.</figcaption>
+</figure>
+
+<h2>Tried for real</h2>
+<p>A command with a launch folder and “Write only here” was copied from the page, with quotes typed around the path as a file manager gives them. It was pasted in another folder and run in Claude Code 2.1.357, with a scripted prompt added. The file Claude wrote “here” landed in the launch folder, not in the folder the command was pasted in. A write outside was refused. The same again from the public page after it went online.</p>
+<p>With a launch folder that does not exist, bash stopped at the move and Claude did not start. Windows PowerShell 5.1 needed more care: it runs the rest of a line after a failed move, so Claude would have started in the wrong folder. With <code>-ErrorAction Stop</code> it does not. That was tried in the real PowerShell, with a stand-in for <code>claude</code>.</p>
+
+<h2>A mistake on the way</h2>
+<p>The first picture of the tree had an empty band above its first row. The list had been given an id that the Limits section already used, so a rule meant for that section pushed it down. Both now have their own ids, and a check found no other duplicate.</p>
+
+<h2>Measured</h2>
+<table>
+  <tr><th></th><th>0.6.0</th><th>0.7.0</th></tr>
+  <tr><td>Height of step 2 on a 1280 px laptop</td><td>768 px</td><td>1,013 px</td></tr>
+  <tr><td>Height of step 2 on a 390 px phone</td><td>1,614 px</td><td>2,079 px</td></tr>
+  <tr><td>Words on the page before any fold is opened</td><td>1,072</td><td>1,166</td></tr>
+  <tr><td>Unit tests</td><td>50</td><td>62</td></tr>
+  <tr><td>Browser tests, per target</td><td>18</td><td>19</td></tr>
+  <tr><td>File size</td><td>114.5 KiB</td><td>124.0 KiB</td></tr>
+</table>
+<p>Step 2 is longer again, by the height of the tree. That is the price of seeing the scope where the folders are chosen.</p>
+
+<h2>Not tried</h2>
+<p>The PowerShell line typed at a real prompt, and Claude Code on native Windows. The sentence about sandboxed commands, which comes from the docs: the sandbox cannot run on the build computer. And a person other than the owner using the page.</p>
+
+<h2>Checks</h2>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+  <tr><td>npm run format:check, lint, typecheck, check:dist</td><td>passed</td><td>Zero warnings; the committed file matches the source</td></tr>
+  <tr><td>npm test</td><td>passed</td><td>62 tests. On the build computer 59 passed with Windows PowerShell 5.1 and 3 were skipped: the two zsh tests, zsh not being installed here, and one that needs PowerShell 7. The run on GitHub, where zsh is installed, passed</td></tr>
+  <tr><td>npm run test:e2e</td><td>passed</td><td>38 of 38 in Chromium: 19 from disk with the network off, 19 on a local server</td></tr>
+  <tr><td>Browser tests from disk with two other font sets</td><td>passed</td><td>19 of 19 with Segoe UI and Consolas, and 19 of 19 with DejaVu Serif and Ubuntu Sans Mono</td></tr>
+  <tr><td>C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test</td><td>passed</td><td>19 of 19 on the public page</td></tr>
+  <tr><td>Public file against the repository&#x27;s file</td><td>passed</td><td>Both are 126,934 bytes and identical, read after the publication</td></tr>
+  <tr><td>Old page against new page, same choices, no launch folder</td><td>passed</td><td>300 seeded series on the 0.6.0 page and the final one: same command, JSON, errors and notes in all 300 (117 with a command, 183 refused by both)</td></tr>
+  <tr><td>The command moves first, in real shells (unit tests)</td><td>passed</td><td>bash: Claude&#x27;s stand-in starts in the launch folder, also with a tilde; with a missing folder the line fails and nothing starts; a folder name holding a quote and a command stays one name. Windows PowerShell 5.1: with a missing folder the stand-in does not start, and it starts with a folder that exists</td></tr>
+  <tr><td>Refused launch folders (unit tests)</td><td>passed</td><td>13 cases, each with its message: relative paths, a dot, a user&#x27;s tilde, a pattern, a variable, a network share, a leading dash, a tilde and an ampersand in PowerShell, and with a limit the root and two forms of the home folder. Without a limit the home folder and the root are accepted</td></tr>
+  <tr><td>Quotes around a pasted path (unit tests)</td><td>passed</td><td>The same command and JSON with and without double or single quotes around the launch folder and the other folders; quotes inside a name are kept</td></tr>
+  <tr><td>The scope tree (unit tests)</td><td>passed</td><td>Rows, order and open or refused values for the three limits, with other folders, the two ready-made file rules and typed rules counted; a launch folder the command cannot use is not named; the sentence on shell commands for each limit, with and without the sandbox</td></tr>
+  <tr><td>Real use: a command with a launch folder, copied from the built page, run in Claude Code 2.1.357</td><td>passed</td><td>Typed with quotes around it, with Write only here. Pasted from another folder with a scripted prompt added: the read outside worked, the write outside was refused and named the setting, and here.txt landed in the launch folder, not in the folder the command was pasted in. With a launch folder that does not exist, bash said so and Claude did not start</td></tr>
+  <tr><td>Real use from the public page</td><td>passed</td><td>After the publication, the same command copied from the public page and run from another folder: the write outside was refused and here.txt landed in the launch folder</td></tr>
+  <tr><td>axe accessibility scans</td><td>passed</td><td>Light and dark, with the tree filled, a refused launch folder and a refused other folder showing their errors, every other conditional field and folded section open, at 1280, 768 and 360 px, and right after the theme button: no violation. The tree is a named list whose rows read as text, such as Read open, Write refused</td></tr>
+  <tr><td>Screen sizes</td><td>passed</td><td>The sweep at 12 sizes from 320 to 2560 px, at rest and with many choices including a long launch folder: no sideways scrolling, nothing sticking out. The three short screens too</td></tr>
+  <tr><td>Pictures of the tree looked at</td><td>passed</td><td>Laptop light at rest and filled, desktop dark, tablet, phone light and dark, a 320 px phone, the refused launch folder, and step 3 on laptop and phone, with the fonts a Windows visitor gets. Looked at on contact sheets</td></tr>
+  <tr><td>No request, nothing stored, no file picker, same Content Security Policy</td><td>passed</td><td>Same directives as 0.6.0, only the hashes differ. The built file holds no storage, network, file-reader or picker call and no file input. It is 124.0 KiB (114.5 before)</td></tr>
+  <tr><td>No duplicate id in the markup</td><td>passed</td><td>Checked after the mistake above: none</td></tr>
+  <tr><td>GitHub Actions on main</td><td>passed</td><td>Run 51372165010, number 19, on commit bff7202: check, secrets and publish passed</td></tr>
+  <tr><td>Mermaid diagrams</td><td>passed</td><td>The 5 diagrams rendered with Mermaid; the changed one passes lint_diagrams</td></tr>
+  <tr><td>Documentation links</td><td>passed</td><td>Every local link in the Markdown files points to a file that exists, once this report and its devlog page are written</td></tr>
+  <tr><td>gitleaks 8.30.1</td><td>passed</td><td>No leak found</td></tr>
+  <tr><td>The PowerShell line typed at a real prompt, and Claude Code on native Windows</td><td>not_run</td><td>No such session here. The line was tried as a script line with a stand-in for claude</td></tr>
+  <tr><td>The sentence on sandboxed commands</td><td>not_run</td><td>The sandbox cannot run on the build computer: bubblewrap and socat are missing. The sentence comes from the docs</td></tr>
+  <tr><td>Firefox and Safari, a real phone or tablet, real zoom and high-contrast mode</td><td>not_run</td><td>Only Chromium is installed here, with simulated sizes</td></tr>
+  <tr><td>Usability test with a real person</td><td>not_run</td><td>Needs a person. The owner saw one picture of the tree before publication and had not answered when it went online</td></tr>
+</table>
+
+<h2>What is left</h2>
+<ul>
+  <li>Owner: an explicit word on Loops 001a, 003, 006, 006a, 007 and 007a</li>
+  <li>Owner: confirm or change how the folder limit, the launch folder and the tree are built (ADR 0010, ADR 0011), and the other proposed decisions</li>
+  <li>Owner: the copyright holder&#x27;s name in LICENSE, before the project is shared</li>
+  <li>Owner: say whether monochrome in VISION.md changes; repository settings; Dependabot pull request 1</li>
+  <li>Try the PowerShell line typed at a real prompt, and the launch folder and the folder limit with Claude Code on native Windows</li>
+  <li>Try the folder limit with the sandbox on, on a computer where the sandbox runs</li>
+  <li>Usability test with a real person; Firefox, Safari, a real phone; real zoom and high-contrast mode</li>
+  <li>Not asked yet: typed deny rules in the tree; the tree shown again next to the command in step 3</li>
+  <li>Second Brain: nothing of Loops 006, 006a, 007 and 007a is recorded, the server did not connect</li>
+</ul>
+
+<p class="nav">Mission: <code>loops/007a-mission.md</code> · Report: <code>loops/007a-report.json</code> · Decision: <code>docs/adr/0011-launch-folder-and-scope.md</code></p>
+</main>
+</body>
+</html>

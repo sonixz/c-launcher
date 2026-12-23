@@ -11,7 +11,7 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Try the page in Firefox and Safari, on a real phone and tablet, and in Windows high-contrast mode.
 - [ ] Owner: say whether “monochrome” in [VISION.md](VISION.md) changes. The page uses one accent colour and three risk colours.
 - [x] Owner: the interface of Loop 006a. “J'adore la dernière version”, said on 2026-12-23 of the page as a whole. [ADR 0009](docs/adr/0009-interface.md)
-- [ ] Owner: an explicit word on Loops 001a, 003, 006, 006a and 007.
+- [ ] Owner: an explicit word on Loops 001a, 003, 006, 006a, 007 and 007a.
 - [ ] Try a PowerShell command with Claude Code installed on Windows.
 - [ ] Try a session with Remote Control on. So far only the parsing of the flag is checked.
 
@@ -64,6 +64,15 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Owner: confirm or change how it is built, [ADR 0010](docs/adr/0010-folder-limit.md).
 - [ ] When the public JSON schema lists `blockReadsOutsideWorkingDirectories`, a test fails on purpose: add the key to the extract and drop the remark under the JSON.
 - [ ] Not asked yet: a folder that Claude can read but not change; sandbox folders of your own (`sandbox.filesystem`).
+
+## Loop 007a · Launch folder and scope
+
+- [x] A typed launch folder: the command goes there first and stops if the folder is missing.
+- [x] A tree of the scope, drawn from the choices, with reading and writing open or refused.
+- [x] Quotes around a pasted path are removed.
+- [ ] Try the PowerShell line typed at a real prompt, and with Claude Code on native Windows.
+- [ ] Owner: confirm or change how it is built, [ADR 0011](docs/adr/0011-launch-folder-and-scope.md).
+- [ ] Not asked yet: typed deny rules in the tree; the tree next to the command in step 3.
 
 ## Ideas, not planned
 
