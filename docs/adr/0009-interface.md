@@ -1,7 +1,7 @@
 # ADR 0009 · One column, one accent, one place per choice
 
 - **Date:** 2026-12-22 · **Loop:** loop-006a
-- **Status:** the problems are the owner's words; the answers below are proposed
+- **Status:** the problems are the owner's words; the answers below were proposed. On 2026-12-23 the owner said of the built page “j'adore ça”, then “J'adore la dernière version […] on continue ça”: the result is confirmed as a whole. The rules were not gone through one by one
 - **Replaces in part:** [ADR 0008](0008-design.md), for the colour rule, the layout by screen, the place of the reasons and the theme switch
 
 ## Context

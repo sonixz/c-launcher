@@ -1,6 +1,6 @@
 # DECISIONS · C-Launcher
 
-> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-006a
+> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-23 · Loop: loop-007
 
 **Confirmed** means the owner said so. **Proposed** means the builder chose it and the owner can still change it.
 
@@ -33,6 +33,13 @@
 - **How this was read, not confirmed:** “c'est pas ligne” as “it is not aligned”; “gestion de contraste” as both weak contrast and no way to change the theme. How each point was answered is proposed: [ADR 0009](docs/adr/0009-interface.md).
 - **Open point, unchanged:** [VISION.md](VISION.md) still says monochrome. The page now uses one accent colour and three risk colours.
 
+## Confirmed by the owner (2026-12-23, Loop 007)
+
+- **The interface of Loop 006a:** “j'adore ça”, then “J'adore la dernière version. Fait qu'écoute, on continue ça.” Said of the page as a whole; the rules of [ADR 0009](docs/adr/0009-interface.md) were not gone through one by one.
+- **Folders in the page and its JSON:** “tu peux lire ce répertoire-là, mais tu denies tout le reste. Ou tu peux lire et écrire dans ce répertoire-là, et tu peux lire dans tout le reste, mais tu denies le write”, and one more folder to read and write. Then: “Lance-moi ce loop-là […] Intègre la gestion des chemins avec les permissions”.
+- **The small version first:** the folder cards and the other folders now; an editor for allow and ask rules later.
+- **How it is built is proposed:** [ADR 0010](docs/adr/0010-folder-limit.md).
+
 ## Proposed
 
 | Choice                                                             | Detail                                           |
@@ -48,6 +55,7 @@
 | One centred column; the command docked at the bottom of the window | [ADR 0009](docs/adr/0009-interface.md)           |
 | The reasons to skip permissions on the mode cards; three steps     | [ADR 0009](docs/adr/0009-interface.md)           |
 | A theme button for the visit, with nothing stored                  | [ADR 0009](docs/adr/0009-interface.md)           |
+| The folder limit: two official keys, three cards, typed folders    | [ADR 0010](docs/adr/0010-folder-limit.md)        |
 | MIT license                                                        | Assumed in the mission; holder's name missing    |
 | English for the interface and the repository                       | Assumed in the mission                           |
 

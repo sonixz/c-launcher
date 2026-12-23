@@ -51,6 +51,7 @@ The page builds a command and stops there: you run it yourself, in your terminal
 - **Three steps on one page.** How much Claude does alone, what should never happen, copy. Each choice is made in one place, and what you can click looks like it.
 - **Risk you can see.** Each mode says low risk, caution or high risk, in colour and in words.
 - **Deny rules in one click:** keep Claude away from `.env` files and credentials, or from `git push`, `rm` and the web. Write your own too: a rule Claude Code would ignore is refused, with the right one to write.
+- **A folder limit in one click.** Claude's file tools write, or read and write, only in the folder you launch from and in the ones you add. It holds in every mode, Bypass included, and you type no path for the launch folder.
 - **The Bash sandbox**, with strict choices already made. If it cannot run, Claude Code refuses to start instead of going without.
 - **The matching settings JSON**, if you prefer a file.
 - **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.
@@ -58,9 +59,9 @@ The page builds a command and stops there: you run it yourself, in your terminal
 - **Light or dark.** The page follows your system, and a button switches it for the visit.
 - **Your choices stay with you.** The page makes no request and stores nothing. GitHub hosts it and sees visits, like any host.
 
-**Guardrails are not walls.** A mode decides when Claude asks. A deny rule stops the command as Claude writes it, not every way around. The sandbox covers shell commands only. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).
+**Guardrails are not walls.** A mode decides when Claude asks. A deny rule stops the command as Claude writes it, not every way around. A folder limit holds Claude's file tools, not shell commands. The sandbox covers shell commands only. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).
 
-It covers permission mode, deny rules, the Bash sandbox, model and Remote Control today. [What comes next](BACKLOG.md).
+It covers permission mode, deny rules, a folder limit, the Bash sandbox, model and Remote Control today. [What comes next](BACKLOG.md).
 
 **Offline?** The whole thing is one file: [download it](dist/c-launcher.html) (“Download raw file”) and open it in your browser.
 

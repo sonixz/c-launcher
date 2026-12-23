@@ -52,7 +52,7 @@ flowchart LR
   result --> benefit["Benefit: they know<br/>what Claude may do"]
 ```
 
-_Scope: the main use of version 0.5.0. Last reviewed: 2026-12-22._ It starts from a public link, on any screen, with a valid safe command already in view, so nobody installs anything or faces an empty form. The first screen says what the page is and where to start. The first action is one click on a card: each mode carries the reason it answers, such as “It asks me too often”, its risk and what it does, and the page says what that choice changes. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
+_Scope: the main use of version 0.6.0. Last reviewed: 2026-12-23._ It starts from a public link, on any screen, with a valid safe command already in view, so nobody installs anything or faces an empty form. The first screen says what the page is and where to start. The first action is one click on a card: each mode carries the reason it answers, such as “It asks me too often”, its risk and what it does, and the page says what that choice changes. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
 
 ## Goals
 
@@ -75,6 +75,7 @@ _Scope: the main use of version 0.5.0. Last reviewed: 2026-12-22._ It starts fro
 - Refuse a rule that would do nothing, and say what to write. A false guardrail is worse than none.
 - Announce what is missing in words, not with inert buttons.
 - Each choice is made in one place. A second control for the same thing makes people wonder where to click.
+- A limit is named for what it holds. The folder limit holds “Claude's file tools”, and its card says that shell commands are not included.
 - Green, amber and red mean risk and nothing else, and the word is always written next to them. One accent colour marks what can be clicked and what is chosen; it never sits on a risk label, and the riskiest choice stays red once chosen. The look must never make a choice seem safer than it is.
 
 ## Assumptions and risks

@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Added
+
+- A folder limit, in step 2: “Anywhere”, “Write only here” or “Read and write only here”. Here is the folder you start Claude in, so there is no path to type. It holds Claude's file tools in every mode, Bypass included.
+- Other folders to keep open, one path per line. They are written as `--add-dir` with flags and as `permissions.additionalDirectories` in the JSON.
+- A typed folder is refused, with what to write, when it would empty the limit (the disk root, the home folder) or when Claude Code would not open it (a pattern, a variable, a network share).
+- Notes that say what the limit leaves open: shell commands, MCP tools and hooks. A card for it in the Limits section, and a section in the guide.
+- Three catalog entries, with their sources and minimum versions: 2.1.314 for writes, 2.1.257 for reads.
+
+### Changed
+
+- The catalog was checked again on 2026-12-23, with Claude Code 2.1.357.
+- With no folder limit, the same choices give the same command and JSON as 0.5.0.
+
 ## [0.5.0] - 2026-12-22
 
 ### Changed
