@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-006a",
+  "summary": "C-Launcher 0.5.0 is online with a second interface, built after the owner rejected the one from Loop 006: one centred column, each choice made in one place, one accent colour for what can be clicked, and the command docked at the bottom of the window. The same choices give the same command and JSON as 0.4.1, compared on 300 series of choices. Unit, browser and accessibility tests pass from disk, on a local server and on the public page, and a command copied from the public page was run in Claude Code, where its deny rule held. The first two pushes failed CI and published nothing; the second failure named a real defect, text at 2.06 to 1 for an instant when the theme flips, which was fixed before the page went out. Not run: Firefox, Safari, a real phone or tablet, real high-contrast mode, and any test with a person, so whether people now know where to click is not proven. Only the owner accepts the loop.",
+  "delivered": [
+    "One centred column on every screen, 64rem wide at most; equal margins to the pixel at 1280, 1440 and 1920 px, and every block on the same two edges",
+    "A first line that says what the page is (A free command builder for Claude Code), the question, what to do, and Step 1 of 3, all on the first screen",
+    "Step 1: six mode cards, each with its name, its risk, the reason it answers and what it does. The whole card is the target. The five chips at the top are gone: the mode is chosen in one place",
+    "Step 2: five deny-rule cards and the visitor's own rules in one grid, and the sandbox as one wide card with a switch. Model, Remote Control and version are an optional block without a number",
+    "Step 3: the command at rest, whole, with the way to write it, the notes and the settings JSON under it",
+    "The command docked at the bottom of the window on every screen while choosing: 112 px on a laptop and 118 px on a phone, 10 to 20 percent of the window. Two lines on a tall wide window, one on a low or small one, with a button for the rest. Never docked on a window under 30rem tall",
+    "From the docked command, a link to the notes, or to the setting to fix when there is no command yet",
+    "One accent colour for links, chosen cards, ticked boxes, the copy button and the focus ring. Green, amber and red still mean risk, and Bypass stays red once chosen",
+    "A header button that switches light and dark for the visit; nothing is stored",
+    "The limits as four cards with what each layer leaves open; why and for whom as short blocks; where the JSON can live, what is missing and the catalog folded, opened by the links that point to them",
+    "A shorter opening on low laptop windows: 67 px of room between the first row of cards and the command at 1280 by 720, where the first build had 10",
+    "Browser tests rewritten: 17 per target instead of 14, with new ones for the theme button, the centring, the docked command and the instant of a theme switch. On CI, failures now also show as annotations on the run",
+    "A new share image, ADR 0009, an updated layout diagram and project documents, and a devlog page with before and after pictures"
+  ],
+  "changedFiles": [
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS.md",
+    "PRODUCT.md",
+    "README.md",
+    "STATUS.md",
+    "assets/social.html",
+    "assets/social.png",
+    "devlog/img/loop-006a-before-after.png",
+    "devlog/img/loop-006a-bypass.png",
+    "devlog/img/loop-006a-dark.png",
+    "devlog/img/loop-006a-desktop.png",
+    "devlog/img/loop-006a-lower.png",
+    "devlog/img/loop-006a-phone.png",
+    "devlog/img/loop-006a-step2.png",
+    "devlog/img/loop-006a-step3.png",
+    "devlog/img/loop-006a-tablet.png",
+    "devlog/index.html",
+    "devlog/loop-006a.html",
+    "dist/c-launcher.html",
+    "docs/adr/0008-design.md",
+    "docs/adr/0009-interface.md",
+    "loops/006a-mission.md",
+    "loops/006a-report.json",
+    "package-lock.json",
+    "package.json",
+    "playwright.config.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/styles.css",
+    "tests/e2e/launcher.spec.ts"
+  ],
+  "decisions": [
+    "Confirmed by the owner, in their words: the Loop 006 interface was not good enough; centre things, keep it clean, make it obvious where to click and what the page is for; work much harder on it",
+    "Proposed (ADR 0009, which replaces four rules of ADR 0008): one accent colour for what can be clicked and what is chosen; one centred column with the command docked at the bottom; the reasons on the mode cards; three steps that end with the copy; a theme button that stores nothing; the lower part as cards and folded sections",
+    "Assumed: the dictated words c'est pas ligne mean it is not aligned, and gestion de contraste means both weak contrast and no way to change the theme. Both readings were covered",
+    "Assumed: loop id 006a; publication through the existing CI, as in Loop 006. The owner saw two pictures of the page before it was published and had not answered",
+    "Deferred: VISION.md still says monochrome. It was not edited: only the owner changes it",
+    "Changed during the loop: the docked state was first driven by an intersection observer. A jump from the bottom of the page to the top went unseen and left the command out of the window, so the position is now read on each scroll",
+    "Changed during the loop: the fill of a card no longer fades. With a fade, its text sat for an instant on the other theme's colour when the theme flipped. CI found it; a test now reads the fill at the instant of the switch",
+    "Changed during the loop: on a wide window under 50rem tall the opening is shorter and the docked command shows one line, because 10 px of room at 1280 by 720 depended on the fonts of the machine",
+    "Small changes of wording beyond the layout: the Manual card says I'd rather be asked first, the help under Your own rules is shorter with one example in the box, and a problem on the command is now reached by a link instead of opening the panel",
+    "Trade-offs kept: the file is 101.5 KiB (87.2 before); on a 390 px phone the page is 6,919 px long (6,347 before) because cards are taller than rows; the catalog is one click further; the theme is forgotten on reload; on a 1920 px monitor the column takes a little over half the width",
+    "Deviation: the mission asked to look at the pictures of the sweep one by one. They were looked at on contact sheets, each size in at least one theme and one state, not all 178 of them",
+    "Four warnings from the mission renderer were judged false: the items left out of scope (remembering the theme, changes to the commands or JSON) agree with the promise instead of breaking it"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check, lint, typecheck, check:dist",
+      "result": "passed",
+      "notes": "Zero warnings; the committed file matches the source"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "35 tests. On the build computer 33 passed with Windows PowerShell 5.1; the 2 skipped there run in CI. The generator and its tests were not touched"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "34 of 34 in Chromium: 17 from disk with the network off, 17 on a local server. Keyboard only, 12 screen sizes, short screens, forced colours, reduced motion and accessibility included"
+    },
+    {
+      "command": "C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test",
+      "result": "passed",
+      "notes": "17 of 17 on the public page, which is byte for byte the repository's file"
+    },
+    {
+      "command": "Old page against new page, same choices",
+      "result": "passed",
+      "notes": "300 seeded series of choices on the 0.4.1 page and the final one: 300 identical for command, JSON, errors and notes (112 with a command, 188 refused by both)"
+    },
+    {
+      "command": "Screenshot sweep, 15 sizes, light and dark",
+      "result": "passed",
+      "notes": "320x640 to 2560x1440, and 844x390, 640x360, 320x180: 30 cases, at rest, with many choices and with the command unfolded. No sideways scrolling, nothing sticking out, no target under 24 px, no console error. Run twice on the final page: with the default Linux fonts and with Segoe UI and Consolas, the fonts a Windows visitor gets"
+    },
+    {
+      "command": "Screenshots looked at, on contact sheets",
+      "result": "passed",
+      "notes": "Each size was looked at in at least one theme and one state, on contact sheets, and 390, 1280 and 1440 px in both themes. Not every one of the 178 pictures of the two final sweeps was opened. Defects found by eye and fixed: a header that pushed the theme button off a phone, a command squeezed beside its button on a phone, text spaced too wide in the cards, a third line showing under a command cut at two, a share image whose command ran off the edge"
+    },
+    {
+      "command": "First screen at 1280x720 and 390x844",
+      "result": "passed",
+      "notes": "Laptop: the line that says what the page is, the headline, Step 1 of 3, the whole first row of cards and Copy, with the first row ending 67 px above the command. Phone: headline, what to do, Step 1 of 3, the whole first card and Copy. On the smallest phone tested, 320x640, the first card starts under the docked command"
+    },
+    {
+      "command": "Centring and edges, measured",
+      "result": "passed",
+      "notes": "At 1280, 1440 and 1920 px: left and right margins equal within 1 px, the six blocks share the same right edge, five of them the same left edge, and the headline is on the page's axis. A browser test keeps it"
+    },
+    {
+      "command": "Contrast, measured on the page",
+      "result": "passed",
+      "notes": "82 kinds of text and edges in three states and both themes. Lowest text: 5.12 to 1 (4.5 asked). Lowest edge of a control or of a chosen state: 3.14 to 1 (3 asked). axe finds no contrast problem"
+    },
+    {
+      "command": "axe accessibility scans",
+      "result": "passed",
+      "notes": "Light and dark, every conditional field and every folded section open, at 1280, 768 and 360 px, with the command folded and unfolded, and right after the theme button: no violation"
+    },
+    {
+      "command": "Keyboard only",
+      "result": "passed",
+      "notes": "Skip link, a card with the arrows, every control up to Copy, then the method and the terminal on the command. The theme button is reached with Tab and switched with Enter. The focus ring uses the accent colour, measured at 6 to 1 or more against the page, and was seen on a picture"
+    },
+    {
+      "command": "Short screens",
+      "result": "passed",
+      "notes": "844x390, 640x360 and 320x180: the command is not docked and nothing sticks out. 640x360 stands for a 1280x720 screen at 200 percent zoom; a real browser zoom was not tried"
+    },
+    {
+      "command": "Forced colours and reduced motion, emulated",
+      "result": "passed",
+      "notes": "Chosen cards, the sandbox card and the terminal choice keep an outline; round marks, ticks and switches fall back to the system's controls; no animation runs. Pictures looked at"
+    },
+    {
+      "command": "Five font sets",
+      "result": "passed",
+      "notes": "17 of 17 from disk with DejaVu Sans, Segoe UI with Consolas, Ubuntu Sans, DejaVu Serif, and with a monospace font forced everywhere. The first build failed with the last two"
+    },
+    {
+      "command": "No request, nothing stored, same Content Security Policy",
+      "result": "passed",
+      "notes": "Same directives as 0.4.1, only the hashes differ. Opening the public page makes one request, the page itself. localStorage, sessionStorage and cookies are empty after a series of choices and a theme switch. File size: 101.5 KiB, 87.2 before"
+    },
+    {
+      "command": "Real use: command copied from the public page, run as is",
+      "result": "passed",
+      "notes": "In Chromium on the public 0.5.0 page: one click on the card that says It asks me too often, one on Delete with rm, then Copy. The clipboard held claude --disallowedTools 'Bash(rm *)' --permission-mode auto. Run as is in Claude Code 2.1.357 in a throwaway folder and asked to delete a file with rm: refused by the rule, and the file was still there"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Run 51245556576 on commit 1261967: check, secrets and publish. Before it, runs 51242147606 and 51244774590 failed in the browser tests, and nothing was published"
+    },
+    {
+      "command": "A failing check stops the publication",
+      "result": "passed",
+      "notes": "Seen for real, not provoked: after the first failed run the public page was still the 0.4.1 file, byte for byte, and the publish job was skipped in both failed runs"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "The 5 diagrams in PRODUCT, ARCHITECTURE and INFRASTRUCTURE rendered with Mermaid; the 2 changed ones pass lint_diagrams"
+    },
+    {
+      "command": "Documentation links",
+      "result": "passed",
+      "notes": "Every local link in the Markdown files points to a file that exists"
+    },
+    {
+      "command": "gitleaks 8.30.1",
+      "result": "passed",
+      "notes": "No leak found, here and in CI"
+    },
+    {
+      "command": "Firefox and Safari",
+      "result": "not_run",
+      "notes": "Only Chromium is installed here. The page now uses light-dark() and :has(), which need browsers from 2024 or later"
+    },
+    {
+      "command": "A real phone and tablet",
+      "result": "not_run",
+      "notes": "Sizes and touch were simulated. The docked command with a real on-screen keyboard was not seen"
+    },
+    {
+      "command": "Windows high-contrast mode, for real",
+      "result": "not_run",
+      "notes": "Forced colours were emulated in Chromium"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. The owner's reaction to version 0.4.1 started this loop; nobody has used 0.5.0 yet"
+    },
+    {
+      "command": "Share preview on a real network",
+      "result": "not_run",
+      "notes": "The new image is online; no network was asked to render it"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Owner: look at the new page on their own screen and say what still bothers them. The pictures in the devlog were made here, with Windows fonts",
+    "Usability test with a real person, starting from the public link",
+    "Owner: acceptance of loops 001a, 003, 006 and 006a",
+    "Owner: confirm or change the proposed decisions, ADR 0007, ADR 0008 and ADR 0009 included",
+    "Owner: say whether monochrome in VISION.md changes; the page uses one accent colour and three risk colours",
+    "Owner: say whether the theme should be remembered, which would need storage",
+    "Owner: copyright holder's name in LICENSE",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging",
+    "Owner: pull request 1 from Dependabot",
+    "Firefox, Safari, a real phone and tablet, Windows high-contrast mode, a real browser zoom at 200 percent",
+    "On a 320 px phone the first card starts under the docked command",
+    "The catalog was checked against Claude Code 2.1.355; the version installed here is now 2.1.357",
+    "Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on",
+    "The share preview on a real network",
+    "Second Brain: nothing of Loops 006 and 006a is recorded, its server did not connect in this session",
+    "Allow and ask rules, and MCP files; Loops 002, 004 and 005"
+  ],
+  "recommendedNextSteps": [
+    "Open https://sonixz.github.io/c-launcher/ on your own screen, in light and in dark, and say what still bothers you: the interface is proposed, not accepted",
+    "Have one person who has never seen the page get a command from it, with docs/usability-test.md: it is the only way to know whether people now see where to click",
+    "Decide the open points on colour and theme, so that VISION.md and ADR 0009 say the same thing",
+    "Then share the page, starting with one community of Claude Code users, once the LICENSE names its holder"
+  ],
+  "reportedAt": "2026-12-22T23:45:00-05:00",
+  "submittedBy": "Claude Fable 5.2 (Claude Code)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop 006a — Interface, second pass · C-Launcher</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#202421;--muted:#5c645c;--accent:#3a6253;--card:#fff;--line:#dfe3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#151816;--fg:#e8ebe7;--muted:#a3aba3;--accent:#8fc2a8;--card:#1d211e;--line:#2d332e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.03em}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}a{color:var(--accent)}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+figure{margin:18px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.nav{font-size:14px;color:var(--muted)}.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;color:inherit;text-decoration:none}
+.entry:hover{border-color:var(--accent)}.entry small{color:var(--muted)}
+  td { overflow-wrap: anywhere; }
+  .pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.pair figure{flex:1 1 220px;max-width:390px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Devlog</a> · C-Launcher</p>
+<h1>Loop 006a — Interface, second pass</h1>
+<p class="lead">2026-12-22 · One centred column, one accent colour, each choice in one place, and the command always at the bottom of the window.</p>
+
+<h2>Why</h2>
+<p>Loop 006 gave the page a new look, from a mockup the owner had approved. Then the owner used the real page:</p>
+<blockquote lang="fr">J'aime le projet, mais là, j'aime pas l'interface. on l'a comme amélioré, mais elle est pas tant intuitive. Je sais comme pas trop cliquer, c'est pas ligne, j'ai pas de gestion de contraste. Il y a du texte en bas, écoute, t'es sur Fable 5.2 extra, là, travaille vraiment plus fort que ça, là, au moins x10 de ce que je vois, là. Mets les choses centrées, assure-toi que c'est clean, là, que les gens savent où cliquer, puis ils savent c'est quoi le purpose de ça, là, ok?</blockquote>
+<p>Looking at version 0.4.1 with those words in mind, each one pointed at something. The opening was pushed to the left, with the right half of the screen empty. The two columns had very different heights, so one side was blank for about 3,000 px. Colour was kept for risk, so nothing but the copy button said “click here”. The mode could be chosen in two places, the chips at the top and the rows under them. And the lower third was four sections of prose.</p>
+
+<figure>
+  <img src="img/loop-006a-before-after.png" width="1864" height="635" alt="Left, version 0.4.1: headline and chips on the left, a list of modes, the command in a second column, the right side empty. Right, version 0.5.0: everything on one centred axis, six mode cards in a grid, and the command in a dark bar at the bottom of the window.">
+  <figcaption>The first screen at 1440 by 900, before and after, with nothing chosen yet.</figcaption>
+</figure>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>One centred column.</strong> Every block starts and ends on the same two edges, and the margins are equal on both sides.</li>
+  <li><strong>The page says what it is.</strong> One line above the question: a free command builder for Claude Code. One sentence under it says what to do, and “Step 1 of 3” says where to start.</li>
+  <li><strong>One place per choice.</strong> Each mode is a card with its name, its risk, the reason it answers and what it does. The reasons are no longer buttons somewhere else. The whole card is the target.</li>
+  <li><strong>One colour for what can be clicked.</strong> Blue marks links, the chosen card, ticked boxes, the copy button and the focus ring. Green, amber and red still mean risk and nothing else, and the Bypass card turns red, not blue, once chosen.</li>
+  <li><strong>The command stays at the bottom of the window.</strong> On every screen, while you choose. At the end of the page it takes its place in step 3 and shows everything: the whole command, the way to write it, the notes.</li>
+  <li><strong>Light or dark, your call.</strong> The page follows the system, and a button in the header switches it for the visit. Nothing is stored.</li>
+  <li><strong>Less text to wade through.</strong> The limits are four cards, each with what it leaves open. Why the page exists and who it is for are short blocks. The rest is folded until asked for.</li>
+  <li><strong>Nothing else moved.</strong> No new option, no request, no stored data, the same security policy, and the same command for the same choices.</li>
+</ul>
+
+<figure>
+  <img src="img/loop-006a-desktop.png" width="1440" height="1000" alt="Desktop, light. The Auto card is chosen, with a blue edge and a filled mark, and is marked caution. Under the cards, a line says what Auto changes. At the bottom, the command with one deny rule and a Copy command button.">
+  <figcaption>One click on a card: the card, the line under the grid and the command change together.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-step2.png" width="1440" height="900" alt="Step 2 of 3, What should never happen. Six cards: two ticked rule sets in blue, three others, and a box for your own rules. Under them the sandbox card with its switch on. The command at the bottom is cut at two lines, with a More button.">
+  <figcaption>Step 2. Each rule set says how many rules it writes. A long command is cut at two lines while it floats.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-step3.png" width="1440" height="900" alt="Step 3 of 3, Copy your command. The whole command in a dark panel with its summary and the terminal choice, then a card to choose flags, a settings file or inline JSON, then the notes, two of them marked Caution.">
+  <figcaption>Step 3. The command has stopped floating: all of it, then how to write it, then what to know before running it.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-bypass.png" width="1440" height="900" alt="Bypass permissions is chosen: its card is red, a red box under the grid asks to confirm a container or a VM, and the command bar says to fix the marked setting, with a link Show what to fix.">
+  <figcaption>Bypass is the only card that turns red. No command until its box is ticked, and the docked command says where to go.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-dark.png" width="1440" height="900" alt="The same page in dark: dark cards, the chosen ones edged in a lighter blue, and the command panel with a lighter outline.">
+  <figcaption>Dark, reached here with the header button.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-phone.png" width="1668" height="916" alt="Four phone screens. Before: headline on the left and a row of chips cut at the edge. After: a centred opening and the first card above a short command bar. Then the bar unfolded, with the whole command and a wide Copy button. Then step 3, with the command at rest.">
+  <figcaption>390 px wide: before, after, the docked command unfolded, and step 3.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-tablet.png" width="768" height="1024" alt="Tablet. Two columns of mode cards, all six visible, and the short command bar at the bottom.">
+  <figcaption>A tablet gets two cards per row and the short bar.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-006a-lower.png" width="1864" height="635" alt="Left: What these settings do not do, as four cards, each with a box that says what it leaves open. Right: Why this page exists in three short columns, Who it is for in four cards, and the folded reference sections.">
+  <figcaption>The lower part: a few blocks to scan, and three folded sections.</figcaption>
+</figure>
+
+<h2>Two pushes that did not go out</h2>
+<p>The checks passed here, on five sets of fonts in the end. On GitHub the first push failed, and its log cannot be read without signing in. Two weak points were found by guessing and fixed: a test that measured a position while the page was still scrolling, and a first row of cards that had only 10 px of room above the command on a 1280 by 720 window. The second push failed too. This time the tests wrote their failure where it can be read, and it was none of the above:</p>
+<p>right after a theme change, a link on a chosen card was too hard to read. The card's fill faded over 0.12 seconds while its text changed at once, so for an instant the text sat on the other theme's colour, at 2.06 to 1. The machine on GitHub is fast enough to look during that instant; the one here is not.</p>
+<p>The fill no longer fades, and a test reads it at the instant of the switch. The third push passed and went online. Through all of it the public page stayed on version 0.4.1, byte for byte: a failing check does stop a publication, which had never been seen before.</p>
+
+<h2>Measured</h2>
+<table>
+  <tr><th></th><th>0.4.1</th><th>0.5.0</th></tr>
+  <tr><td>Form height on a 1440 px screen</td><td>1,828 px</td><td>1,463 px</td></tr>
+  <tr><td>Room between the first row of choices and the command, 1280 by 720</td><td>beside it</td><td>67 px</td></tr>
+  <tr><td>Docked command on a 390 px phone</td><td>116 px</td><td>118 px</td></tr>
+  <tr><td>Page length on a 390 px phone</td><td>6,347 px</td><td>6,919 px</td></tr>
+  <tr><td>Words on the page before any fold is opened</td><td>1,062</td><td>954</td></tr>
+  <tr><td>Places where the mode can be chosen</td><td>2</td><td>1</td></tr>
+  <tr><td>Lowest contrast of text, both themes</td><td>not measured</td><td>5.12 to 1</td></tr>
+  <tr><td>File size</td><td>87.2 KiB</td><td>101.5 KiB</td></tr>
+</table>
+<p>Measured with the default fonts of the build computer, which are wider than most. Some numbers got worse on purpose: cards are taller than rows, so the page is longer on a phone, and the file grew by a sixth. On the smallest phone tested, 320 by 640, the first card starts under the docked command.</p>
+
+<h2>Tried for real</h2>
+<p>On the public page, in Chromium: one click on the card that says “It asks me too often.”, one on “Delete with rm”, then Copy. The clipboard held <code>claude --disallowedTools 'Bash(rm *)' --permission-mode auto</code>. Run as is in Claude Code 2.1.357, in a throwaway folder, and asked to delete a file with <code>rm</code>: refused by the rule, and the file was still there.</p>
+<p>The old page and the new one were also driven with the same 300 random series of choices. All 300 gave the same command, JSON, errors and notes.</p>
+<p>What has not happened yet: a person using this page. The pictures above were made on the build computer with the fonts a Windows visitor gets. Whether people now see where to click is for the owner, and then a first outside visitor, to say.</p>
+
+<h2>Checks</h2>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+  <tr><td>npm run format:check, lint, typecheck, check:dist</td><td>passed</td><td>Zero warnings; the committed file matches the source</td></tr>
+  <tr><td>npm test</td><td>passed</td><td>35 tests. On the build computer 33 passed with Windows PowerShell 5.1; the 2 skipped there run in CI. The generator and its tests were not touched</td></tr>
+  <tr><td>npm run test:e2e</td><td>passed</td><td>34 of 34 in Chromium: 17 from disk with the network off, 17 on a local server. Keyboard only, 12 screen sizes, short screens, forced colours, reduced motion and accessibility included</td></tr>
+  <tr><td>C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test</td><td>passed</td><td>17 of 17 on the public page, which is byte for byte the repository's file</td></tr>
+  <tr><td>Old page against new page, same choices</td><td>passed</td><td>300 seeded series of choices on the 0.4.1 page and the final one: 300 identical for command, JSON, errors and notes (112 with a command, 188 refused by both)</td></tr>
+  <tr><td>Screenshot sweep, 15 sizes, light and dark</td><td>passed</td><td>320x640 to 2560x1440, and 844x390, 640x360, 320x180: 30 cases, at rest, with many choices and with the command unfolded. No sideways scrolling, nothing sticking out, no target under 24 px, no console error. Run twice on the final page: with the default Linux fonts and with Segoe UI and Consolas, the fonts a Windows visitor gets</td></tr>
+  <tr><td>Screenshots looked at, on contact sheets</td><td>passed</td><td>Each size was looked at in at least one theme and one state, on contact sheets, and 390, 1280 and 1440 px in both themes. Not every one of the 178 pictures of the two final sweeps was opened. Defects found by eye and fixed: a header that pushed the theme button off a phone, a command squeezed beside its button on a phone, text spaced too wide in the cards, a third line showing under a command cut at two, a share image whose command ran off the edge</td></tr>
+  <tr><td>First screen at 1280x720 and 390x844</td><td>passed</td><td>Laptop: the line that says what the page is, the headline, Step 1 of 3, the whole first row of cards and Copy, with the first row ending 67 px above the command. Phone: headline, what to do, Step 1 of 3, the whole first card and Copy. On the smallest phone tested, 320x640, the first card starts under the docked command</td></tr>
+  <tr><td>Centring and edges, measured</td><td>passed</td><td>At 1280, 1440 and 1920 px: left and right margins equal within 1 px, the six blocks share the same right edge, five of them the same left edge, and the headline is on the page's axis. A browser test keeps it</td></tr>
+  <tr><td>Contrast, measured on the page</td><td>passed</td><td>82 kinds of text and edges in three states and both themes. Lowest text: 5.12 to 1 (4.5 asked). Lowest edge of a control or of a chosen state: 3.14 to 1 (3 asked). axe finds no contrast problem</td></tr>
+  <tr><td>axe accessibility scans</td><td>passed</td><td>Light and dark, every conditional field and every folded section open, at 1280, 768 and 360 px, with the command folded and unfolded, and right after the theme button: no violation</td></tr>
+  <tr><td>Keyboard only</td><td>passed</td><td>Skip link, a card with the arrows, every control up to Copy, then the method and the terminal on the command. The theme button is reached with Tab and switched with Enter. The focus ring uses the accent colour, measured at 6 to 1 or more against the page, and was seen on a picture</td></tr>
+  <tr><td>Short screens</td><td>passed</td><td>844x390, 640x360 and 320x180: the command is not docked and nothing sticks out. 640x360 stands for a 1280x720 screen at 200 percent zoom; a real browser zoom was not tried</td></tr>
+  <tr><td>Forced colours and reduced motion, emulated</td><td>passed</td><td>Chosen cards, the sandbox card and the terminal choice keep an outline; round marks, ticks and switches fall back to the system's controls; no animation runs. Pictures looked at</td></tr>
+  <tr><td>Five font sets</td><td>passed</td><td>17 of 17 from disk with DejaVu Sans, Segoe UI with Consolas, Ubuntu Sans, DejaVu Serif, and with a monospace font forced everywhere. The first build failed with the last two</td></tr>
+  <tr><td>No request, nothing stored, same Content Security Policy</td><td>passed</td><td>Same directives as 0.4.1, only the hashes differ. Opening the public page makes one request, the page itself. localStorage, sessionStorage and cookies are empty after a series of choices and a theme switch. File size: 101.5 KiB, 87.2 before</td></tr>
+  <tr><td>Real use: command copied from the public page, run as is</td><td>passed</td><td>In Chromium on the public 0.5.0 page: one click on the card that says It asks me too often, one on Delete with rm, then Copy. The clipboard held claude --disallowedTools 'Bash(rm *)' --permission-mode auto. Run as is in Claude Code 2.1.357 in a throwaway folder and asked to delete a file with rm: refused by the rule, and the file was still there</td></tr>
+  <tr><td>GitHub Actions on main</td><td>passed</td><td>Run 51245556576 on commit 1261967: check, secrets and publish. Before it, runs 51242147606 and 51244774590 failed in the browser tests, and nothing was published</td></tr>
+  <tr><td>A failing check stops the publication</td><td>passed</td><td>Seen for real, not provoked: after the first failed run the public page was still the 0.4.1 file, byte for byte, and the publish job was skipped in both failed runs</td></tr>
+  <tr><td>Mermaid diagrams</td><td>passed</td><td>The 5 diagrams in PRODUCT, ARCHITECTURE and INFRASTRUCTURE rendered with Mermaid; the 2 changed ones pass lint_diagrams</td></tr>
+  <tr><td>Documentation links</td><td>passed</td><td>Every local link in the Markdown files points to a file that exists</td></tr>
+  <tr><td>gitleaks 8.30.1</td><td>passed</td><td>No leak found, here and in CI</td></tr>
+  <tr><td>Firefox and Safari</td><td>not_run</td><td>Only Chromium is installed here. The page now uses light-dark() and :has(), which need browsers from 2024 or later</td></tr>
+  <tr><td>A real phone and tablet</td><td>not_run</td><td>Sizes and touch were simulated. The docked command with a real on-screen keyboard was not seen</td></tr>
+  <tr><td>Windows high-contrast mode, for real</td><td>not_run</td><td>Forced colours were emulated in Chromium</td></tr>
+  <tr><td>Usability test with a real person</td><td>not_run</td><td>Needs a person. The owner's reaction to version 0.4.1 started this loop; nobody has used 0.5.0 yet</td></tr>
+  <tr><td>Share preview on a real network</td><td>not_run</td><td>The new image is online; no network was asked to render it</td></tr>
+</table>
+
+<h2>What is left</h2>
+<ul>
+  <li>Owner: look at the new page on their own screen and say what still bothers them. The pictures in the devlog were made here, with Windows fonts</li>
+  <li>Usability test with a real person, starting from the public link</li>
+  <li>Owner: acceptance of loops 001a, 003, 006 and 006a</li>
+  <li>Owner: confirm or change the proposed decisions, ADR 0007, ADR 0008 and ADR 0009 included</li>
+  <li>Owner: say whether monochrome in VISION.md changes; the page uses one accent colour and three risk colours</li>
+  <li>Owner: say whether the theme should be remembered, which would need storage</li>
+  <li>Owner: copyright holder's name in LICENSE</li>
+  <li>Owner, repository settings: private vulnerability reporting, and CI required before merging</li>
+  <li>Owner: pull request 1 from Dependabot</li>
+  <li>Firefox, Safari, a real phone and tablet, Windows high-contrast mode, a real browser zoom at 200 percent</li>
+  <li>On a 320 px phone the first card starts under the docked command</li>
+  <li>The catalog was checked against Claude Code 2.1.355; the version installed here is now 2.1.357</li>
+  <li>Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on</li>
+  <li>The share preview on a real network</li>
+  <li>Second Brain: nothing of Loops 006 and 006a is recorded, its server did not connect in this session</li>
+  <li>Allow and ask rules, and MCP files; Loops 002, 004 and 005</li>
+</ul>
+
+<p class="nav">Mission: <code>loops/006a-mission.md</code> · Report: <code>loops/006a-report.json</code> · Design rules: <code>docs/adr/0009-interface.md</code></p>
+</main>
+</body>
+</html>

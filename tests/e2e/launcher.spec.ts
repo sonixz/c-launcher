@@ -315,6 +315,15 @@ test('the theme button switches light and dark, and nothing is stored', async ({
   await app.emulateMedia({ colorScheme: 'light' });
   const background = () => app.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const light = await background();
+  // With the keyboard: after the skip link and the five links of the menu.
+  for (let i = 0; i < 7; i++) await app.keyboard.press('Tab');
+  await expect(app.getByRole('button', { name: 'Switch to dark theme' })).toBeFocused();
+  await app.keyboard.press('Enter');
+  await expect(app.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await background()).not.toBe(light);
+  await app.keyboard.press('Enter');
+  await expect(app.locator('html')).toHaveAttribute('data-theme', 'light');
+  // With the mouse.
   await app.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(app.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await background()).not.toBe(light);

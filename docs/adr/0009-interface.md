@@ -13,7 +13,7 @@ Looked at on 2026-12-22 at 1440 by 900: the opening was aligned left with the ri
 ## Decision
 
 - **One centred column on every screen**, 64rem wide at most. Choices sit in grids of three cards, two under 60rem, one under 40rem.
-- **The command is docked at the bottom of the window while choosing**, on every screen, and takes its place in step 3 at the end. Docked, it shows two lines on a wide screen and one on a small one, with a button for the rest. On a window under 30rem tall it never floats.
+- **The command is docked at the bottom of the window while choosing**, on every screen, and takes its place in step 3 at the end. Docked, it shows two lines on a tall wide window and one on a small or low one, with a button for the rest. On a window under 30rem tall it never floats; under 50rem tall, the opening is shorter so that the first row of choices stays above it.
 - **One accent colour, blue, marks what can be clicked and what is chosen:** links, the chosen card, ticked boxes, the copy button, the focus ring. Green, amber and red keep meaning risk, with the word written. The accent never sits on a risk label, and the Bypass card turns red, not blue, once chosen.
 - **One place per choice.** The five reasons to skip permissions are written on the mode cards. A card holds the mode's name, its risk, the reason it answers and what it does, and the whole card is the target. The chips at the top are gone.
 - **Three steps that end with the result:** how much Claude does alone, what should never happen, copy your command. Model, Remote Control and version are an optional block without a number.
