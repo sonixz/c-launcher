@@ -9,12 +9,15 @@
       width: 1200px;
       height: 630px;
       margin: 0;
-      padding: 56px 72px;
+      padding: 48px 72px 56px;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      background: #0d0e11;
-      color: #ecebe8;
+      background:
+        radial-gradient(900px 360px at 50% -120px, #1a2350, transparent 72%) no-repeat,
+        #0b0d12;
+      color: #eef0f5;
       font:
         30px/1.4 system-ui,
         -apple-system,
@@ -23,6 +26,7 @@
         'Helvetica Neue',
         Arial,
         sans-serif;
+      text-align: center;
     }
     p,
     h1 {
@@ -32,57 +36,67 @@
     s {
       font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
     }
-    .brand {
-      font-size: 28px;
-      font-weight: 700;
+    .kicker {
+      padding: 8px 24px;
+      border: 2px solid #2a3140;
+      border-radius: 999px;
+      background: #151a23;
+      color: #c3c9d5;
+      font-size: 24px;
+      font-weight: 600;
     }
     h1 {
-      font-size: 68px;
+      font-size: 76px;
       font-weight: 800;
       line-height: 1.12;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.035em;
     }
     s {
       font-size: 0.8em;
+      font-weight: 700;
       letter-spacing: -0.05em;
-      color: #a3a8b1;
-      text-decoration: line-through 5px #ff8b83;
+      color: #c3c9d5;
+      text-decoration: line-through 4px #ff8b83;
     }
-    .terminal {
+    .panel {
+      box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
-      padding: 26px 32px;
-      border: 2px solid #3d424d;
-      border-radius: 20px;
-      background: #000;
+      width: 100%;
+      padding: 20px 20px 20px 32px;
+      border: 2px solid #66718a;
+      border-radius: 24px;
+      background: #171c27;
+      text-align: left;
     }
-    .terminal p {
+    .panel p {
       white-space: nowrap;
     }
-    .terminal .mono {
-      font-size: 29px;
+    .panel .mono {
+      color: #cdd3de;
+      font-size: 32px;
     }
-    .terminal span {
-      color: #a6acb6;
+    .panel span {
+      color: #9aa3b2;
     }
-    .terminal strong {
+    .panel strong {
       color: #fff;
     }
     .copy {
-      padding: 12px 22px;
-      border-radius: 12px;
-      background: #fff;
-      color: #111318;
-      font-size: 24px;
+      padding: 14px 28px;
+      border-radius: 14px;
+      background: #8ea2ff;
+      color: #0b0d12;
+      font-size: 26px;
       font-weight: 700;
     }
   </style>
-  <p class="brand mono">&gt;_ c-launcher</p>
+  <p class="kicker">A free command builder for Claude Code</p>
   <h1>Still starting Claude with<br /><s>--dangerously-skip-permissions</s>?</h1>
-  <div class="terminal">
+  <div class="panel">
     <p class="mono"><span>$</span> claude <strong>--permission-mode</strong> auto</p>
-    <p class="copy">Launch with guardrails</p>
+    <p class="copy">Copy command</p>
   </div>
 </html>

@@ -35,6 +35,8 @@ const NOTE_LABEL: Record<Note['level'], string> = {
 };
 const ACCOUNT_MODEL_HELP =
   'Nothing is written about the model, so Claude Code uses the one from your account or settings.';
+/** On the Manual card, which answers no reason to skip permissions. A wish, not a claim. */
+const MANUAL_REASON = 'I’d rather be asked first.';
 
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -61,38 +63,45 @@ function riskTag(level: RiskLevel): HTMLElement {
 const form = byId('configure', HTMLFormElement);
 const commandBox = byId('command', HTMLPreElement);
 const jsonBox = byId('json', HTMLPreElement);
-const status = byId('status', HTMLParagraphElement);
+const status = byId('status', HTMLDivElement);
 const terminal = byId('output', HTMLElement);
 const toggle = byId('term-toggle', HTMLButtonElement);
+const notesLink = byId('notes-link', HTMLAnchorElement);
 const input = (id: string): HTMLInputElement => byId(id, HTMLInputElement);
 const select = (id: string): HTMLSelectElement => byId(id, HTMLSelectElement);
 const textarea = (id: string): HTMLTextAreaElement => byId(id, HTMLTextAreaElement);
 
+/** One card per mode: its name and risk, the reason it answers, what it does, its source. */
 function renderModes(): void {
   byId('modes', HTMLDivElement).append(
     ...PERMISSION_MODES.map((entry) => {
+      const reason = SWAPS.find((swap) => swap.mode === entry.value)?.reason ?? MANUAL_REASON;
+      const id = `mode-${entry.value}`;
+      const radio = el('input', {
+        type: 'radio',
+        name: 'mode',
+        value: entry.value,
+        defaultChecked: entry.value === DEFAULT_CONFIG.mode,
+      });
+      // A short name, and the rest as its description: the card also holds a link.
+      radio.setAttribute('aria-labelledby', `${id}-name ${id}-risk`);
+      radio.setAttribute('aria-describedby', `${id}-quote ${id}-text`);
+      const risk = riskTag(entry.risk.level);
+      risk.id = `${id}-risk`;
       const option = el(
-        'div',
+        'label',
         { className: 'option' },
+        radio,
+        el('span', { className: 'name', id: `${id}-name` }, entry.label),
+        risk,
         el(
-          'label',
-          {},
-          el('input', {
-            type: 'radio',
-            name: 'mode',
-            value: entry.value,
-            defaultChecked: entry.value === DEFAULT_CONFIG.mode,
-          }),
-          el(
-            'span',
-            {},
-            el('strong', {}, entry.label),
-            ' ',
-            riskTag(entry.risk.level),
-            el('span', { className: 'text' }, entry.summary),
-          ),
+          'span',
+          { className: 'about' },
+          el('span', { className: 'quote', id: `${id}-quote` }, `“${reason}”`),
+          el('span', { className: 'text', id: `${id}-text` }, entry.summary),
+          ' ',
+          docsLink(entry),
         ),
-        docsLink(entry),
       );
       option.dataset.level = entry.risk.level;
       return option;
@@ -106,18 +115,14 @@ const presetCounts = new Map<DenyPresetId, HTMLElement>();
 function renderDenyPresets(): void {
   byId('deny-presets', HTMLDivElement).append(
     ...DENY_PRESETS.map((preset) => {
-      const count = el('span', { className: 'count' });
+      const count = el('span', { className: 'rules' });
       presetCounts.set(preset.id, count);
       return el(
         'label',
         { className: 'option' },
         el('input', { type: 'checkbox', name: 'deny', value: preset.id }),
-        el(
-          'span',
-          {},
-          el('strong', {}, preset.label),
-          el('span', { className: 'text' }, preset.help),
-        ),
+        el('span', { className: 'name' }, preset.label),
+        el('span', { className: 'text' }, preset.help),
         count,
       );
     }),
@@ -128,48 +133,20 @@ const plural = (count: number, word: string): string =>
   `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 
 function docsLink(entry: CatalogEntry): HTMLElement {
-  const link = el('a', { href: entry.sources[0].url }, 'docs');
+  const link = el('a', { href: entry.sources[0].url, className: 'docs' }, 'docs');
   link.setAttribute('aria-label', `docs: ${entry.label}`);
   return link;
 }
 
-/** The reasons to skip permissions, as buttons: each one picks the mode that answers it. */
-function renderReasons(): void {
-  byId('reasons', HTMLDivElement).append(
-    ...SWAPS.map((swap) => {
-      const button = el('button', { type: 'button', className: 'chip' }, `“${swap.reason}”`);
-      button.dataset.mode = swap.mode;
-      button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        chooseMode(swap.mode);
-      });
-      return button;
-    }),
-  );
-}
-
+/** Under the cards: what the chosen mode changes, in answer to the reason written on it. */
 function showReason(mode: PermissionMode): void {
   const swap = SWAPS.find((entry) => entry.mode === mode);
   const label = PERMISSION_MODES.find((entry) => entry.value === mode)?.label ?? mode;
-  for (const chip of document.querySelectorAll<HTMLElement>('#reasons .chip')) {
-    chip.setAttribute('aria-pressed', String(chip.dataset.mode === mode));
-  }
   const answer = byId('reason-answer', HTMLParagraphElement);
-  const text = swap ? `→ ${label}. ${swap.guardrail}` : '';
+  const text = swap ? `${label}. ${swap.guardrail}` : '';
   // Only when it changes: this line is announced to screen readers.
   if (answer.textContent === text) return;
-  answer.replaceChildren(...(swap ? [el('strong', {}, `→ ${label}.`), ` ${swap.guardrail}`] : []));
-}
-
-function chooseMode(mode: PermissionMode): void {
-  const radio = form.querySelector(`input[name="mode"][value="${mode}"]`);
-  if (!(radio instanceof HTMLInputElement)) return;
-  radio.checked = true;
-  update();
-  // Bypass gives no command until its box is ticked: bring that box into view.
-  const target =
-    mode === 'bypassPermissions' ? byId('bypass-row', HTMLDivElement) : radio.closest('.option');
-  target?.scrollIntoView({ block: 'nearest' });
+  answer.replaceChildren(...(swap ? [el('strong', {}, `${label}.`), ` ${swap.guardrail}`] : []));
 }
 
 function renderModels(): void {
@@ -311,11 +288,57 @@ function openTerminal(open: boolean): void {
   terminal.toggleAttribute('data-open', open);
   toggle.setAttribute('aria-expanded', String(open));
   toggle.textContent = open ? 'Less' : 'More';
+  measureCommand();
+}
+
+/** Whether the docked command is cut short: only then is there more to show on a wide screen. */
+function measureCommand(): void {
+  if (terminal.hasAttribute('data-open')) return;
+  terminal.toggleAttribute(
+    'data-long',
+    commandBox.scrollHeight > commandBox.clientHeight + 1 ||
+      commandBox.scrollWidth > commandBox.clientWidth + 1,
+  );
+}
+
+/** One message at the top of the window. A brief one fades; one that asks for a key stays. */
+function say(text: string, brief = true): void {
+  status.textContent = text;
+  status.toggleAttribute('data-brief', false);
+  if (text === '' || !brief) return;
+  // Reading the box restarts the fade when the same message is said twice.
+  status.getBoundingClientRect();
+  status.toggleAttribute('data-brief', true);
+}
+
+/** From the docked command to what it needs: the notes, or the setting to fix. */
+function renderNotesLink(result: LaunchResult): void {
+  const problem = result.problems.at(0);
+  notesLink.toggleAttribute('data-fix', problem !== undefined);
+  if (problem !== undefined) {
+    notesLink.href = `#${problem.field === 'method' ? 'method-title' : problem.field}`;
+    notesLink.textContent = 'Show what to fix';
+    notesLink.dataset.level = 'high';
+    return;
+  }
+  const level = (['high', 'caution', 'info'] as const).find((wanted) =>
+    result.notes.some((note) => note.level === wanted),
+  );
+  notesLink.href = '#notes-title';
+  notesLink.textContent = [NOTE_LABEL[level ?? 'info'], plural(result.notes.length, 'note')]
+    .filter((part) => part !== '')
+    .join(' · ');
+  notesLink.dataset.level = level ?? 'info';
 }
 
 let current: LaunchResult = generate(DEFAULT_CONFIG);
 let shownSegments: readonly string[] | undefined;
 let shownMethod: Method | undefined;
+let shownMode: PermissionMode | undefined;
+const dockStart = byId('dock-start', HTMLDivElement);
+/** Room the floating panel needs at the bottom of the window. */
+const DOCK_ROOM = 176;
+let placing = false;
 
 function update(): void {
   const mode = new FormData(form).get('mode');
@@ -326,7 +349,13 @@ function update(): void {
   current = generate(config);
   const { output } = current;
 
-  byId('bypass-row', HTMLDivElement).hidden = config.mode !== 'bypassPermissions';
+  const bypassRow = byId('bypass-row', HTMLDivElement);
+  bypassRow.hidden = config.mode !== 'bypassPermissions';
+  // Bypass gives no command until its box is ticked: bring that box into view, once.
+  if (config.mode === 'bypassPermissions' && shownMode !== config.mode) {
+    bypassRow.scrollIntoView({ block: 'nearest' });
+  }
+  shownMode = config.mode;
   byId('custom-row', HTMLDivElement).hidden = config.model !== 'custom';
   byId('sandbox-row', HTMLDivElement).hidden = !config.sandbox;
   byId('remote-row', HTMLDivElement).hidden = !config.remote;
@@ -349,10 +378,7 @@ function update(): void {
     byId('json-card', HTMLDetailsElement).open = config.method === 'file';
     shownMethod = config.method;
   }
-  // A setting to fix on the command block must not stay folded away on a phone.
-  if (current.problems.some(({ field }) => field === 'method' || field === 'filePath')) {
-    openTerminal(true);
-  }
+  renderNotesLink(current);
   byId('method-help', HTMLParagraphElement).textContent =
     config.method === 'file'
       ? 'The command loads this file. Download it under “Matching settings JSON” and save it at this path first.'
@@ -385,14 +411,17 @@ function update(): void {
       return item;
     }),
   );
-  status.textContent = '';
+  say('');
+  measureCommand();
+  // A choice can make the page longer or shorter above the command.
+  placeDockSoon();
 }
 
 /** Clipboard first, then the older way, then a selection the user can copy by hand. */
 async function copy(text: string, box: HTMLElement, name: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = `${name} copied.`;
+    say(`${name} copied.`);
     if (box === commandBox) {
       const button = byId('copy-command', HTMLButtonElement);
       button.toggleAttribute('data-done', true);
@@ -413,9 +442,8 @@ async function copy(text: string, box: HTMLElement, name: string): Promise<void>
   } catch {
     copied = false;
   }
-  status.textContent = copied
-    ? `${name} copied.`
-    : `Copying is blocked here. The ${name} is selected: press Ctrl+C or ⌘C.`;
+  if (copied) say(`${name} copied.`);
+  else say(`Copying is blocked here. The ${name} is selected: press Ctrl+C or ⌘C.`, false);
 }
 
 function download(text: string, filename: string, type: string): void {
@@ -424,7 +452,7 @@ function download(text: string, filename: string, type: string): void {
   setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 10_000);
-  status.textContent = `${filename} sent to your downloads.`;
+  say(`${filename} sent to your downloads.`);
 }
 
 function settingsFilename(): string {
@@ -436,7 +464,6 @@ renderModes();
 renderDenyPresets();
 renderModels();
 renderCatalog();
-renderReasons();
 input('filePath').value = DEFAULT_CONFIG.filePath;
 // On the document: the terminal and method choices belong to the form but sit on the command.
 document.addEventListener('input', update);
@@ -465,3 +492,59 @@ byId('save-json', HTMLButtonElement).addEventListener('click', () => {
   if (current.output) download(current.output.json, settingsFilename(), 'application/json');
 });
 update();
+
+// The command floats at the bottom of the window until the page reaches its place in step 3.
+// The mark sits above it, so the panel can grow there without moving the mark. Its position is
+// read on each scroll, not watched: a jump across it, such as Home, would go unseen.
+function placeDock(): void {
+  placing = false;
+  const docked = dockStart.getBoundingClientRect().top > window.innerHeight - DOCK_ROOM;
+  if (docked === terminal.hasAttribute('data-stuck')) return;
+  terminal.toggleAttribute('data-stuck', docked);
+  if (docked) measureCommand();
+  else openTerminal(false);
+}
+function placeDockSoon(): void {
+  if (placing) return;
+  placing = true;
+  requestAnimationFrame(placeDock);
+}
+window.addEventListener('scroll', placeDockSoon, { passive: true });
+window.addEventListener('resize', placeDockSoon);
+placeDock();
+
+window.addEventListener('resize', measureCommand);
+
+// Light or dark follows the system. The button switches it for this visit: nothing is stored.
+const root = document.documentElement;
+const themeButton = byId('theme', HTMLButtonElement);
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+const shownTheme = (): 'light' | 'dark' =>
+  root.dataset.theme === 'light' || root.dataset.theme === 'dark'
+    ? root.dataset.theme
+    : prefersDark.matches
+      ? 'dark'
+      : 'light';
+function nameTheme(): void {
+  const label = `Switch to ${shownTheme() === 'dark' ? 'light' : 'dark'} theme`;
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
+}
+themeButton.addEventListener('click', () => {
+  root.dataset.theme = shownTheme() === 'dark' ? 'light' : 'dark';
+  nameTheme();
+});
+prefersDark.addEventListener('change', nameTheme);
+nameTheme();
+
+/** A link to a folded section opens it. */
+function openTarget(hash: string): void {
+  if (hash.length < 2) return;
+  const target = document.getElementById(hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+  if (link instanceof HTMLAnchorElement) openTarget(link.hash);
+});
+openTarget(window.location.hash);
