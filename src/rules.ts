@@ -135,6 +135,61 @@ function pathRuleProblem(tool: string, path: string): string | undefined {
   return undefined;
 }
 
+/** Where Claude's file tools may go. The launch folder needs no path: Claude Code knows it. */
+export const FOLDER_LIMITS = [
+  {
+    id: 'any',
+    label: 'Anywhere',
+    help: 'No folder limit. Your mode and your rules decide.',
+    scope: 'nothing written',
+  },
+  {
+    id: 'write',
+    label: 'Write only here',
+    help: 'Claude’s file tools create and edit files in this folder only. They still read anywhere.',
+    scope: 'shell commands not included',
+  },
+  {
+    id: 'all',
+    label: 'Read and write only here',
+    help: 'Claude’s file tools read, create and edit files in this folder only.',
+    scope: 'shell commands not included',
+  },
+] as const;
+
+export type FolderLimit = (typeof FOLDER_LIMITS)[number]['id'];
+
+const WHOLE_DISK = /^([/\\]+|[A-Za-z]:[/\\]*)$/;
+const WHOLE_HOME = /^(~[/\\]*|\/(home|Users)\/[^/]+\/*|[A-Za-z]:[/\\]Users[/\\][^/\\]+[/\\]*)$/i;
+
+/** Says why a typed folder cannot be opened next to the launch folder, and what to write. */
+export function folderProblem(path: string): string | undefined {
+  const unsafe = argProblem(path, 'posix');
+  if (unsafe !== undefined) return unsafe;
+  if (/^[A-Za-z_]+\(.*\)$/.test(path)) {
+    return 'Type the path of a folder here. Rules go in “Your own rules”.';
+  }
+  if (/[*?]/.test(path)) return 'Type one folder, not a pattern: “*” and “?” are not expanded.';
+  if (/^\$|^%\w+%/.test(path)) {
+    return 'Variables are not expanded here. Type the path itself, or start with ~/ for your home folder.';
+  }
+  if (WHOLE_DISK.test(path)) {
+    return 'This opens the whole disk, so the limit would stop nothing. Name a project folder.';
+  }
+  if (WHOLE_HOME.test(path)) {
+    return 'This opens your whole home folder, so the limit would stop little. Name a project folder.';
+  }
+  if (/^(\/\/|\\\\)/.test(path)) {
+    return 'Network shares cannot be added. For a folder on this computer, start with one “/” or a drive letter.';
+  }
+  if (path.startsWith('~\\')) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
+  if (path.startsWith('~') && !path.startsWith('~/')) {
+    return 'Start with ~/ for your own home folder, or type the full path.';
+  }
+  if (/^\.[/\\]*$/.test(path)) return 'That is the folder you launch from: it is already open.';
+  return undefined;
+}
+
 const HOST =
   /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$/i;
 

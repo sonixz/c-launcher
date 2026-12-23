@@ -1,9 +1,12 @@
 /** From a set of choices to a command, the matching JSON and what to know about them. */
 
 import {
+  ADDED_FOLDERS,
   AUTO_IS_BUILT_IN_DEFAULT_SINCE,
   CHECKED_CLI_VERSION,
   DENY_RULES,
+  FOLDER_READS,
+  FOLDER_WRITES,
   MODEL_CHOICES,
   PERMISSION_MODES,
   REMOTE_CONTROL,
@@ -17,7 +20,15 @@ import {
   type ModelAlias,
   type PermissionMode,
 } from './catalog';
-import { denyRules, lines, ruleProblem, siteProblem, type DenyPresetId } from './rules';
+import {
+  denyRules,
+  folderProblem,
+  lines,
+  ruleProblem,
+  siteProblem,
+  type DenyPresetId,
+  type FolderLimit,
+} from './rules';
 import { argProblem, quoteArg, quotePath, type Shell } from './shell';
 
 export type Method = 'flags' | 'file' | 'inline';
@@ -30,6 +41,10 @@ export interface LaunchConfig {
   readonly denyPresets: readonly DenyPresetId[];
   /** One rule per line, as typed. */
   readonly denyTyped: string;
+  /** Where Claude's file tools may go: anywhere, or only the working folders. */
+  readonly folders: FolderLimit;
+  /** One folder per line, as typed. Read only when there is a limit. */
+  readonly extraFolders: string;
   readonly sandbox: boolean;
   readonly sandboxStrict: boolean;
   readonly sandboxAutoAllow: boolean;
@@ -52,6 +67,8 @@ export const DEFAULT_CONFIG: LaunchConfig = {
   customModel: '',
   denyPresets: [],
   denyTyped: '',
+  folders: 'any',
+  extraFolders: '',
   sandbox: false,
   sandboxStrict: true,
   sandboxAutoAllow: false,
@@ -82,6 +99,9 @@ export interface ClaudeSettings {
   readonly permissions: {
     readonly defaultMode: PermissionMode;
     readonly deny?: readonly string[];
+    readonly additionalDirectories?: readonly string[];
+    readonly blockReadsOutsideWorkingDirectories?: true;
+    readonly blockWritesOutsideWorkingDirectories?: true;
   };
   readonly sandbox?: SandboxSettings;
 }
@@ -89,6 +109,7 @@ export interface ClaudeSettings {
 export type Field =
   | 'bypassAccepted'
   | 'denyTyped'
+  | 'extraFolders'
   | 'sandbox'
   | 'sandboxSites'
   | 'customModel'
@@ -142,6 +163,10 @@ function findProblems(config: LaunchConfig): Problem[] {
       ruleProblem(text) ?? (config.method === 'flags' ? argProblem(text, config.shell) : undefined),
   );
   if (rule !== undefined) problems.push({ field: 'denyTyped', message: rule });
+  if (config.folders !== 'any') {
+    const folder = firstProblem(lines(config.extraFolders), folderProblem);
+    if (folder !== undefined) problems.push({ field: 'extraFolders', message: folder });
+  }
   if (config.sandbox) {
     if (config.shell === 'powershell') {
       problems.push({
@@ -167,6 +192,13 @@ function findProblems(config: LaunchConfig): Problem[] {
     problems.push({
       field: 'method',
       message: 'Inline JSON is not reliable in PowerShell. Use flags or a settings file.',
+    });
+  }
+  if (config.method === 'flags' && config.shell === 'powershell' && config.folders !== 'any') {
+    problems.push({
+      field: 'method',
+      message:
+        'The folder limit has no flag, and inline JSON is not reliable in PowerShell. Choose “Settings file”.',
     });
   }
   if (config.method === 'file') {
@@ -213,13 +245,35 @@ function buildSandbox(config: LaunchConfig): SandboxSettings {
   };
 }
 
+/** The other folders to keep open. None without a limit: the page only adds them to one. */
+function otherFolders(config: LaunchConfig): string[] {
+  return config.folders === 'any' ? [] : [...new Set(lines(config.extraFolders))];
+}
+
+/** The keys of the folder limit. They have no flag, so they always travel as JSON. */
+function folderKeys(config: LaunchConfig): {
+  blockReadsOutsideWorkingDirectories?: true;
+  blockWritesOutsideWorkingDirectories?: true;
+} {
+  return {
+    ...(config.folders === 'all' ? { blockReadsOutsideWorkingDirectories: true as const } : {}),
+    ...(config.folders === 'any' ? {} : { blockWritesOutsideWorkingDirectories: true as const }),
+  };
+}
+
 export function buildSettings(config: LaunchConfig): ClaudeSettings {
   const model = chosenModel(config);
   const deny = denyRules(config.denyPresets, config.denyTyped, config.shell);
+  const folders = otherFolders(config);
   return {
     $schema: SETTINGS_SCHEMA,
     ...(model === undefined ? {} : { model }),
-    permissions: { defaultMode: config.mode, ...(deny.length === 0 ? {} : { deny }) },
+    permissions: {
+      defaultMode: config.mode,
+      ...(deny.length === 0 ? {} : { deny }),
+      ...(folders.length === 0 ? {} : { additionalDirectories: folders }),
+      ...folderKeys(config),
+    },
     ...(config.sandbox ? { sandbox: buildSandbox(config) } : {}),
   };
 }
@@ -238,15 +292,24 @@ function buildSegments(config: LaunchConfig, settings: ClaudeSettings): string[]
     add('--remote-control', ...(name === '' ? [] : [quoteArg(name, shell)]));
   }
   if (config.method === 'flags') {
-    const { deny } = settings.permissions;
-    if (settings.sandbox !== undefined) {
-      // The sandbox has no flag. The rules go with it, because the sandbox takes its
-      // blocked paths from settings.
-      const extra = { ...(deny ? { permissions: { deny } } : {}), sandbox: settings.sandbox };
-      add('--settings', quoteArg(JSON.stringify(extra), shell));
-    }
+    const { deny, additionalDirectories } = settings.permissions;
+    // The sandbox and the folder limit have no flag. The rules go with the sandbox,
+    // because it takes its blocked paths from settings.
+    const permissions = {
+      ...(deny && settings.sandbox ? { deny } : {}),
+      ...folderKeys(config),
+    };
+    const extra = {
+      ...(Object.keys(permissions).length === 0 ? {} : { permissions }),
+      ...(settings.sandbox ? { sandbox: settings.sandbox } : {}),
+    };
+    if (Object.keys(extra).length > 0) add('--settings', quoteArg(JSON.stringify(extra), shell));
     if (settings.model !== undefined) add('--model', quoteArg(settings.model, shell));
-    // Takes several values, so it is never last: a prompt typed after would become a rule.
+    // These two take several values, so neither is last: a prompt typed after the command
+    // would become a folder or a rule.
+    if (additionalDirectories !== undefined) {
+      add('--add-dir', ...additionalDirectories.map((path) => quotePath(path, shell)));
+    }
     if (deny !== undefined && settings.sandbox === undefined) {
       add('--disallowedTools', ...deny.map((rule) => quoteArg(rule, shell)));
     }
@@ -291,6 +354,7 @@ function guardrailNotes(config: LaunchConfig): Note[] {
       text: 'File rules cover Claude’s file tools and commands such as cat. A script can still open the file, unless you turn the sandbox on.',
     });
   }
+  notes.push(...folderNotes(config));
   if (!config.sandbox) return notes;
   notes.push(
     {
@@ -342,6 +406,47 @@ function guardrailNotes(config: LaunchConfig): Note[] {
   return notes;
 }
 
+/** What happens to a shell command that reads outside, which depends on who answers prompts. */
+function readQuestions(mode: PermissionMode): string {
+  const command =
+    'With reads limited, a shell command that reads outside your folders, or that Claude Code cannot check, such as inline code or a subshell,';
+  if (mode === 'dontAsk') return `${command} is refused: Don’t ask never asks.`;
+  if (mode === 'auto') return `${command} goes to Auto’s classifier or asks you first.`;
+  return `${command} asks you first${mode === 'bypassPermissions' ? ', even in Bypass' : ''}.`;
+}
+
+/** What the folder limit leaves open, which depends on the sandbox. */
+function folderNotes(config: LaunchConfig): Note[] {
+  if (config.folders === 'any') return [];
+  const reads = config.folders === 'all';
+  const notes: Note[] = [];
+  if (config.sandbox) {
+    notes.push({
+      level: 'info',
+      text: reads
+        ? 'With the folder limit, sandboxed commands also lose your home folder and mounted drives, except your working folders. The rest of the disk stays readable to them. MCP tools and hooks are not limited.'
+        : 'Folder limit and sandbox: file tools and sandboxed commands write only in your working folders and a few temp folders. MCP tools and hooks are not limited.',
+    });
+  } else {
+    notes.push({
+      level: 'caution',
+      text: `The folder limit holds Claude’s file tools only. Shell commands, MCP tools and hooks can still ${reads ? 'read and write' : 'write'} elsewhere. ${
+        config.shell === 'powershell'
+          ? 'The sandbox, which limits shell commands, does not run on native Windows.'
+          : 'Turn on the sandbox to limit shell commands too.'
+      }`,
+    });
+    if (reads) notes.push({ level: 'info', text: readQuestions(config.mode) });
+  }
+  if (otherFolders(config).length > 0) {
+    notes.push({
+      level: 'info',
+      text: 'Other folders: a path that is not an existing folder is left out and Claude Code still starts, so check each one. Written in a project’s .claude/settings.json, they would not count for the limit.',
+    });
+  }
+  return notes;
+}
+
 function entriesInUse(config: LaunchConfig): CatalogEntry[] {
   const entries: (CatalogEntry | undefined)[] = [
     PERMISSION_MODES.find((entry) => entry.value === config.mode),
@@ -355,8 +460,13 @@ function entriesInUse(config: LaunchConfig): CatalogEntry[] {
           config.sandboxOnlySites ? SANDBOX_ONLY_SITES : undefined,
         ]
       : []),
+    config.folders === 'any' ? undefined : FOLDER_WRITES,
+    config.folders === 'all' ? FOLDER_READS : undefined,
+    otherFolders(config).length > 0 ? ADDED_FOLDERS : undefined,
     config.remote ? REMOTE_CONTROL : undefined,
-    config.method === 'flags' && !config.sandbox ? undefined : SETTINGS_FLAG,
+    config.method === 'flags' && !config.sandbox && config.folders === 'any'
+      ? undefined
+      : SETTINGS_FLAG,
   ];
   return entries.filter((entry) => entry !== undefined);
 }

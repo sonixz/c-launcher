@@ -30,7 +30,7 @@ test('only Bypass is high risk, and the default mode is low risk', () => {
   assert.equal(chosen?.risk.level, 'low');
 });
 
-test('every settings JSON is valid against the public schema (extract of 2026-12-22)', () => {
+test('every settings JSON is valid against the public schema (extract of 2026-12-23)', () => {
   const schema = JSON.parse(
     readFileSync('tests/fixtures/claude-code-settings.extract.json', 'utf8'),
   ) as object;

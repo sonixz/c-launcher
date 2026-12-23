@@ -10,7 +10,7 @@ import {
   type PermissionMode,
   type RiskLevel,
 } from './catalog';
-import { DENY_PRESETS, denyRules, type DenyPresetId } from './rules';
+import { DENY_PRESETS, FOLDER_LIMITS, denyRules, type DenyPresetId } from './rules';
 import { SWAPS } from './swaps';
 import {
   DEFAULT_CONFIG,
@@ -129,6 +129,31 @@ function renderDenyPresets(): void {
   );
 }
 
+/** One card per folder limit. No path is asked: “here” is where Claude Code starts. */
+function renderFolders(): void {
+  byId('folders', HTMLDivElement).append(
+    ...FOLDER_LIMITS.map((limit) => {
+      const id = `folders-${limit.id}`;
+      const radio = el('input', {
+        type: 'radio',
+        name: 'folders',
+        value: limit.id,
+        defaultChecked: limit.id === DEFAULT_CONFIG.folders,
+      });
+      radio.setAttribute('aria-labelledby', `${id}-name`);
+      radio.setAttribute('aria-describedby', `${id}-text ${id}-scope`);
+      return el(
+        'label',
+        { className: 'option' },
+        radio,
+        el('span', { className: 'name', id: `${id}-name` }, limit.label),
+        el('span', { className: 'text', id: `${id}-text` }, limit.help),
+        el('span', { className: 'rules', id: `${id}-scope` }, limit.scope),
+      );
+    }),
+  );
+}
+
 const plural = (count: number, word: string): string =>
   `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 
@@ -205,6 +230,9 @@ function readForm(): LaunchConfig {
     customModel: input('customModel').value,
     denyPresets: DENY_PRESETS.map(({ id }) => id).filter((id) => data.getAll('deny').includes(id)),
     denyTyped: textarea('denyTyped').value,
+    folders:
+      FOLDER_LIMITS.find(({ id }) => id === data.get('folders'))?.id ?? DEFAULT_CONFIG.folders,
+    extraFolders: textarea('extraFolders').value,
     sandbox: input('sandbox').checked,
     sandboxStrict: input('sandboxStrict').checked,
     sandboxAutoAllow: input('sandboxAutoAllow').checked,
@@ -223,6 +251,7 @@ function renderProblems(result: LaunchResult): void {
   const fields: readonly Field[] = [
     'bypassAccepted',
     'denyTyped',
+    'extraFolders',
     'sandbox',
     'sandboxSites',
     'customModel',
@@ -273,6 +302,9 @@ function renderSummary(config: LaunchConfig): void {
   byId('posture', HTMLUListElement).replaceChildren(
     item(mode?.label ?? config.mode, mode?.risk.level),
     rules > 0 ? item(plural(rules, 'deny rule')) : item('No deny rules', undefined, true),
+    ...(config.folders === 'any'
+      ? []
+      : [item(`Folder limit, ${config.folders === 'all' ? 'reads and writes' : 'writes'}`)]),
     config.sandbox
       ? item(config.sandboxStrict ? 'Sandbox, strict' : 'Sandbox')
       : item('No sandbox', undefined, true),
@@ -357,6 +389,7 @@ function update(): void {
   }
   shownMode = config.mode;
   byId('custom-row', HTMLDivElement).hidden = config.model !== 'custom';
+  byId('folders-row', HTMLDivElement).hidden = config.folders === 'any';
   byId('sandbox-row', HTMLDivElement).hidden = !config.sandbox;
   byId('remote-row', HTMLDivElement).hidden = !config.remote;
   byId('file-row', HTMLDivElement).hidden = config.method !== 'file';
@@ -397,7 +430,10 @@ function update(): void {
       : config.method === 'inline'
         ? 'Already inside the command, for reference.'
         : 'Not needed for this command. The same choices, if you prefer a settings file.') +
-    (config.remote ? ' Remote Control is not in it: it stays a flag, for this session only.' : '');
+    (config.remote ? ' Remote Control is not in it: it stays a flag, for this session only.' : '') +
+    (config.folders === 'all'
+      ? ' An editor may underline blockReadsOutsideWorkingDirectories: the public schema did not list it yet when this was checked. Claude Code reads it.'
+      : '');
   byId('notes', HTMLUListElement).replaceChildren(
     ...current.notes.map((note) => {
       const label = NOTE_LABEL[note.level];
@@ -462,6 +498,7 @@ function settingsFilename(): string {
 
 renderModes();
 renderDenyPresets();
+renderFolders();
 renderModels();
 renderCatalog();
 input('filePath').value = DEFAULT_CONFIG.filePath;

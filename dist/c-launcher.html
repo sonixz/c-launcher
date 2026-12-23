@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6cBL5+hYM9Z5aPFk/dvTsizc1My/g7jXtoU+DnUiu64='; style-src 'sha256-AomqUiFqzyF2NQ0lSSm7PBQDgFV2+OBzBGb4AEDzXPc='; img-src data:; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7sxD6mIFRKmWMf41oqSoza3nH80O2mc7++D/kMhuDdY='; style-src 'sha256-BWd61HbxNQKYPU13xBVvl/15pQ2SnfaF94U30ic2uJo='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -439,7 +439,8 @@ label.option > input:focus-visible {
 .about {
   align-self: start;
 }
-#deny-presets .name {
+#deny-presets .name,
+#folders .name {
   grid-column: 2 / -1;
 }
 /* How many rules one tick writes: a footnote at the bottom of the card. */
@@ -489,6 +490,25 @@ label.option > input:focus-visible {
 }
 .option[data-level='high']:has(:checked) .tag {
   background: var(--surface);
+}
+/* A second question inside a step, and the field one of its answers opens */
+.sub-head {
+  margin: 1.75rem 0 0.875rem;
+  text-align: center;
+}
+.sub-head h3 {
+  font-size: 1.1875rem;
+  letter-spacing: -0.015em;
+}
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.75rem;
+}
+.more .help {
+  margin-top: 1.75rem;
 }
 .answer {
   margin-top: 0.75rem;
@@ -620,6 +640,7 @@ select:focus-visible {
 }
 .field > label:not(.toggle),
 .own > label,
+.more label[for],
 .sub label[for],
 #custom-row > label,
 #remote-row > label,
@@ -1144,6 +1165,9 @@ noscript .note {
 .layers p {
   color: var(--ink-2);
 }
+.layers .wide {
+  grid-column: 1 / -1;
+}
 .layers .open {
   margin-top: auto;
   padding: 0.625rem 0.75rem;
@@ -1305,6 +1329,12 @@ footer p + p {
 }
 /* A wide but low window, such as a small laptop: a shorter opening and a one-line command,
    so that the first row of choices stays above the docked command whatever the fonts. */
+/* Three choices stay on one row as soon as each card has room for its text. */
+@media (min-width: 45rem) and (max-width: 59.99rem) {
+  #folders {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 60rem) and (min-height: 30.0625rem) and (max-height: 50rem) {
   .top {
     padding-block: 0.5rem;
@@ -1395,8 +1425,12 @@ footer p + p {
   }
   .grid,
   .grid.two,
-  .sub {
+  .sub,
+  .more {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .more .help {
+    margin-top: 0;
   }
   .far {
     display: none;
@@ -1645,6 +1679,43 @@ footer p + p {
                 </p>
                 <p class="error" id="denyTyped-error"></p>
               </div>
+            </div>
+          </fieldset>
+
+          <div class="sub-head">
+            <h3 id="folders-title">Where may Claude touch files?</h3>
+            <p class="hint">
+              “Here” is the folder you start Claude in: you type no path for it.
+              <a href="https://code.claude.com/docs/en/permissions#working-directories"
+                >docs on folders</a
+              >
+            </p>
+          </div>
+          <fieldset class="bare">
+            <legend class="sr">Folder limit</legend>
+            <div id="folders" class="grid"></div>
+            <div id="folders-row" class="option own more" hidden>
+              <div>
+                <label for="extraFolders"
+                  >Other folders to keep open <span class="opt">optional</span></label
+                >
+                <textarea
+                  id="extraFolders"
+                  name="extraFolders"
+                  rows="2"
+                  placeholder="../shared-docs"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="extraFolders-help extraFolders-error"
+                ></textarea>
+                <p class="error" id="extraFolders-error"></p>
+              </div>
+              <p class="help" id="extraFolders-help">
+                One path per line, as you would type it in your terminal. Claude reads and edits
+                there too. A relative path starts from the folder you launch in. The page cannot see
+                your disk.
+              </p>
             </div>
           </fieldset>
 
@@ -1906,6 +1977,14 @@ footer p + p {
             </p>
           </li>
           <li class="card">
+            <h3>A folder limit</h3>
+            <p>Keeps Claude’s file tools in the folders you name, in every mode.</p>
+            <p class="open">
+              <strong>Leaves open</strong> Shell commands, MCP tools and hooks are not held by it. A
+              command can still write elsewhere, unless the sandbox is on.
+            </p>
+          </li>
+          <li class="card">
             <h3>The Bash sandbox</h3>
             <p>Limits where shell commands write and connect.</p>
             <p class="open">
@@ -1914,7 +1993,7 @@ footer p + p {
               not a security boundary.
             </p>
           </li>
-          <li class="card">
+          <li class="card wide">
             <h3>A container or VM</h3>
             <p>Is what limits Claude Code itself.</p>
             <p class="open">
@@ -2012,9 +2091,9 @@ footer p + p {
           <details class="card fold" id="missing">
             <summary>Not in this version</summary>
             <p>
-              Allow and ask rules, MCP servers, extra sandbox folders, saved profiles, importing a
-              file, and most other flags. They are planned, not hidden: this page builds only what
-              its catalog lists.
+              Allow and ask rules, MCP servers, sandbox folders of your own, saved profiles,
+              importing a file, and most other flags. They are planned, not hidden: this page builds
+              only what its catalog lists.
             </p>
           </details>
           <details class="card fold" id="catalog">
@@ -2046,8 +2125,8 @@ footer p + p {
 "use strict";
 (() => {
   // src/catalog.ts
-  var CHECKED_CLI_VERSION = "2.1.355";
-  var CHECKED_ON = "2026-12-22";
+  var CHECKED_CLI_VERSION = "2.1.357";
+  var CHECKED_ON = "2026-12-23";
   var AUTO_IS_BUILT_IN_DEFAULT_SINCE = "2.1.283";
   var DOCS = "https://code.claude.com/docs/en";
   var MODES = { title: "Permission modes", url: `${DOCS}/permission-modes` };
@@ -2335,6 +2414,93 @@ footer p + p {
       CHANGELOG
     ]
   };
+  var FOLDERS = {
+    title: "Working directories",
+    url: `${PERMISSIONS}#working-directories`
+  };
+  var FOLDER_WRITES = {
+    id: "folder-writes",
+    group: "guardrail",
+    label: "Folder limit: writes",
+    summary: "Claude’s Write, Edit and NotebookEdit tools refuse paths outside your working folders, in every mode.",
+    settingsKey: "permissions.blockWritesOutsideWorkingDirectories",
+    risk: {
+      level: "low",
+      why: "Only adds a limit. The risk is reading it as a wall: shell commands are not held."
+    },
+    constraints: [
+      "Does not limit shell commands, MCP tools or the programs hooks run.",
+      "Claude can no longer enter or leave a git worktree by itself.",
+      "Claude Code’s own settings files are refused too, even inside the folder.",
+      "A true in any settings file applies. To lift it, remove the key and restart."
+    ],
+    versions: { min: "2.1.314", note: "Added in 2.1.314." },
+    sources: [
+      {
+        title: "Block writes outside the working directories",
+        url: `${SETTINGS_REFERENCE.url}#permissions-blockwritesoutsideworkingdirectories`
+      },
+      FOLDERS,
+      CHANGELOG
+    ],
+    verifiedOn: CHECKED_ON
+  };
+  var FOLDER_READS = {
+    id: "folder-reads",
+    group: "guardrail",
+    label: "Folder limit: reads",
+    summary: "Claude’s Read, Grep, Glob and LSP tools refuse paths outside your working folders, in every mode.",
+    settingsKey: "permissions.blockReadsOutsideWorkingDirectories",
+    risk: {
+      level: "low",
+      why: "Only adds a limit, and more questions: shell commands that read outside ask you first."
+    },
+    constraints: [
+      "Shell commands are not refused: one that reads outside, or that Claude Code cannot check, such as inline code, asks you first, even in Bypass.",
+      "With the sandbox on, sandboxed commands also lose your home folder and mounted drives, except the working folders.",
+      "Files Claude Code needs stay readable, such as skills, plugins and CLAUDE.md under ~/.claude.",
+      "The public JSON schema did not list this key on 2026-12-23, so an editor may underline it."
+    ],
+    versions: { min: "2.1.257", note: "Added in 2.1.257." },
+    sources: [
+      {
+        title: "Block reads outside the working directories",
+        url: `${SETTINGS_REFERENCE.url}#permissions-blockreadsoutsideworkingdirectories`
+      },
+      FOLDERS,
+      CHANGELOG
+    ],
+    verifiedOn: CHECKED_ON
+  };
+  var ADDED_FOLDERS = {
+    id: "added-folders",
+    group: "session",
+    label: "Other folders",
+    summary: "Adds folders Claude can read and edit, next to the one you launch from.",
+    flag: "--add-dir",
+    settingsKey: "permissions.additionalDirectories",
+    risk: {
+      level: "caution",
+      why: "Claude reads and edits there as in the launch folder, and sandboxed commands can write there."
+    },
+    constraints: [
+      "Each path must be a folder that exists: one that does not is left out, and Claude Code still starts.",
+      "Network shares such as \\\\server\\share cannot be added.",
+      "Written in a project’s .claude/settings.json, a folder does not count for the folder limit.",
+      "Gives file access only: most .claude configuration in these folders is not loaded."
+    ],
+    versions: { min: "1.0.18", note: "Added in 1.0.18." },
+    sources: [
+      FOLDERS,
+      {
+        title: "Let one directory through the block",
+        url: `${SETTINGS_REFERENCE.url}#let-one-directory-through-the-read-or-write-block`
+      },
+      CLI,
+      CHANGELOG
+    ],
+    verifiedOn: CHECKED_ON
+  };
   var REMOTE_CONTROL = {
     id: "remote-control",
     group: "session",
@@ -2379,6 +2545,9 @@ footer p + p {
     SANDBOX_AUTO_ALLOW,
     SANDBOX_SITES,
     SANDBOX_ONLY_SITES,
+    FOLDER_WRITES,
+    FOLDER_READS,
+    ADDED_FOLDERS,
     ...MODEL_CHOICES,
     REMOTE_CONTROL,
     SETTINGS_FLAG
@@ -2531,6 +2700,54 @@ footer p + p {
     }
     return void 0;
   }
+  var FOLDER_LIMITS = [
+    {
+      id: "any",
+      label: "Anywhere",
+      help: "No folder limit. Your mode and your rules decide.",
+      scope: "nothing written"
+    },
+    {
+      id: "write",
+      label: "Write only here",
+      help: "Claude’s file tools create and edit files in this folder only. They still read anywhere.",
+      scope: "shell commands not included"
+    },
+    {
+      id: "all",
+      label: "Read and write only here",
+      help: "Claude’s file tools read, create and edit files in this folder only.",
+      scope: "shell commands not included"
+    }
+  ];
+  var WHOLE_DISK = /^([/\\]+|[A-Za-z]:[/\\]*)$/;
+  var WHOLE_HOME = /^(~[/\\]*|\/(home|Users)\/[^/]+\/*|[A-Za-z]:[/\\]Users[/\\][^/\\]+[/\\]*)$/i;
+  function folderProblem(path) {
+    const unsafe = argProblem(path, "posix");
+    if (unsafe !== void 0) return unsafe;
+    if (/^[A-Za-z_]+\(.*\)$/.test(path)) {
+      return "Type the path of a folder here. Rules go in “Your own rules”.";
+    }
+    if (/[*?]/.test(path)) return "Type one folder, not a pattern: “*” and “?” are not expanded.";
+    if (/^\$|^%\w+%/.test(path)) {
+      return "Variables are not expanded here. Type the path itself, or start with ~/ for your home folder.";
+    }
+    if (WHOLE_DISK.test(path)) {
+      return "This opens the whole disk, so the limit would stop nothing. Name a project folder.";
+    }
+    if (WHOLE_HOME.test(path)) {
+      return "This opens your whole home folder, so the limit would stop little. Name a project folder.";
+    }
+    if (/^(\/\/|\\\\)/.test(path)) {
+      return "Network shares cannot be added. For a folder on this computer, start with one “/” or a drive letter.";
+    }
+    if (path.startsWith("~\\")) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
+    if (path.startsWith("~") && !path.startsWith("~/")) {
+      return "Start with ~/ for your own home folder, or type the full path.";
+    }
+    if (/^\.[/\\]*$/.test(path)) return "That is the folder you launch from: it is already open.";
+    return void 0;
+  }
   var HOST = /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$/i;
   function siteProblem(site) {
     if (HOST.test(site)) return void 0;
@@ -2574,6 +2791,8 @@ footer p + p {
     customModel: "",
     denyPresets: [],
     denyTyped: "",
+    folders: "any",
+    extraFolders: "",
     sandbox: false,
     sandboxStrict: true,
     sandboxAutoAllow: false,
@@ -2605,6 +2824,10 @@ footer p + p {
       (text) => ruleProblem(text) ?? (config.method === "flags" ? argProblem(text, config.shell) : void 0)
     );
     if (rule !== void 0) problems.push({ field: "denyTyped", message: rule });
+    if (config.folders !== "any") {
+      const folder = firstProblem(lines(config.extraFolders), folderProblem);
+      if (folder !== void 0) problems.push({ field: "extraFolders", message: folder });
+    }
     if (config.sandbox) {
       if (config.shell === "powershell") {
         problems.push({
@@ -2629,6 +2852,12 @@ footer p + p {
       problems.push({
         field: "method",
         message: "Inline JSON is not reliable in PowerShell. Use flags or a settings file."
+      });
+    }
+    if (config.method === "flags" && config.shell === "powershell" && config.folders !== "any") {
+      problems.push({
+        field: "method",
+        message: "The folder limit has no flag, and inline JSON is not reliable in PowerShell. Choose “Settings file”."
       });
     }
     if (config.method === "file") {
@@ -2667,13 +2896,28 @@ footer p + p {
       ...Object.keys(network).length === 0 ? {} : { network }
     };
   }
+  function otherFolders(config) {
+    return config.folders === "any" ? [] : [...new Set(lines(config.extraFolders))];
+  }
+  function folderKeys(config) {
+    return {
+      ...config.folders === "all" ? { blockReadsOutsideWorkingDirectories: true } : {},
+      ...config.folders === "any" ? {} : { blockWritesOutsideWorkingDirectories: true }
+    };
+  }
   function buildSettings(config) {
     const model2 = chosenModel(config);
     const deny = denyRules(config.denyPresets, config.denyTyped, config.shell);
+    const folders = otherFolders(config);
     return {
       $schema: SETTINGS_SCHEMA,
       ...model2 === void 0 ? {} : { model: model2 },
-      permissions: { defaultMode: config.mode, ...deny.length === 0 ? {} : { deny } },
+      permissions: {
+        defaultMode: config.mode,
+        ...deny.length === 0 ? {} : { deny },
+        ...folders.length === 0 ? {} : { additionalDirectories: folders },
+        ...folderKeys(config)
+      },
       ...config.sandbox ? { sandbox: buildSandbox(config) } : {}
     };
   }
@@ -2688,12 +2932,20 @@ footer p + p {
       add("--remote-control", ...name === "" ? [] : [quoteArg(name, shell)]);
     }
     if (config.method === "flags") {
-      const { deny } = settings.permissions;
-      if (settings.sandbox !== void 0) {
-        const extra = { ...deny ? { permissions: { deny } } : {}, sandbox: settings.sandbox };
-        add("--settings", quoteArg(JSON.stringify(extra), shell));
-      }
+      const { deny, additionalDirectories } = settings.permissions;
+      const permissions = {
+        ...deny && settings.sandbox ? { deny } : {},
+        ...folderKeys(config)
+      };
+      const extra = {
+        ...Object.keys(permissions).length === 0 ? {} : { permissions },
+        ...settings.sandbox ? { sandbox: settings.sandbox } : {}
+      };
+      if (Object.keys(extra).length > 0) add("--settings", quoteArg(JSON.stringify(extra), shell));
       if (settings.model !== void 0) add("--model", quoteArg(settings.model, shell));
+      if (additionalDirectories !== void 0) {
+        add("--add-dir", ...additionalDirectories.map((path) => quotePath(path, shell)));
+      }
       if (deny !== void 0 && settings.sandbox === void 0) {
         add("--disallowedTools", ...deny.map((rule) => quoteArg(rule, shell)));
       }
@@ -2731,6 +2983,7 @@ footer p + p {
         text: "File rules cover Claude’s file tools and commands such as cat. A script can still open the file, unless you turn the sandbox on."
       });
     }
+    notes.push(...folderNotes(config));
     if (!config.sandbox) return notes;
     notes.push(
       {
@@ -2776,6 +3029,36 @@ footer p + p {
     }
     return notes;
   }
+  function readQuestions(mode2) {
+    const command = "With reads limited, a shell command that reads outside your folders, or that Claude Code cannot check, such as inline code or a subshell,";
+    if (mode2 === "dontAsk") return `${command} is refused: Don’t ask never asks.`;
+    if (mode2 === "auto") return `${command} goes to Auto’s classifier or asks you first.`;
+    return `${command} asks you first${mode2 === "bypassPermissions" ? ", even in Bypass" : ""}.`;
+  }
+  function folderNotes(config) {
+    if (config.folders === "any") return [];
+    const reads = config.folders === "all";
+    const notes = [];
+    if (config.sandbox) {
+      notes.push({
+        level: "info",
+        text: reads ? "With the folder limit, sandboxed commands also lose your home folder and mounted drives, except your working folders. The rest of the disk stays readable to them. MCP tools and hooks are not limited." : "Folder limit and sandbox: file tools and sandboxed commands write only in your working folders and a few temp folders. MCP tools and hooks are not limited."
+      });
+    } else {
+      notes.push({
+        level: "caution",
+        text: `The folder limit holds Claude’s file tools only. Shell commands, MCP tools and hooks can still ${reads ? "read and write" : "write"} elsewhere. ${config.shell === "powershell" ? "The sandbox, which limits shell commands, does not run on native Windows." : "Turn on the sandbox to limit shell commands too."}`
+      });
+      if (reads) notes.push({ level: "info", text: readQuestions(config.mode) });
+    }
+    if (otherFolders(config).length > 0) {
+      notes.push({
+        level: "info",
+        text: "Other folders: a path that is not an existing folder is left out and Claude Code still starts, so check each one. Written in a project’s .claude/settings.json, they would not count for the limit."
+      });
+    }
+    return notes;
+  }
   function entriesInUse(config) {
     const entries = [
       PERMISSION_MODES.find((entry) => entry.value === config.mode),
@@ -2787,8 +3070,11 @@ footer p + p {
         config.sandboxStrict ? SANDBOX_STRICT : void 0,
         config.sandboxOnlySites ? SANDBOX_ONLY_SITES : void 0
       ] : [],
+      config.folders === "any" ? void 0 : FOLDER_WRITES,
+      config.folders === "all" ? FOLDER_READS : void 0,
+      otherFolders(config).length > 0 ? ADDED_FOLDERS : void 0,
       config.remote ? REMOTE_CONTROL : void 0,
-      config.method === "flags" && !config.sandbox ? void 0 : SETTINGS_FLAG
+      config.method === "flags" && !config.sandbox && config.folders === "any" ? void 0 : SETTINGS_FLAG
     ];
     return entries.filter((entry) => entry !== void 0);
   }
@@ -2971,6 +3257,29 @@ footer p + p {
       })
     );
   }
+  function renderFolders() {
+    byId("folders", HTMLDivElement).append(
+      ...FOLDER_LIMITS.map((limit) => {
+        const id = `folders-${limit.id}`;
+        const radio = el("input", {
+          type: "radio",
+          name: "folders",
+          value: limit.id,
+          defaultChecked: limit.id === DEFAULT_CONFIG.folders
+        });
+        radio.setAttribute("aria-labelledby", `${id}-name`);
+        radio.setAttribute("aria-describedby", `${id}-text ${id}-scope`);
+        return el(
+          "label",
+          { className: "option" },
+          radio,
+          el("span", { className: "name", id: `${id}-name` }, limit.label),
+          el("span", { className: "text", id: `${id}-text` }, limit.help),
+          el("span", { className: "rules", id: `${id}-scope` }, limit.scope)
+        );
+      })
+    );
+  }
   var plural = (count, word) => `${String(count)} ${word}${count === 1 ? "" : "s"}`;
   function docsLink(entry) {
     const link = el("a", { href: entry.sources[0].url, className: "docs" }, "docs");
@@ -3037,6 +3346,8 @@ footer p + p {
       customModel: input("customModel").value,
       denyPresets: DENY_PRESETS.map(({ id }) => id).filter((id) => data.getAll("deny").includes(id)),
       denyTyped: textarea("denyTyped").value,
+      folders: FOLDER_LIMITS.find(({ id }) => id === data.get("folders"))?.id ?? DEFAULT_CONFIG.folders,
+      extraFolders: textarea("extraFolders").value,
       sandbox: input("sandbox").checked,
       sandboxStrict: input("sandboxStrict").checked,
       sandboxAutoAllow: input("sandboxAutoAllow").checked,
@@ -3054,6 +3365,7 @@ footer p + p {
     const fields = [
       "bypassAccepted",
       "denyTyped",
+      "extraFolders",
       "sandbox",
       "sandboxSites",
       "customModel",
@@ -3097,6 +3409,7 @@ footer p + p {
     byId("posture", HTMLUListElement).replaceChildren(
       item(mode2?.label ?? config.mode, mode2?.risk.level),
       rules > 0 ? item(plural(rules, "deny rule")) : item("No deny rules", void 0, true),
+      ...config.folders === "any" ? [] : [item(`Folder limit, ${config.folders === "all" ? "reads and writes" : "writes"}`)],
       config.sandbox ? item(config.sandboxStrict ? "Sandbox, strict" : "Sandbox") : item("No sandbox", void 0, true),
       ...model2 ? [item(model2.label)] : config.model === "custom" ? [item("Custom model")] : [],
       ...config.remote ? [item("Remote Control")] : []
@@ -3161,6 +3474,7 @@ footer p + p {
     }
     shownMode = config.mode;
     byId("custom-row", HTMLDivElement).hidden = config.model !== "custom";
+    byId("folders-row", HTMLDivElement).hidden = config.folders === "any";
     byId("sandbox-row", HTMLDivElement).hidden = !config.sandbox;
     byId("remote-row", HTMLDivElement).hidden = !config.remote;
     byId("file-row", HTMLDivElement).hidden = config.method !== "file";
@@ -3186,7 +3500,7 @@ footer p + p {
     for (const id of ["copy-command", "save-command", "copy-json", "save-json"]) {
       byId(id, HTMLButtonElement).disabled = output === void 0;
     }
-    byId("json-help", HTMLParagraphElement).textContent = (config.method === "file" ? "The command loads this file." : config.method === "inline" ? "Already inside the command, for reference." : "Not needed for this command. The same choices, if you prefer a settings file.") + (config.remote ? " Remote Control is not in it: it stays a flag, for this session only." : "");
+    byId("json-help", HTMLParagraphElement).textContent = (config.method === "file" ? "The command loads this file." : config.method === "inline" ? "Already inside the command, for reference." : "Not needed for this command. The same choices, if you prefer a settings file.") + (config.remote ? " Remote Control is not in it: it stays a flag, for this session only." : "") + (config.folders === "all" ? " An editor may underline blockReadsOutsideWorkingDirectories: the public schema did not list it yet when this was checked. Claude Code reads it." : "");
     byId("notes", HTMLUListElement).replaceChildren(
       ...current.notes.map((note) => {
         const label = NOTE_LABEL[note.level];
@@ -3242,6 +3556,7 @@ footer p + p {
   }
   renderModes();
   renderDenyPresets();
+  renderFolders();
   renderModels();
   renderCatalog();
   input("filePath").value = DEFAULT_CONFIG.filePath;

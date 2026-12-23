@@ -132,6 +132,43 @@
             </div>
           </fieldset>
 
+          <div class="sub-head">
+            <h3 id="folders-title">Where may Claude touch files?</h3>
+            <p class="hint">
+              “Here” is the folder you start Claude in: you type no path for it.
+              <a href="https://code.claude.com/docs/en/permissions#working-directories"
+                >docs on folders</a
+              >
+            </p>
+          </div>
+          <fieldset class="bare">
+            <legend class="sr">Folder limit</legend>
+            <div id="folders" class="grid"></div>
+            <div id="folders-row" class="option own more" hidden>
+              <div>
+                <label for="extraFolders"
+                  >Other folders to keep open <span class="opt">optional</span></label
+                >
+                <textarea
+                  id="extraFolders"
+                  name="extraFolders"
+                  rows="2"
+                  placeholder="../shared-docs"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="extraFolders-help extraFolders-error"
+                ></textarea>
+                <p class="error" id="extraFolders-error"></p>
+              </div>
+              <p class="help" id="extraFolders-help">
+                One path per line, as you would type it in your terminal. Claude reads and edits
+                there too. A relative path starts from the folder you launch in. The page cannot see
+                your disk.
+              </p>
+            </div>
+          </fieldset>
+
           <div class="card sandbox">
             <label class="toggle">
               <span class="toggle-text">
@@ -390,6 +427,14 @@
             </p>
           </li>
           <li class="card">
+            <h3>A folder limit</h3>
+            <p>Keeps Claude’s file tools in the folders you name, in every mode.</p>
+            <p class="open">
+              <strong>Leaves open</strong> Shell commands, MCP tools and hooks are not held by it. A
+              command can still write elsewhere, unless the sandbox is on.
+            </p>
+          </li>
+          <li class="card">
             <h3>The Bash sandbox</h3>
             <p>Limits where shell commands write and connect.</p>
             <p class="open">
@@ -398,7 +443,7 @@
               not a security boundary.
             </p>
           </li>
-          <li class="card">
+          <li class="card wide">
             <h3>A container or VM</h3>
             <p>Is what limits Claude Code itself.</p>
             <p class="open">
@@ -496,9 +541,9 @@
           <details class="card fold" id="missing">
             <summary>Not in this version</summary>
             <p>
-              Allow and ask rules, MCP servers, extra sandbox folders, saved profiles, importing a
-              file, and most other flags. They are planned, not hidden: this page builds only what
-              its catalog lists.
+              Allow and ask rules, MCP servers, sandbox folders of your own, saved profiles,
+              importing a file, and most other flags. They are planned, not hidden: this page builds
+              only what its catalog lists.
             </p>
           </details>
           <details class="card fold" id="catalog">

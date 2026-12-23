@@ -30,8 +30,8 @@ export interface CatalogEntry {
 }
 
 /** The CLI version installed when the entries below were checked. */
-export const CHECKED_CLI_VERSION = '2.1.355';
-export const CHECKED_ON = '2026-12-22';
+export const CHECKED_CLI_VERSION = '2.1.357';
+export const CHECKED_ON = '2026-12-23';
 /** From this version a bare `claude` starts in auto mode in a terminal. */
 export const AUTO_IS_BUILT_IN_DEFAULT_SINCE = '2.1.283';
 
@@ -336,6 +336,99 @@ export const SANDBOX_ONLY_SITES = {
   ],
 } as const satisfies CatalogEntry;
 
+const FOLDERS: CatalogSource = {
+  title: 'Working directories',
+  url: `${PERMISSIONS}#working-directories`,
+};
+
+export const FOLDER_WRITES = {
+  id: 'folder-writes',
+  group: 'guardrail',
+  label: 'Folder limit: writes',
+  summary:
+    'Claude’s Write, Edit and NotebookEdit tools refuse paths outside your working folders, in every mode.',
+  settingsKey: 'permissions.blockWritesOutsideWorkingDirectories',
+  risk: {
+    level: 'low',
+    why: 'Only adds a limit. The risk is reading it as a wall: shell commands are not held.',
+  },
+  constraints: [
+    'Does not limit shell commands, MCP tools or the programs hooks run.',
+    'Claude can no longer enter or leave a git worktree by itself.',
+    'Claude Code’s own settings files are refused too, even inside the folder.',
+    'A true in any settings file applies. To lift it, remove the key and restart.',
+  ],
+  versions: { min: '2.1.314', note: 'Added in 2.1.314.' },
+  sources: [
+    {
+      title: 'Block writes outside the working directories',
+      url: `${SETTINGS_REFERENCE.url}#permissions-blockwritesoutsideworkingdirectories`,
+    },
+    FOLDERS,
+    CHANGELOG,
+  ],
+  verifiedOn: CHECKED_ON,
+} as const satisfies CatalogEntry;
+
+export const FOLDER_READS = {
+  id: 'folder-reads',
+  group: 'guardrail',
+  label: 'Folder limit: reads',
+  summary:
+    'Claude’s Read, Grep, Glob and LSP tools refuse paths outside your working folders, in every mode.',
+  settingsKey: 'permissions.blockReadsOutsideWorkingDirectories',
+  risk: {
+    level: 'low',
+    why: 'Only adds a limit, and more questions: shell commands that read outside ask you first.',
+  },
+  constraints: [
+    'Shell commands are not refused: one that reads outside, or that Claude Code cannot check, such as inline code, asks you first, even in Bypass.',
+    'With the sandbox on, sandboxed commands also lose your home folder and mounted drives, except the working folders.',
+    'Files Claude Code needs stay readable, such as skills, plugins and CLAUDE.md under ~/.claude.',
+    'The public JSON schema did not list this key on 2026-12-23, so an editor may underline it.',
+  ],
+  versions: { min: '2.1.257', note: 'Added in 2.1.257.' },
+  sources: [
+    {
+      title: 'Block reads outside the working directories',
+      url: `${SETTINGS_REFERENCE.url}#permissions-blockreadsoutsideworkingdirectories`,
+    },
+    FOLDERS,
+    CHANGELOG,
+  ],
+  verifiedOn: CHECKED_ON,
+} as const satisfies CatalogEntry;
+
+export const ADDED_FOLDERS = {
+  id: 'added-folders',
+  group: 'session',
+  label: 'Other folders',
+  summary: 'Adds folders Claude can read and edit, next to the one you launch from.',
+  flag: '--add-dir',
+  settingsKey: 'permissions.additionalDirectories',
+  risk: {
+    level: 'caution',
+    why: 'Claude reads and edits there as in the launch folder, and sandboxed commands can write there.',
+  },
+  constraints: [
+    'Each path must be a folder that exists: one that does not is left out, and Claude Code still starts.',
+    'Network shares such as \\\\server\\share cannot be added.',
+    'Written in a project’s .claude/settings.json, a folder does not count for the folder limit.',
+    'Gives file access only: most .claude configuration in these folders is not loaded.',
+  ],
+  versions: { min: '1.0.18', note: 'Added in 1.0.18.' },
+  sources: [
+    FOLDERS,
+    {
+      title: 'Let one directory through the block',
+      url: `${SETTINGS_REFERENCE.url}#let-one-directory-through-the-read-or-write-block`,
+    },
+    CLI,
+    CHANGELOG,
+  ],
+  verifiedOn: CHECKED_ON,
+} as const satisfies CatalogEntry;
+
 export const REMOTE_CONTROL = {
   id: 'remote-control',
   group: 'session',
@@ -382,6 +475,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   SANDBOX_AUTO_ALLOW,
   SANDBOX_SITES,
   SANDBOX_ONLY_SITES,
+  FOLDER_WRITES,
+  FOLDER_READS,
+  ADDED_FOLDERS,
   ...MODEL_CHOICES,
   REMOTE_CONTROL,
   SETTINGS_FLAG,

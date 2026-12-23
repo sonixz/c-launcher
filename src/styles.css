@@ -407,7 +407,8 @@ label.option > input:focus-visible {
 .about {
   align-self: start;
 }
-#deny-presets .name {
+#deny-presets .name,
+#folders .name {
   grid-column: 2 / -1;
 }
 /* How many rules one tick writes: a footnote at the bottom of the card. */
@@ -457,6 +458,25 @@ label.option > input:focus-visible {
 }
 .option[data-level='high']:has(:checked) .tag {
   background: var(--surface);
+}
+/* A second question inside a step, and the field one of its answers opens */
+.sub-head {
+  margin: 1.75rem 0 0.875rem;
+  text-align: center;
+}
+.sub-head h3 {
+  font-size: 1.1875rem;
+  letter-spacing: -0.015em;
+}
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.75rem;
+}
+.more .help {
+  margin-top: 1.75rem;
 }
 .answer {
   margin-top: 0.75rem;
@@ -588,6 +608,7 @@ select:focus-visible {
 }
 .field > label:not(.toggle),
 .own > label,
+.more label[for],
 .sub label[for],
 #custom-row > label,
 #remote-row > label,
@@ -1112,6 +1133,9 @@ noscript .note {
 .layers p {
   color: var(--ink-2);
 }
+.layers .wide {
+  grid-column: 1 / -1;
+}
 .layers .open {
   margin-top: auto;
   padding: 0.625rem 0.75rem;
@@ -1273,6 +1297,12 @@ footer p + p {
 }
 /* A wide but low window, such as a small laptop: a shorter opening and a one-line command,
    so that the first row of choices stays above the docked command whatever the fonts. */
+/* Three choices stay on one row as soon as each card has room for its text. */
+@media (min-width: 45rem) and (max-width: 59.99rem) {
+  #folders {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 60rem) and (min-height: 30.0625rem) and (max-height: 50rem) {
   .top {
     padding-block: 0.5rem;
@@ -1363,8 +1393,12 @@ footer p + p {
   }
   .grid,
   .grid.two,
-  .sub {
+  .sub,
+  .more {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .more .help {
+    margin-top: 0;
   }
   .far {
     display: none;

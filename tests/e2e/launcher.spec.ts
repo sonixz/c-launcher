@@ -37,6 +37,8 @@ const remoteControl = (page: Page) => page.getByRole('checkbox', { name: 'Remote
 const powerShell = (page: Page) => page.getByRole('radio', { name: 'PowerShell' });
 const copyButton = (page: Page) => page.getByRole('button', { name: 'Copy command' });
 const more = (page: Page) => page.getByRole('button', { name: 'More' });
+const folderLimit = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
+const otherFolders = (page: Page) => page.getByLabel(/^Other folders to keep open/);
 /** Top of the page: the command is docked at the bottom of the window. */
 const toTop = (page: Page) =>
   page.evaluate(() => {
@@ -90,6 +92,12 @@ async function chooseALot(page: Page): Promise<void> {
   await page.getByLabel('Allowed sites').fill('registry.npmjs.org');
   await model(page).selectOption('Opus');
   await remoteControl(page).check();
+}
+
+/** The strictest folder limit, with two other folders: one more row of cards and a field. */
+async function limitFolders(page: Page): Promise<void> {
+  await folderLimit(page, 'Read and write only here').check();
+  await otherFolders(page).fill('../shared-docs\n~/a-long-folder/with-many-parts/and-some-more');
 }
 
 async function downloaded(page: Page, button: string): Promise<{ name: string; text: string }> {
@@ -184,6 +192,79 @@ test('deny rules and the sandbox, from clicks to command', async ({ app }) => {
   await powerShell(app).check();
   await expect(app.locator('#sandbox-error')).toContainText('WSL2');
   await expect(command(app)).not.toContainText('claude');
+});
+
+test('a folder limit, from one click to the command', async ({ app }) => {
+  const cards = app.locator('#folders .option');
+  await expect(cards).toHaveCount(3);
+  await expect(folderLimit(app, 'Anywhere')).toBeChecked();
+  // The launch folder needs no path: the only field is for other folders, and it is hidden.
+  await expect(app.getByText('you type no path for it')).toBeVisible();
+  await expect(otherFolders(app)).toBeHidden();
+  await expect(cards.nth(1)).toContainText('shell commands not included');
+
+  // One click anywhere on the card picks it, and the command changes.
+  await cards.nth(1).click({ position: { x: 24, y: 70 } });
+  await expect(folderLimit(app, 'Write only here')).toBeChecked();
+  await expect(command(app)).toHaveText(
+    `claude --settings '{"permissions":{"blockWritesOutsideWorkingDirectories":true}}' --permission-mode default`,
+  );
+  await expect(command(app).locator('.fresh')).toContainText('--settings');
+  await expect(summary(app)).toHaveText([
+    'Manual',
+    'No deny rules',
+    'Folder limit, writes',
+    'No sandbox',
+  ]);
+  // What it leaves open is said before the copy.
+  await expect(app.locator('#notes [data-level="caution"]')).toContainText(
+    'Shell commands, MCP tools and hooks can still write elsewhere',
+  );
+
+  // Other folders: a path that would empty the limit is refused, with what to write.
+  await expect(otherFolders(app)).toBeVisible();
+  await otherFolders(app).fill('~');
+  await expect(app.locator('#extraFolders-error')).toContainText('your whole home folder');
+  await expect(otherFolders(app)).toHaveAttribute('aria-invalid', 'true');
+  await expect(copyButton(app)).toBeDisabled();
+  await expect(app.locator('#notes-link')).toHaveAttribute('href', '#extraFolders');
+  await otherFolders(app).fill('../shared docs\n~/notes');
+  await expect(command(app)).toHaveText(
+    `claude --settings '{"permissions":{"blockWritesOutsideWorkingDirectories":true}}' --add-dir '../shared docs' ~/notes --permission-mode default`,
+  );
+
+  // With the keyboard: the arrow moves to the next card.
+  await folderLimit(app, 'Write only here').focus();
+  await app.keyboard.press('ArrowDown');
+  await expect(folderLimit(app, 'Read and write only here')).toBeChecked();
+  await expect(summary(app).nth(2)).toHaveText('Folder limit, reads and writes');
+  await expect(json(app)).toContainText('"blockReadsOutsideWorkingDirectories": true');
+  await expect(app.locator('#json-help')).toContainText('An editor may underline');
+  await expect(app.locator('#notes')).toContainText('With reads limited');
+
+  // The keys have no flag, and inline JSON is refused in PowerShell: the page says what to pick.
+  await powerShell(app).check();
+  await expect(command(app)).not.toContainText('claude');
+  await expect(app.locator('#method-error')).toContainText('Choose “Settings file”');
+  await expect(app.locator('#notes-link')).toHaveAttribute('href', '#method-title');
+  await app.getByRole('radio', { name: /^Settings file/ }).check();
+  await expect(command(app)).toHaveText('claude --settings ./c-launcher.settings.json');
+  const settings = await downloaded(app, 'Download JSON');
+  expect(JSON.parse(settings.text)).toEqual({
+    $schema: 'https://json.schemastore.org/claude-code-settings.json',
+    permissions: {
+      defaultMode: 'default',
+      additionalDirectories: ['../shared docs', '~/notes'],
+      blockReadsOutsideWorkingDirectories: true,
+      blockWritesOutsideWorkingDirectories: true,
+    },
+  });
+
+  // Back to no limit: the field goes, and nothing about folders is written.
+  await folderLimit(app, 'Anywhere').check();
+  await expect(otherFolders(app)).toBeHidden();
+  await expect(json(app)).not.toContainText('Directories');
+  await expect(summary(app)).toHaveText(['Manual', 'No deny rules', 'No sandbox']);
 });
 
 test('Bypass gives nothing until confirmed, and forgets the confirmation', async ({ app }) => {
@@ -295,9 +376,10 @@ test('says why it exists and who it is for', async ({ app }) => {
   await nav.getByRole('link', { name: 'Limits' }).click();
   const limits = app.getByRole('region', { name: 'What these settings do not do' });
   await expect(limits.getByRole('heading', { level: 2 })).toBeInViewport();
-  await expect(limits.getByRole('listitem')).toHaveCount(4);
-  await expect(limits.getByText('Leaves open')).toHaveCount(3);
+  await expect(limits.getByRole('listitem')).toHaveCount(5);
+  await expect(limits.getByText('Leaves open')).toHaveCount(4);
   await expect(limits).toContainText('not a security boundary');
+  await expect(limits).toContainText('Shell commands, MCP tools and hooks are not held by it');
 
   // The rest is folded, and a link to a folded section opens it.
   const catalog = app.locator('#catalog');
@@ -306,7 +388,7 @@ test('says why it exists and who it is for', async ({ app }) => {
   await nav.getByRole('link', { name: 'Catalog' }).click();
   await expect(catalog).toHaveAttribute('open');
   await expect(catalog.locator('summary').first()).toBeInViewport();
-  await expect(app.locator('#catalog-list > details')).toHaveCount(19);
+  await expect(app.locator('#catalog-list > details')).toHaveCount(22);
   await app.getByText('Where the JSON can live').click();
   await expect(app.locator('#where')).toContainText('~/.claude/settings.json');
 });
@@ -359,9 +441,15 @@ test('one centred column, and every block on the same two edges', async ({ app }
     await app.setViewportSize({ width, height: 900 });
     const page = await app.evaluate(() => document.documentElement.clientWidth);
     const edges = await Promise.all(
-      ['#modes', '#deny-presets + .own', '.sandbox', '.extras .grid', '#output', '.after'].map(
-        (selector) => box(app, selector),
-      ),
+      [
+        '#modes',
+        '#deny-presets + .own',
+        '.sandbox',
+        '.extras .grid',
+        '#output',
+        '.after',
+        '#folders',
+      ].map((selector) => box(app, selector)),
     );
     const [modes] = edges;
     if (!modes) throw new Error('no mode grid');
@@ -370,7 +458,7 @@ test('one centred column, and every block on the same two edges', async ({ app }
     for (const edge of edges) {
       expect(Math.abs(edge.right - modes.right), `${String(width)} px, right`).toBeLessThan(1);
     }
-    for (const edge of [edges[0], edges[2], edges[3], edges[4], edges[5]]) {
+    for (const edge of [edges[0], edges[2], edges[3], edges[4], edges[5], edges[6]]) {
       expect(Math.abs((edge?.left ?? 0) - modes.left), `${String(width)} px, left`).toBeLessThan(1);
     }
     // The headline sits on the same axis.
@@ -539,6 +627,7 @@ test('holds from a small phone to a wide monitor', async ({ app }) => {
   // The whole first row is above the docked command, not under it.
   await expect.poll(above(app, '#modes .option:nth-child(3)')).toBe(true);
   await chooseALot(app);
+  await limitFolders(app);
   for (const [width, height] of sizes) {
     await app.setViewportSize({ width, height });
     expect(await stickingOut(app), `${String(width)} px wide, many choices`).toEqual([]);
@@ -568,6 +657,8 @@ test('a short screen keeps the form free: the command takes its place in the pag
 
 test('forced colours and reduced motion: state keeps a shape, nothing moves', async ({ app }) => {
   await app.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  // The folders first: the last choice made is the one marked in the command.
+  await limitFolders(app);
   await chooseALot(app);
   const style = (selector: string, property: 'outlineStyle' | 'appearance' | 'animationName') =>
     app
@@ -578,6 +669,7 @@ test('forced colours and reduced motion: state keeps a shape, nothing moves', as
   for (const chosen of [
     '#modes .option:has(:checked)',
     '#deny-presets .option:has(:checked)',
+    '#folders .option:has(:checked)',
     '.seg label:has(:checked)',
     '.sandbox:has(:checked)',
   ]) {
@@ -585,7 +677,7 @@ test('forced colours and reduced motion: state keeps a shape, nothing moves', as
   }
   expect(await style('#modes .option:not(:has(:checked))', 'outlineStyle')).toBe('none');
   // Round marks, ticks and switches fall back to the system's own controls.
-  for (const control of ['#sandbox', '#modes input', '#deny-presets input']) {
+  for (const control of ['#sandbox', '#modes input', '#deny-presets input', '#folders input']) {
     expect(await style(control, 'appearance'), control).toBe('auto');
   }
   await expect(command(app).locator('.fresh').first()).toBeVisible();
@@ -615,6 +707,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await app.getByRole('radio', { name: /^Bypass/ }).check();
     await model(app).selectOption('Other, by full name');
     await app.getByLabel('Your own rules').fill('Write(docs/**)');
+    await folderLimit(app, 'Read and write only here').check();
+    await otherFolders(app).fill('~');
     await app.getByLabel('Limit what shell commands can reach').check();
     await app.getByLabel('Allowed sites').fill('https://example.com');
     await remoteControl(app).check();
