@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6cBL5+hYM9Z5aPFk/dvTsizc1My/g7jXtoU+DnUiu64='; style-src 'sha256-sEJLvPwitW29LLVsFBA5ZBQpyS+0uCjUx/oDGVaWv5U='; img-src data:; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6cBL5+hYM9Z5aPFk/dvTsizc1My/g7jXtoU+DnUiu64='; style-src 'sha256-AomqUiFqzyF2NQ0lSSm7PBQDgFV2+OBzBGb4AEDzXPc='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -368,10 +368,11 @@ fieldset.bare {
   gap: 0.3rem 0.625rem;
   padding: 0.875rem 1rem 0.9375rem;
   cursor: pointer;
+  /* Not the background: when the theme flips, text changes at once and must not sit
+     for an instant on the other theme's fill. */
   transition:
     border-color 0.12s,
     box-shadow 0.12s,
-    background-color 0.12s,
     transform 0.12s;
 }
 label.option:hover {

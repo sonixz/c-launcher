@@ -336,10 +336,11 @@ fieldset.bare {
   gap: 0.3rem 0.625rem;
   padding: 0.875rem 1rem 0.9375rem;
   cursor: pointer;
+  /* Not the background: when the theme flips, text changes at once and must not sit
+     for an instant on the other theme's fill. */
   transition:
     border-color 0.12s,
     box-shadow 0.12s,
-    background-color 0.12s,
     transform 0.12s;
 }
 label.option:hover {

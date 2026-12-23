@@ -320,6 +320,19 @@ test('the theme button switches light and dark, and nothing is stored', async ({
   expect(await background()).not.toBe(light);
   await app.getByRole('button', { name: 'Switch to light theme' }).click();
   expect(await background()).toBe(light);
+  // At the instant of the switch a chosen card is already on its new fill: with a fade, its
+  // text would sit for a moment on the other theme's colour, at 2 to 1.
+  const fills = await app.evaluate(() => {
+    const card = document.querySelector('#modes .option:has(:checked)');
+    if (!card) return [];
+    const before = getComputedStyle(card).backgroundColor;
+    document.documentElement.dataset.theme = 'dark';
+    const atOnce = getComputedStyle(card).backgroundColor;
+    delete document.documentElement.dataset.theme;
+    return [before, atOnce];
+  });
+  expect(fills).toHaveLength(2);
+  expect(fills[1]).not.toBe(fills[0]);
   // The system's choice is the default, and the button starts from it.
   await app.reload();
   await expect(app.locator('html')).not.toHaveAttribute('data-theme');
@@ -602,14 +615,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
     await app.locator('#catalog-list summary').first().click();
     expect(await scan()).toEqual([]);
-    // The other theme, chosen with the button. Colours fade for an instant: wait for them.
-    const settled = () =>
-      app.evaluate(() => Promise.all(document.getAnimations().map((fade) => fade.finished)));
+    // The other theme, chosen with the button, scanned at once: no fill fades behind the text.
     await app.getByRole('button', { name: /^Switch to/ }).click();
-    await settled();
     expect(await scan(), 'theme switched by hand').toEqual([]);
     await app.getByRole('button', { name: /^Switch to/ }).click();
-    await settled();
     // A tablet and a phone, with the docked command folded, then open.
     for (const [width, height] of [
       [768, 1024],
