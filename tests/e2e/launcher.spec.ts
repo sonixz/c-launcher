@@ -42,6 +42,14 @@ const toTop = (page: Page) =>
   page.evaluate(() => {
     scrollTo({ top: 0, behavior: 'instant' });
   });
+/**
+ * Whether one thing ends above the top of another, by default the command panel.
+ * To use with `expect.poll`: the page may still be scrolling there.
+ */
+const above =
+  (page: Page, upper: string, lower = '#output') =>
+  async () =>
+    (await box(page, upper)).bottom <= (await box(page, lower)).top;
 const box = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -252,10 +260,8 @@ test('each mode card carries the reason it answers, and one click picks it', asy
   await expect(command(app)).not.toContainText('claude');
   const confirm = app.getByLabel(/isolated container or VM/);
   await expect(confirm).toBeInViewport({ ratio: 1 });
-  // The box to tick is above the docked command, not under it.
-  expect((await box(app, '#bypass-row')).bottom).toBeLessThanOrEqual(
-    (await box(app, '#output')).top,
-  );
+  // The box to tick ends up above the docked command, not under it.
+  await expect.poll(above(app, '#bypass-row')).toBe(true);
   // From the docked command, one link goes to what blocks it.
   await toTop(app);
   await app.getByRole('link', { name: 'Show what to fix' }).click();
@@ -376,16 +382,14 @@ test('fits a phone, with a short docked command while choosing', async ({ app })
     await expect(item).toBeInViewport({ ratio: 1 });
   }
   // The first card is above the docked command, not under it, and the command stays small.
-  expect((await box(app, '#modes .option')).bottom).toBeLessThanOrEqual(
-    (await box(app, '#output')).top,
-  );
+  await expect.poll(above(app, '#modes .option')).toBe(true);
   await chooseALot(app);
   await toTop(app);
-  const height = async () => {
+  const share = async () => {
     const edges = await box(app, '#output');
-    return edges.bottom - edges.top;
+    return (edges.bottom - edges.top) / 844;
   };
-  expect((await height()) / 844).toBeLessThanOrEqual(0.2);
+  await expect.poll(share).toBeLessThanOrEqual(0.2);
   expect(await stickingOut(app)).toEqual([]);
 
   // One tap shows the whole command, the terminal choice and the notes; one more folds it back.
@@ -437,10 +441,10 @@ test('fits a phone, with a short docked command while choosing', async ({ app })
   expect(await stickingOut(app)).toEqual([]);
 });
 
-test('on a wide screen the docked command is cut at two lines, with a button for the rest', async ({
+test('on a wide screen the docked command is cut short, with a button for the rest', async ({
   app,
 }) => {
-  await app.setViewportSize({ width: 1280, height: 720 });
+  await app.setViewportSize({ width: 1280, height: 900 });
   // A short command needs no button, and both terminals are one click away.
   await expect(more(app)).toBeHidden();
   await expect(powerShell(app)).toBeVisible();
@@ -451,18 +455,27 @@ test('on a wide screen the docked command is cut at two lines, with a button for
     command(app).evaluate((pre) =>
       Math.round(pre.getBoundingClientRect().height / parseFloat(getComputedStyle(pre).lineHeight)),
     );
-  expect(await lines()).toBe(2);
-  const docked = await box(app, '#output');
-  expect((docked.bottom - docked.top) / 720).toBeLessThanOrEqual(0.2);
+  const share = async () => {
+    const edges = await box(app, '#output');
+    return (edges.bottom - edges.top) / (app.viewportSize()?.height ?? 1);
+  };
+  // Two lines of it, and under a fifth of the window.
+  await expect.poll(lines).toBe(2);
+  await expect.poll(share).toBeLessThanOrEqual(0.2);
   await more(app).click();
-  expect(await lines()).toBeGreaterThan(2);
+  await expect.poll(lines).toBeGreaterThan(2);
   await app.getByRole('button', { name: 'Less' }).click();
-  expect(await lines()).toBe(2);
-  // From the docked command, the notes are one click away.
+  await expect.poll(lines).toBe(2);
+  // A lower window, such as a small laptop, gets one line.
+  await app.setViewportSize({ width: 1280, height: 720 });
+  await expect.poll(lines).toBe(1);
+  await expect.poll(share).toBeLessThanOrEqual(0.2);
+  await expect(more(app)).toBeVisible();
+  // From the docked command, the notes are one click away; there the command is whole.
   await app.getByRole('link', { name: /notes$/ }).click();
   await expect(app.getByRole('heading', { name: 'Before you run it' })).toBeInViewport();
   await expect(more(app)).toBeHidden();
-  expect(await lines()).toBeGreaterThan(2);
+  await expect.poll(lines).toBeGreaterThan(2);
 });
 
 test('holds from a small phone to a wide monitor', async ({ app }) => {
@@ -502,9 +515,7 @@ test('holds from a small phone to a wide monitor', async ({ app }) => {
     await expect(item).toBeInViewport({ ratio: 1 });
   }
   // The whole first row is above the docked command, not under it.
-  expect((await box(app, '#modes .option:nth-child(3)')).bottom).toBeLessThanOrEqual(
-    (await box(app, '#output')).top,
-  );
+  await expect.poll(above(app, '#modes .option:nth-child(3)')).toBe(true);
   await chooseALot(app);
   for (const [width, height] of sizes) {
     await app.setViewportSize({ width, height });

@@ -8,7 +8,8 @@ const published = process.env.C_LAUNCHER_URL;
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: Boolean(process.env.CI),
-  reporter: 'list',
+  // On CI, failures also become annotations on the run, readable without its log.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: { browserName: 'chromium' },
   projects: published
     ? [{ name: 'published', metadata: { target: published } }]

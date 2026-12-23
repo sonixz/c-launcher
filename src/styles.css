@@ -1270,6 +1270,33 @@ footer p + p {
     order: 3;
   }
 }
+/* A wide but low window, such as a small laptop: a shorter opening and a one-line command,
+   so that the first row of choices stays above the docked command whatever the fonts. */
+@media (min-width: 60rem) and (min-height: 30.0625rem) and (max-height: 50rem) {
+  .top {
+    padding-block: 0.5rem;
+  }
+  .hero {
+    padding-block: 0.5rem 1rem;
+  }
+  h1 {
+    margin-block: 0.625rem 0.5rem;
+    font-size: clamp(1.875rem, 6vh, 3.375rem);
+  }
+  .step-head {
+    margin-bottom: 0.75rem;
+  }
+  .count {
+    margin-bottom: 0.375rem;
+  }
+  .dock[data-stuck] {
+    bottom: 0.5rem;
+  }
+  .dock[data-stuck]:not([data-open]) #command {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
 /* On a small screen the docked command is short, and opens on demand. */
 @media (min-height: 30.0625rem) and (max-width: 59.99rem) {
   .dock[data-stuck] {
