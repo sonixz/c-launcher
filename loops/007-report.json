@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "loop0.report/1",
+  "projectId": "c-launcher",
+  "loopId": "loop-007",
+  "summary": "C-Launcher 0.6.0 is online with a folder limit. In step 2, one click keeps Claude's file tools from writing, or from reading and writing, outside the folder Claude Code is started in, and other folders can be typed to keep them open. The page writes the two official settings for it and says what they leave open. Tried with Claude Code 2.1.357 and commands copied from the page, in Manual and in Bypass: writes and reads outside were refused, and an added folder stayed writable. A script run by the shell still wrote outside, as the page warns. Not run: the limit together with the sandbox, which cannot run on the build computer, and Claude Code on native Windows. With no limit chosen, the page gives the same commands as 0.5.0.",
+  "delivered": [
+    "Step 2, a second question, Where may Claude touch files, with three cards: Anywhere (the default, which writes nothing), Write only here, Read and write only here. Here is the folder Claude Code starts in, so no path is asked",
+    "A field for other folders to keep open, one path per line, shown only once a limit is chosen",
+    "The generator writes permissions.blockWritesOutsideWorkingDirectories, and permissions.blockReadsOutsideWorkingDirectories for the strictest card. With flags they travel as JSON after --settings, in the same one as the sandbox when it is on. Other folders are --add-dir with flags, placed before the permission mode, and permissions.additionalDirectories in the JSON",
+    "A typed folder is refused with what to write when it is the disk root, the home folder, a pattern, a variable, a network share, a path starting with a tilde and a user name, the launch folder itself, or a rule typed in the wrong box",
+    "Notes before the copy: the limit holds Claude's file tools only; shell commands, MCP tools and hooks can still write elsewhere; with reads limited, shell commands that read outside or cannot be checked ask first, are refused in Don't ask, or go to the classifier in Auto; what changes with the sandbox on; where other folders count",
+    "The summary above the command names the limit, and each card carries the words shell commands not included",
+    "With a limit, PowerShell and flags, no command is given: the page says the keys have no flag and points to the settings file",
+    "Three catalog entries with official sources and minimum versions (2.1.314 for writes, 2.1.257 for reads, 1.0.18 for --add-dir), and the whole catalog checked again on 2026-12-23 with Claude Code 2.1.357",
+    "A fifth card in the Limits section, a section in the guide with the traps (deny everything plus allow a folder does not work), and a line in the README",
+    "15 new unit tests (50 in all) and one new browser test per target (18 in all); the sweep over sizes, the forced-colours test and the accessibility scans now include the folder cards and the field",
+    "ADR 0010, updated project documents, and a devlog page with pictures and the results of the real runs"
+  ],
+  "changedFiles": [
+    "ARCHITECTURE.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "DECISIONS.md",
+    "PRODUCT.md",
+    "README.md",
+    "STATUS.md",
+    "devlog/img/loop-007-dark.png",
+    "devlog/img/loop-007-limits.png",
+    "devlog/img/loop-007-phone.png",
+    "devlog/img/loop-007-refused.png",
+    "devlog/img/loop-007-step2.png",
+    "devlog/img/loop-007-step3.png",
+    "devlog/img/loop-007-tablet.png",
+    "devlog/index.html",
+    "devlog/loop-007.html",
+    "dist/c-launcher.html",
+    "docs/adr/0009-interface.md",
+    "docs/adr/0010-folder-limit.md",
+    "docs/guide.md",
+    "loops/007-mission.md",
+    "loops/007-report.json",
+    "package-lock.json",
+    "package.json",
+    "src/catalog.ts",
+    "src/generate.ts",
+    "src/index.html",
+    "src/main.ts",
+    "src/rules.ts",
+    "src/styles.css",
+    "tests/e2e/launcher.spec.ts",
+    "tests/fixtures/claude-code-settings.extract.json",
+    "tests/unit/catalog.test.ts",
+    "tests/unit/folders.test.ts"
+  ],
+  "decisions": [
+    "Confirmed by the owner on 2026-12-23: add folders to the page and its JSON (read and write here and read elsewhere; or everything else refused; plus one more folder to read and write), and the small version first, without an editor for allow and ask rules",
+    "Confirmed by the owner on 2026-12-23, of the page as a whole: J'adore la derniere version, on continue ca. ADR 0009 now says so; its rules were not gone through one by one. I read it as approval of the interface, not as the acceptance of Loop 006a, which stays the owner's to give",
+    "Proposed (ADR 0010): the two official keys carry the limit, not deny and allow rules on paths, because the docs say an allow rule cannot carve an exception out of a deny rule and that no allow rule passes the block",
+    "Proposed: three cards with no limit as the default; other folders typed, and only with a limit; the root, the home folder, patterns, variables and network shares refused; with a limit, PowerShell needs the settings file",
+    "Assumed: loop id 007; publication through the existing CI once the checks passed; the catalog's check date moved to 2026-12-23 after a new check of every entry",
+    "Deferred: an editor for allow and ask rules; fields for sandbox.filesystem paths; a folder that can be read but not changed; the --restricted flag; VISION.md, which only the owner edits",
+    "Found during the loop: the public JSON schema did not list blockReadsOutsideWorkingDirectories on 2026-12-23, although the settings reference documents it and Claude Code 2.1.357 applies it. The JSON for the strictest card is therefore not valid against that schema: a remark under the JSON says an editor may underline the key, and a test names this one exception and fails when the schema catches up",
+    "Found during the loop: Claude Code leaves out an added folder that does not exist and still starts, with no message in a scripted run. A note tells the visitor to check each path, since the page cannot see the disk",
+    "Found during the loop: in the JSON, a path starting with a tilde and a relative path are both resolved by Claude Code, the second from the launch folder. The JSON therefore keeps paths as typed",
+    "Changed during the loop: the note on reads first said cannot trace, such as one with a subshell. The real run showed the message for inline code, so the note now says cannot check, such as inline code or a subshell",
+    "Deviation: the mission asked that paths reach a real program unchanged from PowerShell too. With a limit, PowerShell never carries a folder on its command line, since it must use the settings file; the test checks instead that Windows paths come back from the JSON as typed",
+    "Deviation: the mission listed the docs' user and managed settings as the places where an added folder counts. A file passed to --settings counted too in the runs, which the docs do not spell out; the page relies on it for the settings-file and inline methods, and ADR 0010 says so",
+    "Trade-offs kept: step 2 is 768 px tall on a 1280 px laptop (550 before) and 1,614 px on a 390 px phone (1,124 before); the page has 118 more words; the file is 114.5 KiB (101.5 before)",
+    "One warning from the mission renderer was judged false: leaving a folder picker out of scope agrees with the promise that the page never reads the disk"
+  ],
+  "tests": [
+    {
+      "command": "npm run format:check, lint, typecheck, check:dist",
+      "result": "passed",
+      "notes": "Zero warnings; the committed file matches the source"
+    },
+    {
+      "command": "npm test",
+      "result": "passed",
+      "notes": "50 tests. On the build computer 47 passed with Windows PowerShell 5.1 and 3 were skipped: the two zsh tests, zsh not being installed here, and one that needs PowerShell 7. On GitHub the run passed with zsh installed; its log cannot be read without signing in, so the count there was not seen"
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "notes": "36 of 36 in Chromium: 18 from disk with the network off, 18 on a local server"
+    },
+    {
+      "command": "Browser tests from disk with two other font sets",
+      "result": "passed",
+      "notes": "18 of 18 with Segoe UI and Consolas, and 18 of 18 with DejaVu Serif and Ubuntu Sans Mono"
+    },
+    {
+      "command": "C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test",
+      "result": "passed",
+      "notes": "18 of 18 on the public page"
+    },
+    {
+      "command": "Public file against the repository's file",
+      "result": "passed",
+      "notes": "Both are 117,281 bytes and identical, read after the publication"
+    },
+    {
+      "command": "Old page against new page, same choices, no folder limit",
+      "result": "passed",
+      "notes": "300 seeded series on the 0.5.0 page and the final one: same command, JSON and errors in all 300 (117 with a command, 183 refused by both). The notes are the same too, but for the version the catalog was checked with, 2.1.357 in place of 2.1.355, in the 43 series that show it"
+    },
+    {
+      "command": "Each limit gives its documented keys (unit tests)",
+      "result": "passed",
+      "notes": "Flags, settings file and inline JSON; the JSON after --settings is parsed back from a real bash and holds exactly the keys chosen; with the sandbox, one --settings carries the rules, the limit and the sandbox"
+    },
+    {
+      "command": "Typed folders: refusals and quoting (unit tests)",
+      "result": "passed",
+      "notes": "25 refused paths, each with its message, and 13 accepted ones. Folders with a space, a quote, a dollar sign, an ampersand, accents and brackets come back unchanged from a real bash. zsh: skipped here, run in CI"
+    },
+    {
+      "command": "Generated JSON against the public settings schema",
+      "result": "passed",
+      "notes": "Valid for Write only here, with other folders, in the three methods. For Read and write only here it is not valid: the schema read on 2026-12-23 does not list blockReadsOutsideWorkingDirectories. The test checks that this key is the only error"
+    },
+    {
+      "command": "Real use: five commands copied from the built page, run in Claude Code 2.1.357",
+      "result": "passed",
+      "notes": "Copied with the Copy button and pasted back with the keyboard, then run in scratch folders with a scripted prompt added. Write only here with another folder: a read outside worked, a write in the added folder worked, a write in a third folder was refused. Read and write only here: the read and both writes were refused. The same with the settings file downloaded from the page, where the added folder stayed writable. Write only here as inline JSON: writes outside refused. In each case the refusal named the setting, the write inside the folder worked, and the files on disk matched"
+    },
+    {
+      "command": "Real use in Bypass mode",
+      "result": "passed",
+      "notes": "The Bypass command copied from the page, with only the Read and Write tools: the read outside and both writes outside were refused, the write inside worked"
+    },
+    {
+      "command": "Real use from the public page",
+      "result": "passed",
+      "notes": "After the publication, the same five commands were copied from the public page: they are identical to those run before. Two were run again in Claude Code 2.1.357, the one with another folder and the one with the settings file downloaded from the public page: same results, and the files on disk matched."
+    },
+    {
+      "command": "What the limit leaves open, tried",
+      "result": "passed",
+      "notes": "With Write only here, a one-line Python script run through the Bash tool created a file outside the folder. With Read and write only here, in a scripted run, cat on a file outside was refused, and inline Python was refused with the message that it cannot be checked against the read block"
+    },
+    {
+      "command": "How Claude Code treats odd folders",
+      "result": "passed",
+      "notes": "A folder that does not exist: Claude Code started without it and printed nothing. A file given as a folder: a message, then it started. In the JSON, a path starting with a tilde and a relative path both became working folders"
+    },
+    {
+      "command": "PowerShell with a limit",
+      "result": "passed",
+      "notes": "Unit and browser tests: with flags no command is given and the link on the command leads to the choice of method; with the settings file the command is claude --settings and the JSON holds the limit and the folders"
+    },
+    {
+      "command": "Version notes",
+      "result": "passed",
+      "notes": "A visitor on 2.1.313 is told the write limit needs 2.1.314; on 2.1.256, that reads need 2.1.257"
+    },
+    {
+      "command": "axe accessibility scans",
+      "result": "passed",
+      "notes": "Light and dark, with the strictest card chosen and a refused folder showing its error, every other conditional field and folded section open, at 1280, 768 and 360 px, and right after the theme button: no violation"
+    },
+    {
+      "command": "Keyboard only",
+      "result": "passed",
+      "notes": "The folder cards are one group: the arrow keys move between them, and the existing test still reaches Copy with Tab"
+    },
+    {
+      "command": "Screen sizes",
+      "result": "passed",
+      "notes": "The sweep at 12 sizes from 320 to 2560 px, at rest and with many choices including the strictest limit and two other folders: no sideways scrolling, nothing sticking out, Copy in view. The three short screens too"
+    },
+    {
+      "command": "Forced colours and reduced motion, emulated",
+      "result": "passed",
+      "notes": "The chosen folder card keeps an outline and its mark falls back to the system's control. One picture looked at"
+    },
+    {
+      "command": "Pictures of step 2 looked at",
+      "result": "passed",
+      "notes": "Laptop light, desktop dark, tablet, phone light and dark, a 320 px phone, the refused folder, the window with the docked command on a phone, step 3 and the Limits section, with the fonts a Windows visitor gets. Looked at on contact sheets, not every state at every size"
+    },
+    {
+      "command": "No request, nothing stored, same Content Security Policy",
+      "result": "passed",
+      "notes": "Same directives as 0.5.0, only the hashes differ. The browser tests fail on any request. The built file holds no storage, network or file-picker call. It is 114.5 KiB (101.5 before)"
+    },
+    {
+      "command": "Catalog checked again",
+      "result": "passed",
+      "notes": "On 2026-12-23: every flag is in claude --help of 2.1.357, every settings key in today's settings reference, every link target is one the official pages use today, every version number quoted has its release in the changelog, and 2.1.356 and 2.1.357 list only bug fixes. The sentences of the older entries were not read again one by one"
+    },
+    {
+      "command": "GitHub Actions on main",
+      "result": "passed",
+      "notes": "Run 51361896140, number 15, on commit 9a5774e: completed successfully, and the page was published. Its jobs were read on the public page of the run, not in the logs"
+    },
+    {
+      "command": "Mermaid diagrams",
+      "result": "passed",
+      "notes": "The 5 diagrams rendered with Mermaid; the changed one passes lint_diagrams"
+    },
+    {
+      "command": "Documentation links",
+      "result": "passed",
+      "notes": "Every local link in the Markdown files points to a file that exists"
+    },
+    {
+      "command": "gitleaks 8.30.1",
+      "result": "passed",
+      "notes": "No leak found"
+    },
+    {
+      "command": "The folder limit with the sandbox on",
+      "result": "not_run",
+      "notes": "bubblewrap and socat are not installed on the build computer, so Claude Code refuses to start with the sandbox, as the page asks. What the notes say about sandboxed commands comes from the docs"
+    },
+    {
+      "command": "The folder limit with Claude Code on native Windows",
+      "result": "not_run",
+      "notes": "No such session here. Windows paths are tested as text only"
+    },
+    {
+      "command": "Firefox and Safari",
+      "result": "not_run",
+      "notes": "Only Chromium is installed here"
+    },
+    {
+      "command": "A real phone or tablet, real high-contrast mode, real zoom at 200 percent",
+      "result": "not_run",
+      "notes": "Simulated in Chromium only"
+    },
+    {
+      "command": "Usability test with a real person",
+      "result": "not_run",
+      "notes": "Needs a person. The owner saw two pictures of this step before publication and had not answered when it went online"
+    }
+  ],
+  "blockers": [],
+  "remainingWork": [
+    "Owner: an explicit word on Loops 001a, 003, 006, 006a and 007",
+    "Owner: confirm or change how the folder limit is built (ADR 0010), and the other proposed decisions (ADR 0007, 0008)",
+    "Owner: the copyright holder's name in LICENSE, before the project is shared",
+    "Owner: say whether monochrome in VISION.md changes",
+    "Owner, repository settings: private vulnerability reporting, and CI required before merging; pull request 1 from Dependabot",
+    "Try the folder limit with the sandbox on, on a computer where the sandbox runs",
+    "Try the folder limit with Claude Code on native Windows, with Windows paths",
+    "When the public JSON schema lists blockReadsOutsideWorkingDirectories, the test fails on purpose: add the key to the extract and drop the remark under the JSON",
+    "Usability test with a real person, starting from the public link",
+    "Firefox, Safari, a real phone and tablet, Windows high-contrast mode, real browser zoom at 200%",
+    "Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on",
+    "The share preview on a real network; on a 320 px phone the first mode card starts under the docked command",
+    "Second Brain: nothing of Loops 006, 006a and 007 is recorded, the server did not connect"
+  ],
+  "recommendedNextSteps": [
+    "Open the public page, choose a folder card and say what is unclear: the wording of the three cards is the part most worth a second opinion",
+    "Put the copyright holder's name in LICENSE, then write the Reddit post the owner asked for next",
+    "If people ask for it: a folder Claude can read but not change, and sandbox folders, once the sandbox can be tried"
+  ],
+  "reportedAt": "2026-12-23T14:59:21Z",
+  "submittedBy": "Claude Fable 5.2 (Claude Code)",
+  "cost": {
+    "durationSeconds": null,
+    "inputTokens": null,
+    "outputTokens": null,
+    "usd": null
+  }
+}

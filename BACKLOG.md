@@ -1,6 +1,6 @@
 # BACKLOG · C-Launcher
 
-In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one. Loop 006, the design, was not in the roadmap and came first; Loop 006a redid it after the owner's feedback.
+In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one. Loop 006, the design, was not in the roadmap and came first; Loop 006a redid it after the owner's feedback. Loop 007, the folder limit, came from a question of the owner.
 
 ## Carried over from earlier loops
 
@@ -10,7 +10,8 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Owner, repository settings: turn on private vulnerability reporting, and require CI before merging.
 - [ ] Try the page in Firefox and Safari, on a real phone and tablet, and in Windows high-contrast mode.
 - [ ] Owner: say whether “monochrome” in [VISION.md](VISION.md) changes. The page uses one accent colour and three risk colours.
-- [ ] Owner: confirm or change the interface of Loop 006a, [ADR 0009](docs/adr/0009-interface.md).
+- [x] Owner: the interface of Loop 006a. “J'adore la dernière version”, said on 2026-12-23 of the page as a whole. [ADR 0009](docs/adr/0009-interface.md)
+- [ ] Owner: an explicit word on Loops 001a, 003, 006, 006a and 007.
 - [ ] Try a PowerShell command with Claude Code installed on Windows.
 - [ ] Try a session with Remote Control on. So far only the parsing of the flag is checked.
 
@@ -51,6 +52,18 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [x] The command docked at the bottom of the window on every screen, at rest in step 3.
 - [x] A theme button for the visit; the lower part as cards and folded sections.
 - [ ] Remember the theme: it would need storage, which the page promises not to use. Owner's call.
+
+## Loop 007 · Folder limit
+
+- [x] Three cards in step 2: anywhere, write only here, read and write only here. No path to type for the launch folder.
+- [x] Other folders to keep open, typed one per line, with a refusal for those that would empty the limit.
+- [x] What the limit leaves open, on the cards, in the notes, in the Limits section and in the guide.
+- [x] The catalog checked again against Claude Code 2.1.357.
+- [ ] Try the folder limit with the sandbox on. It needs a computer where the sandbox runs.
+- [ ] Try the folder limit with Claude Code on native Windows, with Windows paths.
+- [ ] Owner: confirm or change how it is built, [ADR 0010](docs/adr/0010-folder-limit.md).
+- [ ] When the public JSON schema lists `blockReadsOutsideWorkingDirectories`, a test fails on purpose: add the key to the extract and drop the remark under the JSON.
+- [ ] Not asked yet: a folder that Claude can read but not change; sandbox folders of your own (`sandbox.filesystem`).
 
 ## Ideas, not planned
 

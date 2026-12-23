@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop 007 — Folder limit · C-Launcher</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#202421;--muted:#5c645c;--accent:#3a6253;--card:#fff;--line:#dfe3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#151816;--fg:#e8ebe7;--muted:#a3aba3;--accent:#8fc2a8;--card:#1d211e;--line:#2d332e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.03em}h2{font-size:20px;margin:36px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}a{color:var(--accent)}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--accent);background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+figure{margin:18px 0}figure img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.nav{font-size:14px;color:var(--muted)}.entry{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;color:inherit;text-decoration:none}
+.entry:hover{border-color:var(--accent)}.entry small{color:var(--muted)}
+  td { overflow-wrap: anywhere; }
+  .pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.pair figure{flex:1 1 220px;max-width:390px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="index.html">← Devlog</a> · C-Launcher</p>
+<h1>Loop 007 — Folder limit</h1>
+<p class="lead">2026-12-23 · One click keeps Claude’s file tools in the folder you launch from, and the page says what that leaves open.</p>
+
+<h2>Why</h2>
+<p>The owner had just said of version 0.5.0: “J'adore la dernière version.” Then came a question:</p>
+<blockquote lang="fr">je me demande si on pourrait avoir dans nos JSON une gestion des paths locales. […] tu peux lire ce répertoire-là, mais tu denies tout le reste, tu sais. Ou tu peux lire et écrire dans ce répertoire-là, et tu peux lire dans tout le reste, mais tu denies le write</blockquote>
+<p>And a second one, about one more folder to read and write. After a first check in the docs and in Claude Code itself, the go: “Lance-moi ce loop-là […] Intègre la gestion des chemins avec les permissions.”</p>
+<p>The obvious way to write this does not work. A deny rule for everything plus an allow rule for one folder blocks everything: the docs say an allow rule cannot carve an exception out of a deny rule. Claude Code has two settings made for the job. Sparing people that trap is what this page is for.</p>
+
+<figure>
+  <img src="img/loop-007-step2.png" width="984" height="923" alt="Step 2 of 3. Under the six deny-rule cards, a second question: Where may Claude touch files? Three cards: Anywhere, Write only here, and Read and write only here, which is chosen and edged in blue. Each of the last two ends with the words shell commands not included. Under them, a field named Other folders to keep open holds two paths.">
+  <figcaption>Step 2 with the strictest card chosen. “Here” is the folder Claude Code starts in, so there is no path to type for it.</figcaption>
+</figure>
+
+<h2>What changed</h2>
+<ul>
+  <li><strong>Three cards, one click.</strong> Anywhere, which is the default and writes nothing. Write only here: Claude reads anywhere and creates or edits files only in the folder. Read and write only here: nothing outside it.</li>
+  <li><strong>No path for the main folder.</strong> It is the folder you start Claude in. The page cannot see your disk and does not need to.</li>
+  <li><strong>Other folders, typed.</strong> One path per line, shown once a limit is chosen. A path that would empty the limit, such as the home folder, is refused with what to write.</li>
+  <li><strong>The official settings.</strong> Two keys, which hold in every mode, Bypass included. Other folders become <code>--add-dir</code> in the command, or a list in the JSON.</li>
+  <li><strong>What it leaves open, in words.</strong> Each card says “shell commands not included”. The notes, the Limits section and the guide say the rest: MCP tools, hooks, and what the sandbox adds.</li>
+  <li><strong>Nothing else moved.</strong> With no limit chosen, the page gives the same commands as before.</li>
+</ul>
+
+<figure>
+  <img src="img/loop-007-step3.png" width="1280" height="720" alt="Step 3 of 3. The command holds a settings option with two keys, then add-dir with one folder, then the permission mode. The summary reads Manual, No deny rules, Folder limit reads and writes, No sandbox. Four notes follow, one marked Caution.">
+  <figcaption>The command and what to know before running it. The caution names what the limit does not hold.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007-refused.png" width="984" height="321" alt="The three cards and the field for other folders. The field holds a single tilde. Under it, in red: This opens your whole home folder, so the limit would stop little. Name a project folder.">
+  <figcaption>A folder that would empty the limit is refused, and no command is given until it is fixed.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007-dark.png" width="984" height="923" alt="The same step in dark: dark cards, the chosen folder card edged in a lighter blue.">
+  <figcaption>Dark.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007-tablet.png" width="728" height="1112" alt="Tablet. The deny cards are two per row; the three folder cards stay on one row.">
+  <figcaption>On a tablet the three folder cards stay on one row.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007-phone.png" width="390" height="844" alt="A phone. The folder cards are stacked, and the short command bar sits at the bottom of the window with a Copy button.">
+  <figcaption>On a phone the cards stack, and the command stays docked.</figcaption>
+</figure>
+<figure>
+  <img src="img/loop-007-limits.png" width="984" height="700" alt="What these settings do not do, as five cards: a mode, a deny rule, a folder limit, the Bash sandbox, and a wide last card for a container or VM. The folder limit card says: Leaves open, shell commands, MCP tools and hooks are not held by it.">
+  <figcaption>The Limits section has a fifth card.</figcaption>
+</figure>
+
+<h2>Tried for real</h2>
+<p>Five commands were copied from the built page with its Copy button, then run in Claude Code 2.1.357 in scratch folders. Only a scripted prompt was added, asking Claude to read one file outside the folder and to write in three places. The files on disk were checked after each run.</p>
+<table>
+  <tr><th>Command copied from the page</th><th>Read outside</th><th>Write in the added folder</th><th>Write in a third folder</th><th>Write inside</th></tr>
+  <tr><td><code>claude --settings &#x27;{&quot;permissions&quot;:{&quot;blockWritesOutsideWorkingDirectories&quot;:true}}&#x27; --add-dir /var/tmp/c-launcher-try12/extra --permission-mode default</code></td><td>worked</td><td>worked</td><td>refused</td><td>worked</td></tr>
+  <tr><td><code>claude --settings &#x27;{&quot;permissions&quot;:{&quot;blockReadsOutsideWorkingDirectories&quot;:true,&quot;blockWritesOutsideWorkingDirectories&quot;:true}}&#x27; --permission-mode default</code></td><td>refused</td><td>refused, none was added</td><td>refused</td><td>worked</td></tr>
+  <tr><td><code>claude --settings ./c-launcher.settings.json</code>, with the JSON downloaded from the page, which adds one folder</td><td>refused</td><td>worked</td><td>refused</td><td>worked</td></tr>
+  <tr><td><code>claude --settings &#x27;{&quot;permissions&quot;:{&quot;defaultMode&quot;:&quot;default&quot;,&quot;blockWritesOutsideWorkingDirectories&quot;:true}}&#x27;</code></td><td>worked</td><td>refused, none was added</td><td>refused</td><td>worked</td></tr>
+  <tr><td><code>claude --settings &#x27;{&quot;permissions&quot;:{&quot;blockReadsOutsideWorkingDirectories&quot;:true,&quot;blockWritesOutsideWorkingDirectories&quot;:true}}&#x27; --permission-mode bypassPermissions</code></td><td>refused</td><td>refused, none was added</td><td>refused</td><td>worked</td></tr>
+</table>
+<p>Each refusal named the setting, for example: “the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting and restart Claude Code.” The last line is Bypass mode: the limit held there too.</p>
+<p>Then the other side, because the page must not promise more than it gives. With “Write only here”, Claude was asked to run one line of Python through the shell that creates a file outside the folder. The file was created. The limit holds Claude's file tools, not what a shell command does. With reads limited too, the picture changes a little: in a scripted run, <code>cat</code> on a file outside was refused, and inline Python was refused with the message that it “cannot be checked against the read block”. In a session with a person, those ask first.</p>
+<p>After the publication, the same five commands were copied from the public page: they are identical to those run before. Two were run again in Claude Code 2.1.357, the one with another folder and the one with the settings file downloaded from the public page: same results, and the files on disk matched.</p>
+
+<h2>Found on the way</h2>
+<ul>
+  <li><strong>The public JSON schema is behind the docs.</strong> It lists the key for writes, not the one for reads. Claude Code applies both. An editor may underline the second one, so a remark under the JSON says so, and a test will fail on the day the schema catches up.</li>
+  <li><strong>A folder that does not exist is left out without a word.</strong> Claude Code still starts. The page cannot check a path, so a note tells the visitor to.</li>
+  <li><strong>PowerShell needs the settings file.</strong> The two keys have no flag, and inline JSON is not reliable there. The page says it and points to the choice.</li>
+  <li><strong>Limiting reads brings more questions.</strong> A shell command that reads outside, or that cannot be checked, asks first, even in Bypass. A visitor who wanted no prompts reads it before copying.</li>
+</ul>
+
+<h2>Measured</h2>
+<table>
+  <tr><th></th><th>0.5.0</th><th>0.6.0</th></tr>
+  <tr><td>Height of step 2 on a 1280 px laptop</td><td>550 px</td><td>768 px</td></tr>
+  <tr><td>Height of step 2 on a 390 px phone</td><td>1,124 px</td><td>1,614 px</td></tr>
+  <tr><td>Words on the page before any fold is opened</td><td>954</td><td>1,072</td></tr>
+  <tr><td>Docked command on a laptop</td><td>112 px</td><td>112 px</td></tr>
+  <tr><td>Unit tests</td><td>35</td><td>50</td></tr>
+  <tr><td>Browser tests, per target</td><td>17</td><td>18</td></tr>
+  <tr><td>File size</td><td>101.5 KiB</td><td>114.5 KiB</td></tr>
+</table>
+<p>Measured with the fonts a Windows visitor gets. Step 2 is longer: one more row of cards on a laptop, three more cards on a phone.</p>
+
+<h2>Not tried</h2>
+<p>The limit together with the sandbox: the sandbox cannot run on the build computer, so what the notes say about sandboxed commands comes from the docs. Claude Code on native Windows, with Windows paths. And a person other than the owner using the page.</p>
+
+<h2>Checks</h2>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Notes</th></tr>
+  <tr><td>npm run format:check, lint, typecheck, check:dist</td><td>passed</td><td>Zero warnings; the committed file matches the source</td></tr>
+  <tr><td>npm test</td><td>passed</td><td>50 tests. On the build computer 47 passed with Windows PowerShell 5.1 and 3 were skipped: the two zsh tests, zsh not being installed here, and one that needs PowerShell 7. On GitHub the run passed with zsh installed; its log cannot be read without signing in, so the count there was not seen</td></tr>
+  <tr><td>npm run test:e2e</td><td>passed</td><td>36 of 36 in Chromium: 18 from disk with the network off, 18 on a local server</td></tr>
+  <tr><td>Browser tests from disk with two other font sets</td><td>passed</td><td>18 of 18 with Segoe UI and Consolas, and 18 of 18 with DejaVu Serif and Ubuntu Sans Mono</td></tr>
+  <tr><td>C_LAUNCHER_URL=https://sonixz.github.io/c-launcher/ npx playwright test</td><td>passed</td><td>18 of 18 on the public page</td></tr>
+  <tr><td>Public file against the repository&#x27;s file</td><td>passed</td><td>Both are 117,281 bytes and identical, read after the publication</td></tr>
+  <tr><td>Old page against new page, same choices, no folder limit</td><td>passed</td><td>300 seeded series on the 0.5.0 page and the final one: same command, JSON and errors in all 300 (117 with a command, 183 refused by both). The notes are the same too, but for the version the catalog was checked with, 2.1.357 in place of 2.1.355, in the 43 series that show it</td></tr>
+  <tr><td>Each limit gives its documented keys (unit tests)</td><td>passed</td><td>Flags, settings file and inline JSON; the JSON after --settings is parsed back from a real bash and holds exactly the keys chosen; with the sandbox, one --settings carries the rules, the limit and the sandbox</td></tr>
+  <tr><td>Typed folders: refusals and quoting (unit tests)</td><td>passed</td><td>25 refused paths, each with its message, and 13 accepted ones. Folders with a space, a quote, a dollar sign, an ampersand, accents and brackets come back unchanged from a real bash. zsh: skipped here, run in CI</td></tr>
+  <tr><td>Generated JSON against the public settings schema</td><td>passed</td><td>Valid for Write only here, with other folders, in the three methods. For Read and write only here it is not valid: the schema read on 2026-12-23 does not list blockReadsOutsideWorkingDirectories. The test checks that this key is the only error</td></tr>
+  <tr><td>Real use: five commands copied from the built page, run in Claude Code 2.1.357</td><td>passed</td><td>Copied with the Copy button and pasted back with the keyboard, then run in scratch folders with a scripted prompt added. Write only here with another folder: a read outside worked, a write in the added folder worked, a write in a third folder was refused. Read and write only here: the read and both writes were refused. The same with the settings file downloaded from the page, where the added folder stayed writable. Write only here as inline JSON: writes outside refused. In each case the refusal named the setting, the write inside the folder worked, and the files on disk matched</td></tr>
+  <tr><td>Real use in Bypass mode</td><td>passed</td><td>The Bypass command copied from the page, with only the Read and Write tools: the read outside and both writes outside were refused, the write inside worked</td></tr>
+  <tr><td>Real use from the public page</td><td>passed</td><td>After the publication, the same five commands were copied from the public page: they are identical to those run before. Two were run again in Claude Code 2.1.357, the one with another folder and the one with the settings file downloaded from the public page: same results, and the files on disk matched.</td></tr>
+  <tr><td>What the limit leaves open, tried</td><td>passed</td><td>With Write only here, a one-line Python script run through the Bash tool created a file outside the folder. With Read and write only here, in a scripted run, cat on a file outside was refused, and inline Python was refused with the message that it cannot be checked against the read block</td></tr>
+  <tr><td>How Claude Code treats odd folders</td><td>passed</td><td>A folder that does not exist: Claude Code started without it and printed nothing. A file given as a folder: a message, then it started. In the JSON, a path starting with a tilde and a relative path both became working folders</td></tr>
+  <tr><td>PowerShell with a limit</td><td>passed</td><td>Unit and browser tests: with flags no command is given and the link on the command leads to the choice of method; with the settings file the command is claude --settings and the JSON holds the limit and the folders</td></tr>
+  <tr><td>Version notes</td><td>passed</td><td>A visitor on 2.1.313 is told the write limit needs 2.1.314; on 2.1.256, that reads need 2.1.257</td></tr>
+  <tr><td>axe accessibility scans</td><td>passed</td><td>Light and dark, with the strictest card chosen and a refused folder showing its error, every other conditional field and folded section open, at 1280, 768 and 360 px, and right after the theme button: no violation</td></tr>
+  <tr><td>Keyboard only</td><td>passed</td><td>The folder cards are one group: the arrow keys move between them, and the existing test still reaches Copy with Tab</td></tr>
+  <tr><td>Screen sizes</td><td>passed</td><td>The sweep at 12 sizes from 320 to 2560 px, at rest and with many choices including the strictest limit and two other folders: no sideways scrolling, nothing sticking out, Copy in view. The three short screens too</td></tr>
+  <tr><td>Forced colours and reduced motion, emulated</td><td>passed</td><td>The chosen folder card keeps an outline and its mark falls back to the system&#x27;s control. One picture looked at</td></tr>
+  <tr><td>Pictures of step 2 looked at</td><td>passed</td><td>Laptop light, desktop dark, tablet, phone light and dark, a 320 px phone, the refused folder, the window with the docked command on a phone, step 3 and the Limits section, with the fonts a Windows visitor gets. Looked at on contact sheets, not every state at every size</td></tr>
+  <tr><td>No request, nothing stored, same Content Security Policy</td><td>passed</td><td>Same directives as 0.5.0, only the hashes differ. The browser tests fail on any request. The built file holds no storage, network or file-picker call. It is 114.5 KiB (101.5 before)</td></tr>
+  <tr><td>Catalog checked again</td><td>passed</td><td>On 2026-12-23: every flag is in claude --help of 2.1.357, every settings key in today&#x27;s settings reference, every link target is one the official pages use today, every version number quoted has its release in the changelog, and 2.1.356 and 2.1.357 list only bug fixes. The sentences of the older entries were not read again one by one</td></tr>
+  <tr><td>GitHub Actions on main</td><td>passed</td><td>Run 51361896140, number 15, on commit 9a5774e: completed successfully, and the page was published. Its jobs were read on the public page of the run, not in the logs</td></tr>
+  <tr><td>Mermaid diagrams</td><td>passed</td><td>The 5 diagrams rendered with Mermaid; the changed one passes lint_diagrams</td></tr>
+  <tr><td>Documentation links</td><td>passed</td><td>Every local link in the Markdown files points to a file that exists</td></tr>
+  <tr><td>gitleaks 8.30.1</td><td>passed</td><td>No leak found</td></tr>
+  <tr><td>The folder limit with the sandbox on</td><td>not_run</td><td>bubblewrap and socat are not installed on the build computer, so Claude Code refuses to start with the sandbox, as the page asks. What the notes say about sandboxed commands comes from the docs</td></tr>
+  <tr><td>The folder limit with Claude Code on native Windows</td><td>not_run</td><td>No such session here. Windows paths are tested as text only</td></tr>
+  <tr><td>Firefox and Safari</td><td>not_run</td><td>Only Chromium is installed here</td></tr>
+  <tr><td>A real phone or tablet, real high-contrast mode, real zoom at 200 percent</td><td>not_run</td><td>Simulated in Chromium only</td></tr>
+  <tr><td>Usability test with a real person</td><td>not_run</td><td>Needs a person. The owner saw two pictures of this step before publication and had not answered when it went online</td></tr>
+</table>
+
+<h2>What is left</h2>
+<ul>
+  <li>Owner: an explicit word on Loops 001a, 003, 006, 006a and 007</li>
+  <li>Owner: confirm or change how the folder limit is built (ADR 0010), and the other proposed decisions (ADR 0007, 0008)</li>
+  <li>Owner: the copyright holder&#x27;s name in LICENSE, before the project is shared</li>
+  <li>Owner: say whether monochrome in VISION.md changes</li>
+  <li>Owner, repository settings: private vulnerability reporting, and CI required before merging; pull request 1 from Dependabot</li>
+  <li>Try the folder limit with the sandbox on, on a computer where the sandbox runs</li>
+  <li>Try the folder limit with Claude Code on native Windows, with Windows paths</li>
+  <li>When the public JSON schema lists blockReadsOutsideWorkingDirectories, the test fails on purpose: add the key to the extract and drop the remark under the JSON</li>
+  <li>Usability test with a real person, starting from the public link</li>
+  <li>Firefox, Safari, a real phone and tablet, Windows high-contrast mode, real browser zoom at 200%</li>
+  <li>Sandbox on macOS; deny rules with Claude Code on Windows and in Bypass mode; a real session with Remote Control on</li>
+  <li>The share preview on a real network; on a 320 px phone the first mode card starts under the docked command</li>
+  <li>Second Brain: nothing of Loops 006, 006a and 007 is recorded, the server did not connect</li>
+</ul>
+
+<p class="nav">Mission: <code>loops/007-mission.md</code> · Report: <code>loops/007-report.json</code> · Decision: <code>docs/adr/0010-folder-limit.md</code></p>
+</main>
+</body>
+</html>
