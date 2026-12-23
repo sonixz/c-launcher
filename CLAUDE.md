@@ -19,7 +19,8 @@ C-Launcher is one static HTML file that builds Claude Code launch commands. No b
 - Every free-text value goes through `argProblem` and `quoteArg` or `quotePath`.
 - A deny rule or setting that Claude Code would ignore is refused, with what to write. Every guardrail says what it leaves open.
 - Never preselect a risky mode. Never say or imply that settings isolate anything.
-- The folder limit is the two official keys, never a deny rule plus an allow rule on paths: an allow rule cannot carve an exception out of a deny. It is said to hold “Claude's file tools”, not Claude. The launch folder is never asked for; other folders go through `folderProblem` and `quotePath`.
+- The folder limit is the two official keys, never a deny rule plus an allow rule on paths: an allow rule cannot carve an exception out of a deny. It is said to hold “Claude's file tools”, not Claude. The launch folder is optional: typed, it goes through `launchProblem` and becomes a move at the start of the command, never a key in the JSON. Other folders go through `folderProblem` and `quotePath`.
+- The page never reads the disk: no folder picker, no file input. The scope tree (`src/scope.ts`, pure) is drawn from the choices. “Open” and “refused” are not risk levels and take no risk colour.
 - Green, amber and red mean risk only, and the word is always written with them. One accent colour marks what can be clicked and what is chosen, never a risk label. System fonts only: sans-serif for text, monospace for code.
 - One centred column. Each choice is made in one place: a reason to skip permissions lives on its mode card, not on a second control.
 - The page must hold from 320 px wide up, in light, dark and forced colours: a browser test sweeps the sizes.

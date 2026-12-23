@@ -52,7 +52,7 @@ flowchart LR
   result --> benefit["Benefit: they know<br/>what Claude may do"]
 ```
 
-_Scope: the main use of version 0.6.0. Last reviewed: 2026-12-23._ It starts from a public link, on any screen, with a valid safe command already in view, so nobody installs anything or faces an empty form. The first screen says what the page is and where to start. The first action is one click on a card: each mode carries the reason it answers, such as “It asks me too often”, its risk and what it does, and the page says what that choice changes. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
+_Scope: the main use of version 0.7.0. Last reviewed: 2026-12-23._ It starts from a public link, on any screen, with a valid safe command already in view, so nobody installs anything or faces an empty form. The first screen says what the page is and where to start. The first action is one click on a card: each mode carries the reason it answers, such as “It asks me too often”, its risk and what it does, and the page says what that choice changes. Picking the mode must feel effortless; the guardrails, model, Remote Control and the rest are optional. The journey stops at the copy: the product never runs the command, and cannot know what happens next.
 
 ## Goals
 

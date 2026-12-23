@@ -52,6 +52,7 @@ The page builds a command and stops there: you run it yourself, in your terminal
 - **Risk you can see.** Each mode says low risk, caution or high risk, in colour and in words.
 - **Deny rules in one click:** keep Claude away from `.env` files and credentials, or from `git push`, `rm` and the web. Write your own too: a rule Claude Code would ignore is refused, with the right one to write.
 - **A folder limit in one click.** Claude's file tools write, or read and write, only in the folder you launch from and in the ones you add. It holds in every mode, Bypass included, and you type no path for the launch folder.
+- **A launch folder and a picture of the scope.** Paste the folder you start Claude in, and the command goes there first. A small tree shows where Claude's file tools may read and write. It is drawn from your choices: the page never looks at your disk.
 - **The Bash sandbox**, with strict choices already made. If it cannot run, Claude Code refuses to start instead of going without.
 - **The matching settings JSON**, if you prefer a file.
 - **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.

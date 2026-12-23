@@ -4,6 +4,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
+### Added
+
+- A launch folder, optional: paste the folder you start Claude in and the command goes there first, with `cd … &&` in bash and zsh and `Set-Location … -ErrorAction Stop;` in PowerShell. Claude does not start when the folder is missing.
+- A tree of the scope, beside the folder fields: the launch folder, the other folders, the files closed by the ready-made file rules, and everywhere else, each with reading and writing marked open or refused. It is drawn from your choices; the page does not look at your disk.
+- A launch folder that depends on where the terminal is, such as a relative path, is refused with what to write.
+
+### Fixed
+
+- A path pasted with quotes around it, as “Copy as path” gives in Windows Explorer, kept its quotes, and Claude Code would not have found the folder. The quotes are now removed.
+
+### Changed
+
+- With no launch folder, the same choices give the same command and JSON as 0.6.0.
+
 ## [0.6.0] - 2026-12-23
 
 ### Added

@@ -1,6 +1,6 @@
 # DECISIONS · C-Launcher
 
-> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-23 · Loop: loop-007
+> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-23 · Loop: loop-007a
 
 **Confirmed** means the owner said so. **Proposed** means the builder chose it and the owner can still change it.
 
@@ -40,24 +40,31 @@
 - **The small version first:** the folder cards and the other folders now; an editor for allow and ask rules later.
 - **How it is built is proposed:** [ADR 0010](docs/adr/0010-folder-limit.md).
 
+## Confirmed by the owner (2026-12-23, Loop 007a)
+
+- **A launch folder, typed:** the owner asked for an “Open Local Folder” button to pick full paths. Told that a browser gives a page no full path, they chose: “Ouais, ajoute launch folder directement. Let's go.”
+- **A view of the permissions:** “J'aimerais ça peut-être même visualiser les permissions, visualiser peut-être le tree”. A wish, built as a small tree of the scope.
+- **How both are built is proposed:** [ADR 0011](docs/adr/0011-launch-folder-and-scope.md).
+
 ## Proposed
 
-| Choice                                                             | Detail                                           |
-| ------------------------------------------------------------------ | ------------------------------------------------ |
-| TypeScript without a framework, esbuild, Node's test runner        | [ADR 0001](docs/adr/0001-stack.md)               |
-| One self-contained file, committed, locked by a CSP                | [ADR 0002](docs/adr/0002-single-file.md)         |
-| The mode is always written; Manual by default; Bypass is confirmed | [ADR 0003](docs/adr/0003-explicit-safe-mode.md)  |
-| Remote Control stays a flag                                        | [ADR 0004](docs/adr/0004-remote-control-flag.md) |
-| POSIX shells and PowerShell, with refusals in PowerShell           | [ADR 0005](docs/adr/0005-shell-support.md)       |
-| Nothing preselected; a required, strict sandbox once it is on      | [ADR 0007](docs/adr/0007-guardrails.md)          |
-| Three colours for risk, with the word written; system fonts        | [ADR 0008](docs/adr/0008-design.md)              |
-| One accent colour for what can be clicked and what is chosen       | [ADR 0009](docs/adr/0009-interface.md)           |
-| One centred column; the command docked at the bottom of the window | [ADR 0009](docs/adr/0009-interface.md)           |
-| The reasons to skip permissions on the mode cards; three steps     | [ADR 0009](docs/adr/0009-interface.md)           |
-| A theme button for the visit, with nothing stored                  | [ADR 0009](docs/adr/0009-interface.md)           |
-| The folder limit: two official keys, three cards, typed folders    | [ADR 0010](docs/adr/0010-folder-limit.md)        |
-| MIT license                                                        | Assumed in the mission; holder's name missing    |
-| English for the interface and the repository                       | Assumed in the mission                           |
+| Choice                                                              | Detail                                               |
+| ------------------------------------------------------------------- | ---------------------------------------------------- |
+| TypeScript without a framework, esbuild, Node's test runner         | [ADR 0001](docs/adr/0001-stack.md)                   |
+| One self-contained file, committed, locked by a CSP                 | [ADR 0002](docs/adr/0002-single-file.md)             |
+| The mode is always written; Manual by default; Bypass is confirmed  | [ADR 0003](docs/adr/0003-explicit-safe-mode.md)      |
+| Remote Control stays a flag                                         | [ADR 0004](docs/adr/0004-remote-control-flag.md)     |
+| POSIX shells and PowerShell, with refusals in PowerShell            | [ADR 0005](docs/adr/0005-shell-support.md)           |
+| Nothing preselected; a required, strict sandbox once it is on       | [ADR 0007](docs/adr/0007-guardrails.md)              |
+| Three colours for risk, with the word written; system fonts         | [ADR 0008](docs/adr/0008-design.md)                  |
+| One accent colour for what can be clicked and what is chosen        | [ADR 0009](docs/adr/0009-interface.md)               |
+| One centred column; the command docked at the bottom of the window  | [ADR 0009](docs/adr/0009-interface.md)               |
+| The reasons to skip permissions on the mode cards; three steps      | [ADR 0009](docs/adr/0009-interface.md)               |
+| A theme button for the visit, with nothing stored                   | [ADR 0009](docs/adr/0009-interface.md)               |
+| The folder limit: two official keys, three cards, typed folders     | [ADR 0010](docs/adr/0010-folder-limit.md)            |
+| The launch folder as a move before the command; a tree of the scope | [ADR 0011](docs/adr/0011-launch-folder-and-scope.md) |
+| MIT license                                                         | Assumed in the mission; holder's name missing        |
+| English for the interface and the repository                        | Assumed in the mission                               |
 
 ## Deferred
 

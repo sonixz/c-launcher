@@ -78,6 +78,7 @@ It keeps Claude's file tools in your working folders, in every mode, even Bypass
 - `blockWritesOutsideWorkingDirectories` alone: Claude reads anywhere, and creates or edits files only in your folders. Needs Claude Code 2.1.314.
 - With `blockReadsOutsideWorkingDirectories` too: nothing outside your folders. Needs 2.1.257.
 - To keep one more folder open, add it when you start: `claude --add-dir ../shared-docs`, or list it under `permissions.additionalDirectories`.
+- To make the command say where it starts, go there first: `cd ~/projects/my-app && claude …`. In PowerShell before version 7, which has no `&&`: `Set-Location -LiteralPath 'C:\work\my-app' -ErrorAction Stop; claude …`. Both stop when the folder is missing.
 
 | You want                                  | Write                                   | Not                                                                    |
 | ----------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- |

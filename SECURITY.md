@@ -4,6 +4,7 @@
 
 - It runs no command and makes no request of its own. Online, GitHub Pages serves it and sees visits, like any host. Its Content Security Policy starts from `default-src 'none'` and allows only its own script and style, by hash. The browser tests fail on any request.
 - It stores nothing: no cookie, no local storage.
+- It never reads your disk: no file or folder picker. The folders it shows are the ones you typed.
 - Links to the official docs and to GitHub open only when you click them.
 
 ## What a generated command can do
