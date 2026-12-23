@@ -156,7 +156,7 @@ for (const shell of ['bash', 'zsh']) {
 }
 
 test('every folder comes back from the JSON as typed, Windows paths included', () => {
-  const paths = [...HARD_PATHS, 'C:\\Users\\me\\My Project', 'D:/work/app', '"quoted"'];
+  const paths = [...HARD_PATHS, 'C:\\Users\\me\\My Project', 'D:/work/app', 'say "hi"'];
   const { json } = output({
     folders: 'all',
     extraFolders: paths.join('\r\n'),

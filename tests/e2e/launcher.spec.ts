@@ -39,6 +39,9 @@ const copyButton = (page: Page) => page.getByRole('button', { name: 'Copy comman
 const more = (page: Page) => page.getByRole('button', { name: 'More' });
 const folderLimit = (page: Page, name: string) => page.getByRole('radio', { name, exact: true });
 const otherFolders = (page: Page) => page.getByLabel(/^Other folders to keep open/);
+const launchFolder = (page: Page) => page.getByLabel(/^Launch folder/);
+/** The rows of the scope tree, as a screen reader would say them. */
+const reach = (page: Page) => page.getByRole('list', { name: /file tools can reach/ });
 /** Top of the page: the command is docked at the bottom of the window. */
 const toTop = (page: Page) =>
   page.evaluate(() => {
@@ -96,6 +99,7 @@ async function chooseALot(page: Page): Promise<void> {
 
 /** The strictest folder limit, with two other folders: one more row of cards and a field. */
 async function limitFolders(page: Page): Promise<void> {
+  await launchFolder(page).fill('~/a-long-launch-folder/with-many-parts/and-some-more-of-them');
   await folderLimit(page, 'Read and write only here').check();
   await otherFolders(page).fill('../shared-docs\n~/a-long-folder/with-many-parts/and-some-more');
 }
@@ -198,8 +202,8 @@ test('a folder limit, from one click to the command', async ({ app }) => {
   const cards = app.locator('#folders .option');
   await expect(cards).toHaveCount(3);
   await expect(folderLimit(app, 'Anywhere')).toBeChecked();
-  // The launch folder needs no path: the only field is for other folders, and it is hidden.
-  await expect(app.getByText('you type no path for it')).toBeVisible();
+  // The launch folder needs no path. The field for other folders shows only with a limit.
+  await expect(app.getByText('you need no path for it')).toBeVisible();
   await expect(otherFolders(app)).toBeHidden();
   await expect(cards.nth(1)).toContainText('shell commands not included');
 
@@ -265,6 +269,73 @@ test('a folder limit, from one click to the command', async ({ app }) => {
   await expect(otherFolders(app)).toBeHidden();
   await expect(json(app)).not.toContainText('Directories');
   await expect(summary(app)).toHaveText(['Manual', 'No deny rules', 'No sandbox']);
+});
+
+test('a launch folder starts the command, and the tree shows the scope', async ({ app }) => {
+  const rows = reach(app).getByRole('listitem');
+  // At rest: no path is known, and nothing is refused.
+  await expect(rows).toHaveText([
+    /^The folder you run the command in.*Read open.*Write open$/,
+    /^Everywhere else on this computer.*Read open.*Write open$/,
+  ]);
+  await expect(app.getByText('the page does not look at your disk')).toBeVisible();
+  await expect(app.locator('#reach-shell')).toContainText(
+    'A shell command can still read and write',
+  );
+
+  // A path pasted from a file manager, quotes included: the command goes there first.
+  await launchFolder(app).fill('"~/projects/my app"');
+  await expect(command(app)).toHaveText(
+    "cd ~/'projects/my app' && claude --permission-mode default",
+  );
+  await expect(command(app).locator('.fresh')).toHaveText("cd ~/'projects/my app' &&");
+  await expect(rows.first()).toContainText('~/projects/my app');
+  await expect(rows.first()).toContainText('Claude starts here');
+  await expect(app.locator('#notes')).toContainText('goes to your launch folder first');
+  await expect(app.locator('#json-help')).toContainText('The launch folder is not in it');
+  await expect(json(app)).not.toContainText('projects');
+
+  // One click on a card changes the tree at once.
+  await folderLimit(app, 'Write only here').check();
+  await expect(rows.last()).toHaveText(/^Everywhere else.*Read open.*Write refused$/);
+  await otherFolders(app).fill('../shared-docs');
+  await app.getByRole('checkbox', { name: /^Read secret files/ }).check();
+  await app.getByRole('checkbox', { name: /^Read credentials/ }).check();
+  await expect(rows).toHaveText([
+    /^~\/projects\/my app.*Read open.*Write open$/,
+    /^\.env, \.env\.\* and secrets\/.*Read refused.*Write refused$/,
+    /^\.\.\/shared-docs.*other folder.*Read open.*Write open$/,
+    /^~\/\.ssh, ~\/\.aws and 8 more.*Read refused.*Write refused$/,
+    /^Everywhere else.*Read open.*Write refused$/,
+  ]);
+  await folderLimit(app, 'Read and write only here').check();
+  await expect(rows.last()).toHaveText(/Read refused.*Write refused$/);
+  await expect(app.locator('#reach-shell')).toContainText('asks you first');
+  await app.getByLabel('Limit what shell commands can reach').check();
+  await expect(app.locator('#reach-shell')).toContainText('Sandboxed shell commands write only');
+  await app.getByLabel('Limit what shell commands can reach').uncheck();
+  // Open and refused are not risk levels: no risk colour marks them.
+  for (const tag of await reach(app).locator('[data-access]').all()) {
+    expect(await tag.getAttribute('data-level')).toBeNull();
+  }
+
+  // A path that depends on where the terminal is, is refused with what to write.
+  await launchFolder(app).fill('projects/app');
+  await expect(app.locator('#launchFolder-error')).toContainText('Type the full path');
+  await expect(launchFolder(app)).toHaveAttribute('aria-invalid', 'true');
+  await expect(copyButton(app)).toBeDisabled();
+  await expect(app.locator('#notes-link')).toHaveAttribute('href', '#launchFolder');
+  await expect(rows.first()).toContainText('The folder you run the command in');
+
+  // PowerShell has no “and then” before version 7: the move stops the line another way.
+  await launchFolder(app).fill('C:\\work\\my app');
+  await powerShell(app).check();
+  await app.getByRole('radio', { name: /^Settings file/ }).check();
+  await expect(command(app)).toHaveText(
+    "Set-Location -LiteralPath 'C:\\work\\my app' -ErrorAction Stop; claude --settings ./c-launcher.settings.json",
+  );
+  await launchFolder(app).fill('');
+  await expect(command(app)).toHaveText('claude --settings ./c-launcher.settings.json');
 });
 
 test('Bypass gives nothing until confirmed, and forgets the confirmation', async ({ app }) => {
@@ -709,6 +780,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await app.getByLabel('Your own rules').fill('Write(docs/**)');
     await folderLimit(app, 'Read and write only here').check();
     await otherFolders(app).fill('~');
+    await launchFolder(app).fill('projects/app');
+    await app.getByRole('checkbox', { name: /^Read secret files/ }).check();
     await app.getByLabel('Limit what shell commands can reach').check();
     await app.getByLabel('Allowed sites').fill('https://example.com');
     await remoteControl(app).check();

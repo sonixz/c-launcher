@@ -468,15 +468,98 @@ label.option > input:focus-visible {
   font-size: 1.1875rem;
   letter-spacing: -0.015em;
 }
-.more {
+/* The folders typed, and beside them what they add up to */
+.scope {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
-  gap: 0.5rem 1.5rem;
+  gap: 1rem 2rem;
   margin-top: 0.75rem;
 }
-.more .help {
-  margin-top: 1.75rem;
+.scope-fields {
+  display: grid;
+  gap: 1rem;
+}
+.scope-view h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.tree {
+  margin: 0.5rem 0 0.625rem;
+  padding: 0;
+  border-left: 2px solid var(--edge);
+  list-style: none;
+}
+.tree li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.375rem 0 0.375rem 1.125rem;
+}
+/* The branch that ties a row to the trunk */
+.tree li::before {
+  content: '';
+  position: absolute;
+  top: 1.0625rem;
+  left: 0;
+  width: 0.75rem;
+  border-top: 2px solid var(--edge);
+}
+.tree li[data-depth='1'] {
+  padding-left: 2.5rem;
+}
+.tree li[data-depth='1']::before {
+  left: 1.125rem;
+  height: 0.5rem;
+  top: 0.5625rem;
+  border-left: 2px solid var(--edge);
+}
+.node {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.path {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.path[data-typed] {
+  font: 600 0.8125rem/1.5 var(--mono);
+}
+.what {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.access {
+  display: flex;
+  gap: 0.375rem;
+}
+.access span {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.access span::before {
+  content: '✓ ';
+}
+.access [data-access='refused'] {
+  border-style: dashed;
+  color: var(--muted);
+}
+.access [data-access='refused']::before {
+  content: '✕ ';
 }
 .answer {
   margin-top: 0.75rem;
@@ -608,7 +691,7 @@ select:focus-visible {
 }
 .field > label:not(.toggle),
 .own > label,
-.more label[for],
+.scope label[for],
 .sub label[for],
 #custom-row > label,
 #remote-row > label,
@@ -1394,11 +1477,8 @@ footer p + p {
   .grid,
   .grid.two,
   .sub,
-  .more {
+  .scope {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .more .help {
-    margin-top: 0;
   }
   .far {
     display: none;

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7sxD6mIFRKmWMf41oqSoza3nH80O2mc7++D/kMhuDdY='; style-src 'sha256-BWd61HbxNQKYPU13xBVvl/15pQ2SnfaF94U30ic2uJo='; img-src data:; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WGYqSLt/6rXsgtQqTJxstrsMPwZZkKLxT3fqCxVpWgY='; style-src 'sha256-tsfOFkc6AlTAM4tbVcXEMDaAtCOYVS+ibwJlZ3ZNeb8='; img-src data:; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -500,15 +500,98 @@ label.option > input:focus-visible {
   font-size: 1.1875rem;
   letter-spacing: -0.015em;
 }
-.more {
+/* The folders typed, and beside them what they add up to */
+.scope {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
-  gap: 0.5rem 1.5rem;
+  gap: 1rem 2rem;
   margin-top: 0.75rem;
 }
-.more .help {
-  margin-top: 1.75rem;
+.scope-fields {
+  display: grid;
+  gap: 1rem;
+}
+.scope-view h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.tree {
+  margin: 0.5rem 0 0.625rem;
+  padding: 0;
+  border-left: 2px solid var(--edge);
+  list-style: none;
+}
+.tree li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.375rem 0 0.375rem 1.125rem;
+}
+/* The branch that ties a row to the trunk */
+.tree li::before {
+  content: '';
+  position: absolute;
+  top: 1.0625rem;
+  left: 0;
+  width: 0.75rem;
+  border-top: 2px solid var(--edge);
+}
+.tree li[data-depth='1'] {
+  padding-left: 2.5rem;
+}
+.tree li[data-depth='1']::before {
+  left: 1.125rem;
+  height: 0.5rem;
+  top: 0.5625rem;
+  border-left: 2px solid var(--edge);
+}
+.node {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.path {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.path[data-typed] {
+  font: 600 0.8125rem/1.5 var(--mono);
+}
+.what {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.access {
+  display: flex;
+  gap: 0.375rem;
+}
+.access span {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.access span::before {
+  content: '✓ ';
+}
+.access [data-access='refused'] {
+  border-style: dashed;
+  color: var(--muted);
+}
+.access [data-access='refused']::before {
+  content: '✕ ';
 }
 .answer {
   margin-top: 0.75rem;
@@ -640,7 +723,7 @@ select:focus-visible {
 }
 .field > label:not(.toggle),
 .own > label,
-.more label[for],
+.scope label[for],
 .sub label[for],
 #custom-row > label,
 #remote-row > label,
@@ -1426,11 +1509,8 @@ footer p + p {
   .grid,
   .grid.two,
   .sub,
-  .more {
+  .scope {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .more .help {
-    margin-top: 0;
   }
   .far {
     display: none;
@@ -1685,7 +1765,7 @@ footer p + p {
           <div class="sub-head">
             <h3 id="folders-title">Where may Claude touch files?</h3>
             <p class="hint">
-              “Here” is the folder you start Claude in: you type no path for it.
+              “Here” is the folder you start Claude in: you need no path for it.
               <a href="https://code.claude.com/docs/en/permissions#working-directories"
                 >docs on folders</a
               >
@@ -1694,28 +1774,56 @@ footer p + p {
           <fieldset class="bare">
             <legend class="sr">Folder limit</legend>
             <div id="folders" class="grid"></div>
-            <div id="folders-row" class="option own more" hidden>
-              <div>
-                <label for="extraFolders"
-                  >Other folders to keep open <span class="opt">optional</span></label
-                >
-                <textarea
-                  id="extraFolders"
-                  name="extraFolders"
-                  rows="2"
-                  placeholder="../shared-docs"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  aria-describedby="extraFolders-help extraFolders-error"
-                ></textarea>
-                <p class="error" id="extraFolders-error"></p>
+            <div class="card scope">
+              <div class="scope-fields">
+                <div>
+                  <label for="launchFolder">Launch folder <span class="opt">optional</span></label>
+                  <input
+                    type="text"
+                    id="launchFolder"
+                    name="launchFolder"
+                    placeholder="~/projects/my-app"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="launchFolder-help launchFolder-error"
+                  />
+                  <p class="help" id="launchFolder-help">
+                    Paste the folder you start Claude in, and the command goes there first. Empty,
+                    it starts where your terminal is.
+                  </p>
+                  <p class="error" id="launchFolder-error"></p>
+                </div>
+                <div id="folders-row" hidden>
+                  <label for="extraFolders"
+                    >Other folders to keep open <span class="opt">optional</span></label
+                  >
+                  <textarea
+                    id="extraFolders"
+                    name="extraFolders"
+                    rows="2"
+                    placeholder="../shared-docs"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="extraFolders-help extraFolders-error"
+                  ></textarea>
+                  <p class="help" id="extraFolders-help">
+                    One path per line. Claude reads and edits there too. A relative path starts from
+                    the launch folder.
+                  </p>
+                  <p class="error" id="extraFolders-error"></p>
+                </div>
               </div>
-              <p class="help" id="extraFolders-help">
-                One path per line, as you would type it in your terminal. Claude reads and edits
-                there too. A relative path starts from the folder you launch in. The page cannot see
-                your disk.
-              </p>
+              <div class="scope-view">
+                <h4 id="reach-title">What Claude’s file tools can reach</h4>
+                <ul id="reach" class="tree" aria-labelledby="reach-title"></ul>
+                <p class="help" id="reach-shell"></p>
+                <p class="help">
+                  Drawn from your choices: the page does not look at your disk. “Open” means the
+                  folder limit lets it through; your mode still decides when Claude asks.
+                </p>
+              </div>
             </div>
           </fieldset>
 
@@ -2722,9 +2830,15 @@ footer p + p {
   ];
   var WHOLE_DISK = /^([/\\]+|[A-Za-z]:[/\\]*)$/;
   var WHOLE_HOME = /^(~[/\\]*|\/(home|Users)\/[^/]+\/*|[A-Za-z]:[/\\]Users[/\\][^/\\]+[/\\]*)$/i;
-  function folderProblem(path) {
-    const unsafe = argProblem(path, "posix");
-    if (unsafe !== void 0) return unsafe;
+  function cleanPath(text) {
+    const path = text.trim();
+    const quoted = /^(["'])(.*)\1$/.exec(path);
+    return quoted ? (quoted[2] ?? "").trim() : path;
+  }
+  function folderLines(text) {
+    return lines(text).map(cleanPath).filter((path) => path !== "");
+  }
+  function shapeProblem(path) {
     if (/^[A-Za-z_]+\(.*\)$/.test(path)) {
       return "Type the path of a folder here. Rules go in “Your own rules”.";
     }
@@ -2732,20 +2846,47 @@ footer p + p {
     if (/^\$|^%\w+%/.test(path)) {
       return "Variables are not expanded here. Type the path itself, or start with ~/ for your home folder.";
     }
+    if (path.startsWith("~\\")) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
+    if (/^~[^/]/.test(path)) return "Start with ~/ for your own home folder, or type the full path.";
+    return void 0;
+  }
+  var NETWORK_SHARE = /^(\/\/|\\\\)./;
+  function folderProblem(path) {
+    const problem = argProblem(path, "posix") ?? shapeProblem(path);
+    if (problem !== void 0) return problem;
     if (WHOLE_DISK.test(path)) {
       return "This opens the whole disk, so the limit would stop nothing. Name a project folder.";
     }
     if (WHOLE_HOME.test(path)) {
       return "This opens your whole home folder, so the limit would stop little. Name a project folder.";
     }
-    if (/^(\/\/|\\\\)/.test(path)) {
+    if (NETWORK_SHARE.test(path)) {
       return "Network shares cannot be added. For a folder on this computer, start with one “/” or a drive letter.";
     }
-    if (path.startsWith("~\\")) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
-    if (path.startsWith("~") && !path.startsWith("~/")) {
-      return "Start with ~/ for your own home folder, or type the full path.";
-    }
     if (/^\.[/\\]*$/.test(path)) return "That is the folder you launch from: it is already open.";
+    return void 0;
+  }
+  function launchProblem(path, shell, limited) {
+    const problem = argProblem(path, shell) ?? shapeProblem(path);
+    if (problem !== void 0) return problem;
+    if (/^\.[/\\]*$/.test(path)) {
+      return "Leave this empty: the command already starts where your terminal is.";
+    }
+    if (NETWORK_SHARE.test(path)) {
+      return "Claude Code refuses most network shares. Type a folder on this computer.";
+    }
+    if (!/^(\/|~(\/|$)|[A-Za-z]:([/\\]|$))/.test(path)) {
+      return "Type the full path, starting with “/”, “~/” or a drive letter, so the command works from anywhere.";
+    }
+    if (shell === "powershell" && path.startsWith("~")) {
+      return "Type the full path: “~” is not reliable here in PowerShell.";
+    }
+    if (limited && WHOLE_DISK.test(path)) {
+      return "Starting at the root of the disk, the limit would stop nothing. Name a project folder.";
+    }
+    if (limited && WHOLE_HOME.test(path)) {
+      return "Starting in your whole home folder, the limit would stop little. Name a project folder.";
+    }
     return void 0;
   }
   var HOST = /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$/i;
@@ -2753,35 +2894,6 @@ footer p + p {
     if (HOST.test(site)) return void 0;
     return "Write only the site, such as registry.npmjs.org or *.example.com. No https://, no path.";
   }
-
-  // src/swaps.ts
-  var SWAPS = [
-    {
-      reason: "It asks me too often.",
-      mode: "auto",
-      guardrail: "A classifier reviews actions before they run and blocks the ones it judges risky. Fewer prompts, not zero risk."
-    },
-    {
-      reason: "Let it edit. I’ll read the diff.",
-      mode: "acceptEdits",
-      guardrail: "Edits and basic file commands go through in your folder. Most of the rest still asks."
-    },
-    {
-      reason: "I don’t know this codebase yet.",
-      mode: "plan",
-      guardrail: "Claude reads and proposes. You approve the plan before it edits."
-    },
-    {
-      reason: "It runs in CI. Nobody can answer.",
-      mode: "dontAsk",
-      guardrail: "Whatever you did not approve beforehand is refused, not run."
-    },
-    {
-      reason: "I really want no prompts at all.",
-      mode: "bypassPermissions",
-      guardrail: "Then the guardrail is the box around it: a container or a VM, not your own machine."
-    }
-  ];
 
   // src/generate.ts
   var DEFAULT_CONFIG = {
@@ -2793,6 +2905,7 @@ footer p + p {
     denyTyped: "",
     folders: "any",
     extraFolders: "",
+    launchFolder: "",
     sandbox: false,
     sandboxStrict: true,
     sandboxAutoAllow: false,
@@ -2824,8 +2937,13 @@ footer p + p {
       (text) => ruleProblem(text) ?? (config.method === "flags" ? argProblem(text, config.shell) : void 0)
     );
     if (rule !== void 0) problems.push({ field: "denyTyped", message: rule });
+    const launch = cleanPath(config.launchFolder);
+    if (launch !== "") {
+      const message = launchProblem(launch, config.shell, config.folders !== "any");
+      if (message !== void 0) problems.push({ field: "launchFolder", message });
+    }
     if (config.folders !== "any") {
-      const folder = firstProblem(lines(config.extraFolders), folderProblem);
+      const folder = firstProblem(folderLines(config.extraFolders), folderProblem);
       if (folder !== void 0) problems.push({ field: "extraFolders", message: folder });
     }
     if (config.sandbox) {
@@ -2897,7 +3015,12 @@ footer p + p {
     };
   }
   function otherFolders(config) {
-    return config.folders === "any" ? [] : [...new Set(lines(config.extraFolders))];
+    return config.folders === "any" ? [] : [...new Set(folderLines(config.extraFolders))];
+  }
+  function launchPrefix(config) {
+    const launch = cleanPath(config.launchFolder);
+    if (launch === "") return void 0;
+    return config.shell === "posix" ? `cd ${quotePath(launch, "posix")} &&` : `Set-Location -LiteralPath ${quotePowerShell(launch)} -ErrorAction Stop;`;
   }
   function folderKeys(config) {
     return {
@@ -2984,6 +3107,12 @@ footer p + p {
       });
     }
     notes.push(...folderNotes(config));
+    if (cleanPath(config.launchFolder) !== "") {
+      notes.push({
+        level: "info",
+        text: "The command goes to your launch folder first, and stops there if the folder does not exist. After Claude exits, your terminal is still in that folder."
+      });
+    }
     if (!config.sandbox) return notes;
     notes.push(
       {
@@ -3155,9 +3284,11 @@ footer p + p {
     if (problems.length > 0) return { problems, notes };
     const settings = buildSettings(config);
     const segments = buildSegments(config, settings);
+    const prefix = launchPrefix(config);
     return {
       output: {
-        command: segments.join(" "),
+        command: [...prefix === void 0 ? [] : [prefix], ...segments].join(" "),
+        ...prefix === void 0 ? {} : { prefix },
         segments,
         json: `${JSON.stringify(settings, null, 2)}
 `
@@ -3166,6 +3297,108 @@ footer p + p {
       notes
     };
   }
+
+  // src/scope.ts
+  var HERE = "The folder you run the command in";
+  var CLOSED = { read: "refused", write: "refused" };
+  var OPEN = { read: "open", write: "open" };
+  function shellSentence(config) {
+    if (config.sandbox) {
+      const writes = "Sandboxed shell commands write only in the launch folder, the other folders and a few temp folders.";
+      return config.folders === "all" ? `${writes} They cannot read your home folder or mounted drives outside those.` : `${writes} They can still read most of the disk.`;
+    }
+    const anywhere = "A shell command can still read and write wherever your account can.";
+    return config.folders === "all" ? `${anywhere} One that reads outside these folders asks you first.` : anywhere;
+  }
+  function buildScope(config) {
+    const typed = cleanPath(config.launchFolder);
+    const usable = launchProblem(typed, config.shell, config.folders !== "any") === void 0;
+    const launch = usable ? typed : "";
+    const credentials = DENY_PRESETS.find(({ id }) => id === "home-credentials")?.rules.length ?? 0;
+    const rows = [
+      {
+        kind: "launch",
+        label: launch === "" ? HERE : launch,
+        typed: launch !== "",
+        detail: "Claude starts here",
+        depth: 0,
+        ...OPEN
+      }
+    ];
+    if (config.denyPresets.includes("project-secrets")) {
+      rows.push({
+        kind: "rule",
+        label: ".env, .env.* and secrets/",
+        typed: false,
+        detail: "closed by a deny rule, at any depth",
+        depth: 1,
+        ...CLOSED
+      });
+    }
+    for (const folder of otherFolders(config)) {
+      rows.push({
+        kind: "added",
+        label: folder,
+        typed: true,
+        detail: "other folder",
+        depth: 0,
+        ...OPEN
+      });
+    }
+    if (config.denyPresets.includes("home-credentials")) {
+      rows.push({
+        kind: "rule",
+        label: `~/.ssh, ~/.aws and ${String(credentials - 2)} more`,
+        typed: false,
+        detail: "credentials, closed by deny rules",
+        depth: 0,
+        ...CLOSED
+      });
+    }
+    rows.push({
+      kind: "rest",
+      label: "Everywhere else on this computer",
+      typed: false,
+      detail: config.folders === "any" ? "no folder limit" : "outside the folder limit",
+      depth: 0,
+      read: config.folders === "all" ? "refused" : "open",
+      write: config.folders === "any" ? "open" : "refused"
+    });
+    return {
+      rows,
+      shell: shellSentence(config),
+      typedFileRules: lines(config.denyTyped).filter((rule) => /^(Read|Edit)\(/.test(rule)).length
+    };
+  }
+
+  // src/swaps.ts
+  var SWAPS = [
+    {
+      reason: "It asks me too often.",
+      mode: "auto",
+      guardrail: "A classifier reviews actions before they run and blocks the ones it judges risky. Fewer prompts, not zero risk."
+    },
+    {
+      reason: "Let it edit. I’ll read the diff.",
+      mode: "acceptEdits",
+      guardrail: "Edits and basic file commands go through in your folder. Most of the rest still asks."
+    },
+    {
+      reason: "I don’t know this codebase yet.",
+      mode: "plan",
+      guardrail: "Claude reads and proposes. You approve the plan before it edits."
+    },
+    {
+      reason: "It runs in CI. Nobody can answer.",
+      mode: "dontAsk",
+      guardrail: "Whatever you did not approve beforehand is refused, not run."
+    },
+    {
+      reason: "I really want no prompts at all.",
+      mode: "bypassPermissions",
+      guardrail: "Then the guardrail is the box around it: a container or a VM, not your own machine."
+    }
+  ];
 
   // src/main.ts
   var RISK_LABEL = {
@@ -3280,6 +3513,36 @@ footer p + p {
       })
     );
   }
+  function accessTag(name, access) {
+    const tag = el("span", {}, `${name} `, el("strong", {}, access));
+    tag.dataset.access = access;
+    return tag;
+  }
+  function renderScope(config) {
+    const scope = buildScope(config);
+    byId("reach", HTMLUListElement).replaceChildren(
+      ...scope.rows.map((row) => {
+        const path = el("span", { className: "path" }, row.label);
+        path.toggleAttribute("data-typed", row.typed);
+        const item = el(
+          "li",
+          {},
+          el("span", { className: "node" }, path, el("span", { className: "what" }, row.detail)),
+          el(
+            "span",
+            { className: "access" },
+            accessTag("Read", row.read),
+            accessTag("Write", row.write)
+          )
+        );
+        item.dataset.kind = row.kind;
+        item.dataset.depth = String(row.depth);
+        return item;
+      })
+    );
+    const rules = scope.typedFileRules;
+    byId("reach-shell", HTMLParagraphElement).textContent = scope.shell + (rules === 0 ? "" : ` ${plural(rules, "rule")} of your own on files ${rules === 1 ? "applies" : "apply"} too, and ${rules === 1 ? "is" : "are"} not drawn here.`);
+  }
   var plural = (count, word) => `${String(count)} ${word}${count === 1 ? "" : "s"}`;
   function docsLink(entry) {
     const link = el("a", { href: entry.sources[0].url, className: "docs" }, "docs");
@@ -3348,6 +3611,7 @@ footer p + p {
       denyTyped: textarea("denyTyped").value,
       folders: FOLDER_LIMITS.find(({ id }) => id === data.get("folders"))?.id ?? DEFAULT_CONFIG.folders,
       extraFolders: textarea("extraFolders").value,
+      launchFolder: input("launchFolder").value,
       sandbox: input("sandbox").checked,
       sandboxStrict: input("sandboxStrict").checked,
       sandboxAutoAllow: input("sandboxAutoAllow").checked,
@@ -3365,6 +3629,7 @@ footer p + p {
     const fields = [
       "bypassAccepted",
       "denyTyped",
+      "launchFolder",
       "extraFolders",
       "sandbox",
       "sandboxSites",
@@ -3382,7 +3647,16 @@ footer p + p {
       }
     }
   }
-  function commandNodes(segments, before) {
+  function commandNodes(segments, before, prefix) {
+    const start = [];
+    if (prefix !== void 0) {
+      const part = el("span", { className: "part" }, prefix);
+      if (before !== void 0 && !before.includes(prefix)) part.classList.add("fresh");
+      start.push(part, " ");
+    }
+    return start.concat(commandNodes0(segments, before));
+  }
+  function commandNodes0(segments, before) {
     return segments.flatMap((segment, index) => {
       if (index === 0) return [segment];
       const flag = /^--[A-Za-z-]+/.exec(segment)?.[0] ?? "";
@@ -3481,10 +3755,11 @@ footer p + p {
     byId("model-help", HTMLSpanElement).textContent = MODEL_CHOICES.find((entry) => entry.value === config.model)?.summary ?? (config.model === "custom" ? "Pins one exact version." : ACCOUNT_MODEL_HELP);
     renderProblems(current);
     commandBox.replaceChildren(
-      ...output === void 0 ? ["Fix the marked setting to get a command."] : commandNodes(output.segments, shownSegments)
+      ...output === void 0 ? ["Fix the marked setting to get a command."] : commandNodes(output.segments, shownSegments, output.prefix)
     );
-    if (output) shownSegments = output.segments;
+    if (output) shownSegments = [...output.segments, ...output.prefix ? [output.prefix] : []];
     renderSummary(config);
+    renderScope(config);
     showReason(config.mode);
     if (config.method !== shownMethod) {
       byId("json-card", HTMLDetailsElement).open = config.method === "file";
@@ -3500,7 +3775,7 @@ footer p + p {
     for (const id of ["copy-command", "save-command", "copy-json", "save-json"]) {
       byId(id, HTMLButtonElement).disabled = output === void 0;
     }
-    byId("json-help", HTMLParagraphElement).textContent = (config.method === "file" ? "The command loads this file." : config.method === "inline" ? "Already inside the command, for reference." : "Not needed for this command. The same choices, if you prefer a settings file.") + (config.remote ? " Remote Control is not in it: it stays a flag, for this session only." : "") + (config.folders === "all" ? " An editor may underline blockReadsOutsideWorkingDirectories: the public schema did not list it yet when this was checked. Claude Code reads it." : "");
+    byId("json-help", HTMLParagraphElement).textContent = (config.method === "file" ? "The command loads this file." : config.method === "inline" ? "Already inside the command, for reference." : "Not needed for this command. The same choices, if you prefer a settings file.") + (config.remote ? " Remote Control is not in it: it stays a flag, for this session only." : "") + (cleanPath(config.launchFolder) === "" ? "" : " The launch folder is not in it: it is the first part of the command.") + (config.folders === "all" ? " An editor may underline blockReadsOutsideWorkingDirectories: the public schema did not list it yet when this was checked. Claude Code reads it." : "");
     byId("notes", HTMLUListElement).replaceChildren(
       ...current.notes.map((note) => {
         const label = NOTE_LABEL[note.level];

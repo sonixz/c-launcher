@@ -10,7 +10,8 @@ import {
   type PermissionMode,
   type RiskLevel,
 } from './catalog';
-import { DENY_PRESETS, FOLDER_LIMITS, denyRules, type DenyPresetId } from './rules';
+import { DENY_PRESETS, FOLDER_LIMITS, cleanPath, denyRules, type DenyPresetId } from './rules';
+import { buildScope, type Access } from './scope';
 import { SWAPS } from './swaps';
 import {
   DEFAULT_CONFIG,
@@ -154,6 +155,44 @@ function renderFolders(): void {
   );
 }
 
+/** Reading or writing, with its state in a word and a mark. No risk colour: it is not a risk. */
+function accessTag(name: string, access: Access): HTMLElement {
+  const tag = el('span', {}, `${name} `, el('strong', {}, access));
+  tag.dataset.access = access;
+  return tag;
+}
+
+/** The scope as a small tree, built from the choices. The page never looks at a disk. */
+function renderScope(config: LaunchConfig): void {
+  const scope = buildScope(config);
+  byId('reach', HTMLUListElement).replaceChildren(
+    ...scope.rows.map((row) => {
+      const path = el('span', { className: 'path' }, row.label);
+      path.toggleAttribute('data-typed', row.typed);
+      const item = el(
+        'li',
+        {},
+        el('span', { className: 'node' }, path, el('span', { className: 'what' }, row.detail)),
+        el(
+          'span',
+          { className: 'access' },
+          accessTag('Read', row.read),
+          accessTag('Write', row.write),
+        ),
+      );
+      item.dataset.kind = row.kind;
+      item.dataset.depth = String(row.depth);
+      return item;
+    }),
+  );
+  const rules = scope.typedFileRules;
+  byId('reach-shell', HTMLParagraphElement).textContent =
+    scope.shell +
+    (rules === 0
+      ? ''
+      : ` ${plural(rules, 'rule')} of your own on files ${rules === 1 ? 'applies' : 'apply'} too, and ${rules === 1 ? 'is' : 'are'} not drawn here.`);
+}
+
 const plural = (count: number, word: string): string =>
   `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 
@@ -233,6 +272,7 @@ function readForm(): LaunchConfig {
     folders:
       FOLDER_LIMITS.find(({ id }) => id === data.get('folders'))?.id ?? DEFAULT_CONFIG.folders,
     extraFolders: textarea('extraFolders').value,
+    launchFolder: input('launchFolder').value,
     sandbox: input('sandbox').checked,
     sandboxStrict: input('sandboxStrict').checked,
     sandboxAutoAllow: input('sandboxAutoAllow').checked,
@@ -251,6 +291,7 @@ function renderProblems(result: LaunchResult): void {
   const fields: readonly Field[] = [
     'bypassAccepted',
     'denyTyped',
+    'launchFolder',
     'extraFolders',
     'sandbox',
     'sandboxSites',
@@ -271,6 +312,20 @@ function renderProblems(result: LaunchResult): void {
 
 /** One span per option. Those that were not in the command shown before are marked. */
 function commandNodes(
+  segments: readonly string[],
+  before: readonly string[] | undefined,
+  prefix?: string,
+): (Node | string)[] {
+  const start: (Node | string)[] = [];
+  if (prefix !== undefined) {
+    const part = el('span', { className: 'part' }, prefix);
+    if (before !== undefined && !before.includes(prefix)) part.classList.add('fresh');
+    start.push(part, ' ');
+  }
+  return start.concat(commandNodes0(segments, before));
+}
+
+function commandNodes0(
   segments: readonly string[],
   before: readonly string[] | undefined,
 ): (Node | string)[] {
@@ -401,10 +456,12 @@ function update(): void {
   commandBox.replaceChildren(
     ...(output === undefined
       ? ['Fix the marked setting to get a command.']
-      : commandNodes(output.segments, shownSegments)),
+      : commandNodes(output.segments, shownSegments, output.prefix)),
   );
-  if (output) shownSegments = output.segments;
+  // The move to the launch folder counts as a piece: it is marked when it appears or changes.
+  if (output) shownSegments = [...output.segments, ...(output.prefix ? [output.prefix] : [])];
   renderSummary(config);
+  renderScope(config);
   showReason(config.mode);
   // The file is needed first when the command loads it: show it then.
   if (config.method !== shownMethod) {
@@ -431,6 +488,9 @@ function update(): void {
         ? 'Already inside the command, for reference.'
         : 'Not needed for this command. The same choices, if you prefer a settings file.') +
     (config.remote ? ' Remote Control is not in it: it stays a flag, for this session only.' : '') +
+    (cleanPath(config.launchFolder) === ''
+      ? ''
+      : ' The launch folder is not in it: it is the first part of the command.') +
     (config.folders === 'all'
       ? ' An editor may underline blockReadsOutsideWorkingDirectories: the public schema did not list it yet when this was checked. Claude Code reads it.'
       : '');

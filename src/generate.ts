@@ -21,15 +21,18 @@ import {
   type PermissionMode,
 } from './catalog';
 import {
+  cleanPath,
   denyRules,
+  folderLines,
   folderProblem,
+  launchProblem,
   lines,
   ruleProblem,
   siteProblem,
   type DenyPresetId,
   type FolderLimit,
 } from './rules';
-import { argProblem, quoteArg, quotePath, type Shell } from './shell';
+import { argProblem, quoteArg, quotePath, quotePowerShell, type Shell } from './shell';
 
 export type Method = 'flags' | 'file' | 'inline';
 
@@ -45,6 +48,8 @@ export interface LaunchConfig {
   readonly folders: FolderLimit;
   /** One folder per line, as typed. Read only when there is a limit. */
   readonly extraFolders: string;
+  /** Where the command goes before it starts Claude; empty to start where the terminal is. */
+  readonly launchFolder: string;
   readonly sandbox: boolean;
   readonly sandboxStrict: boolean;
   readonly sandboxAutoAllow: boolean;
@@ -69,6 +74,7 @@ export const DEFAULT_CONFIG: LaunchConfig = {
   denyTyped: '',
   folders: 'any',
   extraFolders: '',
+  launchFolder: '',
   sandbox: false,
   sandboxStrict: true,
   sandboxAutoAllow: false,
@@ -109,6 +115,7 @@ export interface ClaudeSettings {
 export type Field =
   | 'bypassAccepted'
   | 'denyTyped'
+  | 'launchFolder'
   | 'extraFolders'
   | 'sandbox'
   | 'sandboxSites'
@@ -129,7 +136,9 @@ export interface Note {
 
 export interface LaunchOutput {
   readonly command: string;
-  /** The command cut at each option. Joined with spaces, the pieces give `command`. */
+  /** The move to the launch folder, when one is typed. It comes before the pieces. */
+  readonly prefix?: string;
+  /** The command cut at each option. With the prefix, joined with spaces, they give `command`. */
   readonly segments: readonly string[];
   readonly json: string;
 }
@@ -163,8 +172,13 @@ function findProblems(config: LaunchConfig): Problem[] {
       ruleProblem(text) ?? (config.method === 'flags' ? argProblem(text, config.shell) : undefined),
   );
   if (rule !== undefined) problems.push({ field: 'denyTyped', message: rule });
+  const launch = cleanPath(config.launchFolder);
+  if (launch !== '') {
+    const message = launchProblem(launch, config.shell, config.folders !== 'any');
+    if (message !== undefined) problems.push({ field: 'launchFolder', message });
+  }
   if (config.folders !== 'any') {
-    const folder = firstProblem(lines(config.extraFolders), folderProblem);
+    const folder = firstProblem(folderLines(config.extraFolders), folderProblem);
     if (folder !== undefined) problems.push({ field: 'extraFolders', message: folder });
   }
   if (config.sandbox) {
@@ -246,8 +260,21 @@ function buildSandbox(config: LaunchConfig): SandboxSettings {
 }
 
 /** The other folders to keep open. None without a limit: the page only adds them to one. */
-function otherFolders(config: LaunchConfig): string[] {
-  return config.folders === 'any' ? [] : [...new Set(lines(config.extraFolders))];
+export function otherFolders(config: LaunchConfig): string[] {
+  return config.folders === 'any' ? [] : [...new Set(folderLines(config.extraFolders))];
+}
+
+/**
+ * The move to the launch folder. Claude must not start somewhere else when the folder is
+ * missing: `&&` stops a POSIX line, `-ErrorAction Stop` a PowerShell one, which has no `&&`
+ * before version 7.
+ */
+function launchPrefix(config: LaunchConfig): string | undefined {
+  const launch = cleanPath(config.launchFolder);
+  if (launch === '') return undefined;
+  return config.shell === 'posix'
+    ? `cd ${quotePath(launch, 'posix')} &&`
+    : `Set-Location -LiteralPath ${quotePowerShell(launch)} -ErrorAction Stop;`;
 }
 
 /** The keys of the folder limit. They have no flag, so they always travel as JSON. */
@@ -355,6 +382,12 @@ function guardrailNotes(config: LaunchConfig): Note[] {
     });
   }
   notes.push(...folderNotes(config));
+  if (cleanPath(config.launchFolder) !== '') {
+    notes.push({
+      level: 'info',
+      text: 'The command goes to your launch folder first, and stops there if the folder does not exist. After Claude exits, your terminal is still in that folder.',
+    });
+  }
   if (!config.sandbox) return notes;
   notes.push(
     {
@@ -551,9 +584,11 @@ export function generate(config: LaunchConfig): LaunchResult {
   if (problems.length > 0) return { problems, notes };
   const settings = buildSettings(config);
   const segments = buildSegments(config, settings);
+  const prefix = launchPrefix(config);
   return {
     output: {
-      command: segments.join(' '),
+      command: [...(prefix === undefined ? [] : [prefix]), ...segments].join(' '),
+      ...(prefix === undefined ? {} : { prefix }),
       segments,
       json: `${JSON.stringify(settings, null, 2)}\n`,
     },

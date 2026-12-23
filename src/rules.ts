@@ -162,10 +162,22 @@ export type FolderLimit = (typeof FOLDER_LIMITS)[number]['id'];
 const WHOLE_DISK = /^([/\\]+|[A-Za-z]:[/\\]*)$/;
 const WHOLE_HOME = /^(~[/\\]*|\/(home|Users)\/[^/]+\/*|[A-Za-z]:[/\\]Users[/\\][^/\\]+[/\\]*)$/i;
 
-/** Says why a typed folder cannot be opened next to the launch folder, and what to write. */
-export function folderProblem(path: string): string | undefined {
-  const unsafe = argProblem(path, 'posix');
-  if (unsafe !== undefined) return unsafe;
+/** A pasted path without the quotes some file managers put around it. */
+export function cleanPath(text: string): string {
+  const path = text.trim();
+  const quoted = /^(["'])(.*)\1$/.exec(path);
+  return quoted ? (quoted[2] ?? '').trim() : path;
+}
+
+/** Non-empty lines as paths, without quotes around them. */
+export function folderLines(text: string): string[] {
+  return lines(text)
+    .map(cleanPath)
+    .filter((path) => path !== '');
+}
+
+/** What is wrong with the way a path is written, whichever folder it names. */
+function shapeProblem(path: string): string | undefined {
   if (/^[A-Za-z_]+\(.*\)$/.test(path)) {
     return 'Type the path of a folder here. Rules go in “Your own rules”.';
   }
@@ -173,20 +185,55 @@ export function folderProblem(path: string): string | undefined {
   if (/^\$|^%\w+%/.test(path)) {
     return 'Variables are not expanded here. Type the path itself, or start with ~/ for your home folder.';
   }
+  if (path.startsWith('~\\')) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
+  if (/^~[^/]/.test(path)) return 'Start with ~/ for your own home folder, or type the full path.';
+  return undefined;
+}
+
+const NETWORK_SHARE = /^(\/\/|\\\\)./;
+
+/** Says why a typed folder cannot be opened next to the launch folder, and what to write. */
+export function folderProblem(path: string): string | undefined {
+  const problem = argProblem(path, 'posix') ?? shapeProblem(path);
+  if (problem !== undefined) return problem;
   if (WHOLE_DISK.test(path)) {
     return 'This opens the whole disk, so the limit would stop nothing. Name a project folder.';
   }
   if (WHOLE_HOME.test(path)) {
     return 'This opens your whole home folder, so the limit would stop little. Name a project folder.';
   }
-  if (/^(\/\/|\\\\)/.test(path)) {
+  if (NETWORK_SHARE.test(path)) {
     return 'Network shares cannot be added. For a folder on this computer, start with one “/” or a drive letter.';
   }
-  if (path.startsWith('~\\')) return `Use a forward slash after “~”: ~/${path.slice(2)}.`;
-  if (path.startsWith('~') && !path.startsWith('~/')) {
-    return 'Start with ~/ for your own home folder, or type the full path.';
-  }
   if (/^\.[/\\]*$/.test(path)) return 'That is the folder you launch from: it is already open.';
+  return undefined;
+}
+
+/**
+ * Says why the command cannot start in a typed folder, and what to write.
+ * The path is always on the command line, so the terminal's own refusals apply.
+ */
+export function launchProblem(path: string, shell: Shell, limited: boolean): string | undefined {
+  const problem = argProblem(path, shell) ?? shapeProblem(path);
+  if (problem !== undefined) return problem;
+  if (/^\.[/\\]*$/.test(path)) {
+    return 'Leave this empty: the command already starts where your terminal is.';
+  }
+  if (NETWORK_SHARE.test(path)) {
+    return 'Claude Code refuses most network shares. Type a folder on this computer.';
+  }
+  if (!/^(\/|~(\/|$)|[A-Za-z]:([/\\]|$))/.test(path)) {
+    return 'Type the full path, starting with “/”, “~/” or a drive letter, so the command works from anywhere.';
+  }
+  if (shell === 'powershell' && path.startsWith('~')) {
+    return 'Type the full path: “~” is not reliable here in PowerShell.';
+  }
+  if (limited && WHOLE_DISK.test(path)) {
+    return 'Starting at the root of the disk, the limit would stop nothing. Name a project folder.';
+  }
+  if (limited && WHOLE_HOME.test(path)) {
+    return 'Starting in your whole home folder, the limit would stop little. Name a project folder.';
+  }
   return undefined;
 }
 

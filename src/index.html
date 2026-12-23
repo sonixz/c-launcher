@@ -135,7 +135,7 @@
           <div class="sub-head">
             <h3 id="folders-title">Where may Claude touch files?</h3>
             <p class="hint">
-              “Here” is the folder you start Claude in: you type no path for it.
+              “Here” is the folder you start Claude in: you need no path for it.
               <a href="https://code.claude.com/docs/en/permissions#working-directories"
                 >docs on folders</a
               >
@@ -144,28 +144,56 @@
           <fieldset class="bare">
             <legend class="sr">Folder limit</legend>
             <div id="folders" class="grid"></div>
-            <div id="folders-row" class="option own more" hidden>
-              <div>
-                <label for="extraFolders"
-                  >Other folders to keep open <span class="opt">optional</span></label
-                >
-                <textarea
-                  id="extraFolders"
-                  name="extraFolders"
-                  rows="2"
-                  placeholder="../shared-docs"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  aria-describedby="extraFolders-help extraFolders-error"
-                ></textarea>
-                <p class="error" id="extraFolders-error"></p>
+            <div class="card scope">
+              <div class="scope-fields">
+                <div>
+                  <label for="launchFolder">Launch folder <span class="opt">optional</span></label>
+                  <input
+                    type="text"
+                    id="launchFolder"
+                    name="launchFolder"
+                    placeholder="~/projects/my-app"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="launchFolder-help launchFolder-error"
+                  />
+                  <p class="help" id="launchFolder-help">
+                    Paste the folder you start Claude in, and the command goes there first. Empty,
+                    it starts where your terminal is.
+                  </p>
+                  <p class="error" id="launchFolder-error"></p>
+                </div>
+                <div id="folders-row" hidden>
+                  <label for="extraFolders"
+                    >Other folders to keep open <span class="opt">optional</span></label
+                  >
+                  <textarea
+                    id="extraFolders"
+                    name="extraFolders"
+                    rows="2"
+                    placeholder="../shared-docs"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    aria-describedby="extraFolders-help extraFolders-error"
+                  ></textarea>
+                  <p class="help" id="extraFolders-help">
+                    One path per line. Claude reads and edits there too. A relative path starts from
+                    the launch folder.
+                  </p>
+                  <p class="error" id="extraFolders-error"></p>
+                </div>
               </div>
-              <p class="help" id="extraFolders-help">
-                One path per line, as you would type it in your terminal. Claude reads and edits
-                there too. A relative path starts from the folder you launch in. The page cannot see
-                your disk.
-              </p>
+              <div class="scope-view">
+                <h4 id="reach-title">What Claude’s file tools can reach</h4>
+                <ul id="reach" class="tree" aria-labelledby="reach-title"></ul>
+                <p class="help" id="reach-shell"></p>
+                <p class="help">
+                  Drawn from your choices: the page does not look at your disk. “Open” means the
+                  folder limit lets it through; your mode still decides when Claude asks.
+                </p>
+              </div>
             </div>
           </fieldset>
 
