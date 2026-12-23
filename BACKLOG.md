@@ -1,6 +1,6 @@
 # BACKLOG · C-Launcher
 
-In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one. Loop 006, the design, was not in the roadmap and came first.
+In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner starts each one. Loop 006, the design, was not in the roadmap and came first; Loop 006a redid it after the owner's feedback.
 
 ## Carried over from earlier loops
 
@@ -9,7 +9,8 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [ ] Owner: confirm or change the proposed choices in [DECISIONS.md](DECISIONS.md).
 - [ ] Owner, repository settings: turn on private vulnerability reporting, and require CI before merging.
 - [ ] Try the page in Firefox and Safari, on a real phone and tablet, and in Windows high-contrast mode.
-- [ ] Owner: say whether “monochrome” in [VISION.md](VISION.md) becomes “colour only for risk”.
+- [ ] Owner: say whether “monochrome” in [VISION.md](VISION.md) changes. The page uses one accent colour and three risk colours.
+- [ ] Owner: confirm or change the interface of Loop 006a, [ADR 0009](docs/adr/0009-interface.md).
 - [ ] Try a PowerShell command with Claude Code installed on Windows.
 - [ ] Try a session with Remote Control on. So far only the parsing of the flag is checked.
 
@@ -42,6 +43,14 @@ In order. Loops 002 to 005 follow the roadmap in the Loop 001 mission; the owner
 - [x] A layout for every screen from 320 px wide, with a short command bar on phones and tablets.
 - [x] Forced colours and reduced motion.
 - [x] Why the page exists and who it is for, on the page and in the README.
+
+## Loop 006a · Interface, second pass
+
+- [x] One centred column, three steps, each choice in one place: the reasons are on the mode cards.
+- [x] One accent colour for what can be clicked and what is chosen; contrast measured in both themes.
+- [x] The command docked at the bottom of the window on every screen, at rest in step 3.
+- [x] A theme button for the visit; the lower part as cards and folded sections.
+- [ ] Remember the theme: it would need storage, which the page promises not to use. Owner's call.
 
 ## Ideas, not planned
 

@@ -64,23 +64,28 @@ _Scope: the code in this repository; arrows point to the consumer. Last reviewed
 
 ```mermaid
 ---
-title: Where the command sits, by screen size
+title: Where the command sits, by screen size and place in the page
 ---
 flowchart TD
+  tall{"Window more than 30rem tall?<br/>about 480 px"}
+  reached{"Has the page reached step 3,<br/>where the command belongs?"}
   wide{"At least 60rem wide?<br/>about 960 px"}
-  tall{"More than 30rem tall?<br/>about 480 px"}
-  beside["Two columns: the command stays<br/>beside the choices"]
-  bar["One column: a short bar at the bottom,<br/>one tap opens the whole command"]
-  inline["One column: the command takes<br/>its place after the form"]
-  wide -->|"yes"| beside
-  wide -->|"no"| tall
-  tall -->|"yes"| bar
-  tall -->|"no"| inline
+  rest["At rest in step 3: the whole command,<br/>the way to write it and the notes under it"]
+  dockWide["Docked at the bottom of the window:<br/>two lines, a button when there is more"]
+  dockSmall["Docked and short: one line and Copy,<br/>one tap opens the rest"]
+  tall -->|"no"| rest
+  tall -->|"yes"| reached
+  reached -->|"yes"| rest
+  reached -->|"no"| wide
+  wide -->|"yes"| dockWide
+  wide -->|"no"| dockSmall
 ```
 
-_Scope: the three layouts in `styles.css`, version 0.4.0. Last reviewed: 2026-12-22._ The command must stay in reach while choosing, without covering the choices. Beside them when there is room; in a bar that takes under a fifth of a phone screen otherwise; and out of the way on a short screen, such as a phone on its side or a page zoomed to 200%. The limits are in `rem`, so they follow the reader's text size and zoom. Smaller steps, for small phones, touch screens and wide monitors, are left out: they change sizes, not the layout.
+_Scope: the states of the command panel in `styles.css` and `main.ts`, version 0.5.0. Last reviewed: 2026-12-22._ The page is one centred column on every screen, 64rem wide at most. Choices sit in grids of three cards, two under 60rem and one under 40rem. The command must stay in reach while choosing without covering the choices, so it floats at the bottom of the window and takes under a fifth of it; at the end of the page it stops floating and shows everything. On a short window, such as a phone on its side or a page zoomed to 200%, it never floats. The limits are in `rem`, so they follow the reader's text size and zoom. Smaller steps, for small phones, touch screens and wide monitors, are left out: they change sizes, not the layout.
 
-The command block holds the two choices that only change how the command is written, the terminal and the method. They sit outside the `form` element and belong to it through the `form` attribute, so `main.ts` still reads one form.
+`main.ts` decides between docked and at rest. On each scroll it reads the position of a mark placed just above the panel, and sets one attribute that the styles follow. The mark is read, not watched by an observer: a jump across it, such as the Home key, would go unseen and leave the command out of the window. Form controls keep a margin under them when they take the focus, so they stop above the docked panel; that margin is on the controls and not on the page, which would scroll each time the focus enters the panel itself.
+
+Two choices only change how the command is written. The terminal sits on the command panel and the method in the card under it. Both are outside the `form` element and belong to it through the `form` attribute, so `main.ts` still reads one form. Light or dark follows the system; the header button sets `data-theme` on the root for the visit and stores nothing.
 
 ## Main flow
 
@@ -101,7 +106,9 @@ The command block holds the two choices that only change how the command is writ
 | Remote Control only as a flag                 | The setting is about every session             | The JSON does not hold every choice              | [ADR 0004](docs/adr/0004-remote-control-flag.md) |
 | Sandbox always required and strict by default | Without that, commands can run with no sandbox | Claude Code refuses to start where it cannot run | [ADR 0007](docs/adr/0007-guardrails.md)          |
 | Some PowerShell values refused                | Windows can pass them wrongly                  | A few valid names are refused; no inline JSON    | [ADR 0005](docs/adr/0005-shell-support.md)       |
-| Colour only for risk, system fonts            | Risk at a glance, nothing to download          | The look differs a little between systems        | [ADR 0008](docs/adr/0008-design.md)              |
+| Three colours for risk, system fonts          | Risk at a glance, nothing to download          | The look differs a little between systems        | [ADR 0008](docs/adr/0008-design.md)              |
+| One accent for what can be clicked or chosen  | Where to click, at a glance                    | Two meanings for colour to keep apart            | [ADR 0009](docs/adr/0009-interface.md)           |
+| One column, the command docked at the bottom  | One axis, and the result always in view        | The panel covers up to a fifth of the window     | [ADR 0009](docs/adr/0009-interface.md)           |
 
 ## Where things live
 

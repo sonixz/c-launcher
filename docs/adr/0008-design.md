@@ -1,7 +1,7 @@
 # ADR 0008 · Design rules and responsive layout
 
 - **Date:** 2026-12-22 · **Loop:** loop-006
-- **Status:** the direction and “fully responsive” are confirmed by the owner, who saw a working mockup; the rules below are proposed
+- **Status:** the direction and “fully responsive” are confirmed by the owner, who saw a working mockup; the rules below are proposed. [ADR 0009](0009-interface.md) replaces four of them: colour for risk only, the layout by screen, the reasons at the top, and no theme switch
 
 ## Context
 

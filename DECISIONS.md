@@ -1,6 +1,6 @@
 # DECISIONS · C-Launcher
 
-> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-006
+> Significant choices and where they stand. Details are in `docs/adr/`. Last reviewed: 2026-12-22 · Loop: loop-006a
 
 **Confirmed** means the owner said so. **Proposed** means the builder chose it and the owner can still change it.
 
@@ -26,6 +26,13 @@
 - **Why and for whom, in words:** “un petit peu plus de texte explicatif de pourquoi ça existe […] puis à qui ça s'adresse”. A section on the page and two in the README say it.
 - **Open point:** the mockup uses colour, and the Loop 001 mission said monochrome. The owner approved what they saw, not a change of words. [VISION.md](VISION.md) still says monochrome and waits for the owner.
 
+## Confirmed by the owner (2026-12-22, Loop 006a)
+
+- **The interface of Loop 006 was not good enough:** “j'aime pas l'interface […] elle est pas tant intuitive. Je sais comme pas trop cliquer, c'est pas ligne, j'ai pas de gestion de contraste. Il y a du texte en bas”.
+- **What to do:** “Mets les choses centrées, assure-toi que c'est clean, là, que les gens savent où cliquer, puis ils savent c'est quoi le purpose de ça”. And to work much harder on it: “au moins x10 de ce que je vois”.
+- **How this was read, not confirmed:** “c'est pas ligne” as “it is not aligned”; “gestion de contraste” as both weak contrast and no way to change the theme. How each point was answered is proposed: [ADR 0009](docs/adr/0009-interface.md).
+- **Open point, unchanged:** [VISION.md](VISION.md) still says monochrome. The page now uses one accent colour and three risk colours.
+
 ## Proposed
 
 | Choice                                                             | Detail                                           |
@@ -36,8 +43,11 @@
 | Remote Control stays a flag                                        | [ADR 0004](docs/adr/0004-remote-control-flag.md) |
 | POSIX shells and PowerShell, with refusals in PowerShell           | [ADR 0005](docs/adr/0005-shell-support.md)       |
 | Nothing preselected; a required, strict sandbox once it is on      | [ADR 0007](docs/adr/0007-guardrails.md)          |
-| Colour only for risk; system fonts; no light and dark switch       | [ADR 0008](docs/adr/0008-design.md)              |
-| The reasons to skip permissions at the top, in place of the cards  | [ADR 0008](docs/adr/0008-design.md)              |
+| Three colours for risk, with the word written; system fonts        | [ADR 0008](docs/adr/0008-design.md)              |
+| One accent colour for what can be clicked and what is chosen       | [ADR 0009](docs/adr/0009-interface.md)           |
+| One centred column; the command docked at the bottom of the window | [ADR 0009](docs/adr/0009-interface.md)           |
+| The reasons to skip permissions on the mode cards; three steps     | [ADR 0009](docs/adr/0009-interface.md)           |
+| A theme button for the visit, with nothing stored                  | [ADR 0009](docs/adr/0009-interface.md)           |
 | MIT license                                                        | Assumed in the mission; holder's name missing    |
 | English for the interface and the repository                       | Assumed in the mission                           |
 

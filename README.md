@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://sonixz.github.io/c-launcher/">
-    <img src="assets/social.png" width="720" alt="Still starting Claude with --dangerously-skip-permissions? The flag is crossed out. Below, the command claude --permission-mode auto. Launch with guardrails.">
+    <img src="assets/social.png" width="720" alt="A free command builder for Claude Code. Still starting Claude with --dangerously-skip-permissions? The flag is crossed out. Below, the command claude --permission-mode auto and a Copy command button.">
   </a>
 </p>
 
@@ -11,7 +11,7 @@
   <a href="docs/guide.md">Read the guide</a>
 </p>
 
-C-Launcher puts some structure in how you start [Claude Code](https://code.claude.com/docs/en/overview). Pick what Claude may do alone, see what it means, copy the command. Nothing to install, no account, and the page never runs anything.
+C-Launcher is a free command builder for [Claude Code](https://code.claude.com/docs/en/overview). Three steps: pick how much Claude may do alone, tick what should never happen, copy the command. Nothing to install, no account, and the page never runs anything.
 
 ## Why it exists
 
@@ -33,11 +33,11 @@ C-Launcher puts those choices on one page. Each one says what it allows and what
 
 Each one keeps a different guardrail. The [guide](docs/guide.md) says which, and where it stops.
 
-![C-Launcher: the reason “It asks me too often” is picked, Auto mode is marked caution, and the command with four deny rules is ready to copy](devlog/img/loop-006-desktop.png)
+![C-Launcher, one centred column: step 1 of 3 with six mode cards, Auto chosen and marked caution, and the command with one deny rule docked at the bottom of the window with its Copy button](devlog/img/loop-006a-desktop.png)
 
 ## Who it is for
 
-- **You use the flag today.** Pick your reason at the top of the page and see the smaller step that answers it.
+- **You use the flag today.** Find your reason on a card in step 1 and see the smaller step that answers it.
 - **You are new to Claude Code.** Start with a command that asks before it changes anything, and know what it allows.
 - **You use it every day.** Get the exact flag, quoted for your terminal, without opening the docs again.
 - **You set it up for others.** Share a command you can explain, with a source for each choice.
@@ -48,12 +48,14 @@ The page builds a command and stops there: you run it yourself, in your terminal
 
 - **A command that says what it does.** The permission mode is always written: since 2.1.283, a bare `claude` starts in auto mode.
 - **The warning before the copy.** What the mode allows, what it does not stop, and a link to the official page for each mode.
+- **Three steps on one page.** How much Claude does alone, what should never happen, copy. Each choice is made in one place, and what you can click looks like it.
 - **Risk you can see.** Each mode says low risk, caution or high risk, in colour and in words.
 - **Deny rules in one click:** keep Claude away from `.env` files and credentials, or from `git push`, `rm` and the web. Write your own too: a rule Claude Code would ignore is refused, with the right one to write.
 - **The Bash sandbox**, with strict choices already made. If it cannot run, Claude Code refuses to start instead of going without.
 - **The matching settings JSON**, if you prefer a file.
 - **Quoting that holds** in bash, zsh and PowerShell, tested in the real shells.
-- **Any screen.** From a small phone to a wide monitor, with the command and its copy button always in reach.
+- **Any screen.** From a small phone to a wide monitor, the command and its copy button stay at the bottom of the window while you choose.
+- **Light or dark.** The page follows your system, and a button switches it for the visit.
 - **Your choices stay with you.** The page makes no request and stores nothing. GitHub hosts it and sees visits, like any host.
 
 **Guardrails are not walls.** A mode decides when Claude asks. A deny rule stops the command as Claude writes it, not every way around. The sandbox covers shell commands only. For real isolation, use a container or a VM. See [SECURITY.md](SECURITY.md).

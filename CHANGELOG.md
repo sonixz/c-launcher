@@ -4,6 +4,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Changed
+
+- The whole page is one centred column. The two columns, with the right one mostly empty, are gone.
+- Three steps that end with the result: how much Claude does alone, what should never happen, copy your command. Model, Remote Control and version are an optional block.
+- Each choice is made in one place. The five reasons to skip permissions are written on the mode cards, and the whole card is the target. The chips at the top are gone.
+- One accent colour marks what can be clicked and what is chosen. Green, amber and red still mean risk, with the word written, and Bypass stays red once chosen.
+- The command is docked at the bottom of the window on every screen while you choose, and takes its place, whole, in step 3. Docked, it shows two lines on a wide screen and one on a small one, with a button for the rest.
+- The limits are four cards, each with what it leaves open. Why the page exists and who it is for are short blocks. Where the JSON can live, what this version lacks and the catalog are folded; a link to one of them opens it.
+- Messages such as “Command copied.” appear at the top of the window.
+- The same choices give the same command and JSON as 0.4.1.
+
+### Added
+
+- A line above the headline says what the page is: a free command builder for Claude Code.
+- A header button switches light and dark for the visit. Nothing is stored.
+- From the docked command, a link to the notes, or to the setting to fix when there is no command yet.
+
 ## [0.4.1] - 2026-12-22
 
 ### Added
